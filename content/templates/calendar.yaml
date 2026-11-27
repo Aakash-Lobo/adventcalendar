@@ -1,0 +1,29 @@
+# Calendar settings template.
+# Copy content/templates/ to content/private/ (gitignored) and edit there.
+# Never put passwords or keys in this file.
+
+# Stable identifier for this calendar: lowercase letters, numbers, dashes.
+calendarId: our-calendar-2026
+# Calendar year; days are December 1-24 of this year.
+year: 2026
+# Days unlock at midnight in this IANA timezone.
+timezone: Europe/Budapest
+# Interface language code.
+language: en
+# Shown in the status area after login.
+title: "Our Advent Calendar"
+names:
+  recipient: "Recipient name"
+  creator: "Creator name"
+appearance:
+  # One of: forest-gold, ivory-gold, burgundy-gold, midnight-gold
+  # (final colour is chosen after comparing the working previews).
+  theme: forest-gold
+  # Optional lettering on the side panels.
+  panelLettering:
+    left: ""
+    right: ""
+# Optional interface text overrides, e.g.:
+# text:
+#   openToday: "Open today's door"
+text: {}

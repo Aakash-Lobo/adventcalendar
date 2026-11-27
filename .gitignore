@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Environment and secrets — never commit real values
+.env
+.env.*
+!.env.example
+
+# Private, personal content and media (creator-only; never committed)
+content/private/
+media/private/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Visual reference images: third-party, kept local only (not published)
+references/

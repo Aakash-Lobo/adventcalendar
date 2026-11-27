@@ -1,0 +1,161 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { validateContentDir, type ValidationIssue } from "@/lib/content/load";
+import { gameConfigSchema } from "@/lib/contracts/games";
+import { mergeActivityStatus } from "@/lib/contracts/progress";
+
+const FIXTURES = path.resolve("content/fixtures");
+const TEMPLATES = path.resolve("content/templates");
+
+let tmp: string | undefined;
+afterEach(() => {
+  if (tmp) rmSync(tmp, { recursive: true, force: true });
+  tmp = undefined;
+});
+
+/** Copy the fixture folder to a temp dir so a test can break one thing. */
+function fixtureCopy(): string {
+  tmp = mkdtempSync(path.join(tmpdir(), "advent-fixture-"));
+  cpSync(FIXTURES, tmp, { recursive: true });
+  return tmp;
+}
+
+function editFile(dir: string, rel: string, edit: (s: string) => string) {
+  const p = path.join(dir, rel);
+  writeFileSync(p, edit(readFileSync(p, "utf8")));
+}
+
+function issuesOf(dir: string): ValidationIssue[] {
+  const r = validateContentDir(dir);
+  expect(r.ok).toBe(false);
+  return r.issues;
+}
+
+describe("valid content", () => {
+  it("accepts the synthetic fixture set, including a draft slot", () => {
+    const r = validateContentDir(FIXTURES);
+    expect(r.issues).toEqual([]);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.content.days).toHaveLength(24);
+    expect(r.content.days.find((d) => d.day === 22)?.status).toBe("draft");
+    const types = new Set(r.content.days.flatMap((d) => (d.game ? [d.game.type] : [])));
+    expect([...types].sort()).toEqual(["hidden", "memory", "picture", "tree", "trivia", "word"]);
+  });
+
+  it("labels every fixture message as a fixture", () => {
+    const r = validateContentDir(FIXTURES);
+    if (!r.ok) throw new Error("fixtures invalid");
+    for (const day of r.content.days.filter((d) => d.status === "ready")) {
+      expect(day.message).toContain("[Fixture]");
+    }
+  });
+
+  it("accepts the blank 24-slot draft template", () => {
+    const r = validateContentDir(TEMPLATES);
+    expect(r.issues).toEqual([]);
+    if (r.ok) expect(r.content.days.every((d) => d.status === "draft" && d.message === "")).toBe(true);
+  });
+});
+
+describe("malformed content is reported with file, day, and field", () => {
+  it("unknown game type", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/04.md", (s) => s.replace("type: memory", "type: crossword"));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ file: "days/04.md", day: 4, field: "game.type" }));
+  });
+
+  it("trivia answer outside the options", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/08.md", (s) => s.replace("answer: 0", "answer: 5"));
+    expect(issuesOf(dir)).toContainEqual(
+      expect.objectContaining({ file: "days/08.md", day: 8, field: "game.questions.0.answer" }),
+    );
+  });
+
+  it("memory game without exactly four cards", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/04.md", (s) => s.replace("    - illustration: candle\n", ""));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 4, field: "game.cards" }));
+  });
+
+  it("unknown field in a game", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/12.md", (s) => s.replace("  phrase:", "  lives: 3\n  phrase:"));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 12 }));
+  });
+
+  it("ready day with an empty message", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/05.md", (s) => s.slice(0, s.lastIndexOf("---") + 4));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ file: "days/05.md", day: 5, field: "message" }));
+  });
+
+  it("day number not matching the file name", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/06.md", (s) => s.replace("day: 6", "day: 7"));
+    const issues = issuesOf(dir);
+    expect(issues).toContainEqual(expect.objectContaining({ file: "days/06.md", field: "day" }));
+    expect(issues.some((i) => i.message.startsWith("Duplicate day number"))).toBe(true);
+  });
+
+  it("duplicate stable id", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/07.md", (s) => s.replace("id: day-07", "id: day-06"));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ file: "days/07.md", field: "id" }));
+  });
+
+  it("missing day file", () => {
+    const dir = fixtureCopy();
+    unlinkSync(path.join(dir, "days/10.md"));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ file: "days/10.md", day: 10 }));
+  });
+
+  it("missing media file", () => {
+    const dir = fixtureCopy();
+    unlinkSync(path.join(dir, "media/fixture-photo-b.png"));
+    const issues = issuesOf(dir);
+    expect(issues).toContainEqual(expect.objectContaining({ day: 3, field: "media.photo.file" }));
+    expect(issues).toContainEqual(expect.objectContaining({ day: 4, field: "game.cards.1.file" }));
+  });
+
+  it("media path escaping the media folder", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/03.md", (s) => s.replace("file: fixture-photo-b.png", "file: ../calendar.png"));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 3, field: "media.photo.file" }));
+  });
+
+  it("invalid YAML front matter", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "days/09.md", (s) => s.replace("status: ready", "status: [ready"));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ file: "days/09.md", day: 9 }));
+  });
+
+  it("invalid timezone, theme, and unknown text key in settings", () => {
+    const dir = fixtureCopy();
+    editFile(dir, "calendar.yaml", (s) =>
+      s
+        .replace("Europe/Budapest", "Europe/Atlantis")
+        .replace("theme: forest-gold", "theme: hot-pink")
+        .replace("openToday:", "notARealKey:"),
+    );
+    const fields = issuesOf(dir).map((i) => i.field);
+    expect(fields).toEqual(expect.arrayContaining(["timezone", "appearance.theme", "text.notARealKey"]));
+  });
+});
+
+describe("contracts", () => {
+  it("picture game defaults to an illustration when no photo is given", () => {
+    const g = gameConfigSchema.parse({ type: "picture" });
+    expect(g).toMatchObject({ type: "picture", illustration: "heart-tree" });
+  });
+
+  it("activity status never downgrades a completion", () => {
+    expect(mergeActivityStatus("completed", "skipped")).toBe("completed");
+    expect(mergeActivityStatus("skipped", "completed")).toBe("completed");
+    expect(mergeActivityStatus("none", "skipped")).toBe("skipped");
+    expect(mergeActivityStatus("skipped", "none")).toBe("skipped");
+  });
+});

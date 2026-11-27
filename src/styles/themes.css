@@ -1,0 +1,79 @@
+/*
+ * Shared design tokens. Components use only these variables, never raw
+ * colours, so the four cabinet colourways stay interchangeable.
+ * Values are first drafts; they are tuned against the rendered cabinet in Phase 4.
+ * No colourway is approved yet — the user chooses in Phase 7.
+ */
+:root {
+  --font-display: "Bodoni Moda Variable", "Bodoni Moda", Didot, "Times New Roman", serif;
+  --font-body: "Source Sans 3 Variable", "Source Sans 3", system-ui, sans-serif;
+
+  --scene-night: #142235;
+  --scene-snow: #eef2f7;
+
+  --radius-drawer: 6px;
+  --target-min: 48px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+[data-theme="forest-gold"] {
+  --cabinet-surface: #153e2e;
+  --cabinet-raised: #285740;
+  --cabinet-shadow: rgb(4 18 12 / 0.55);
+  --trim: #d4b16a;
+  --trim-highlight: #f0d99a;
+  --numeral: #e4c77f;
+  --text-on-cabinet: #f6ebd1;
+  --content-surface: #f6ebd1;
+  --content-text: #2a2418;
+  --glow: rgb(255 214 140 / 0.55);
+  --focus-ring: #f0d99a;
+}
+
+[data-theme="ivory-gold"] {
+  --cabinet-surface: #ede3cc;
+  --cabinet-raised: #f7f0de;
+  --cabinet-shadow: rgb(70 52 20 / 0.35);
+  --trim: #a8823a;
+  --trim-highlight: #d9b972;
+  /* Darker gold so numerals stay readable on ivory. */
+  --numeral: #6e5019;
+  --text-on-cabinet: #4a3a1c;
+  --content-surface: #fbf6ea;
+  --content-text: #2a2418;
+  --glow: rgb(214 170 80 / 0.5);
+  --focus-ring: #6e5019;
+}
+
+[data-theme="burgundy-gold"] {
+  --cabinet-surface: #4a1420;
+  --cabinet-raised: #6b1f2e;
+  --cabinet-shadow: rgb(25 4 8 / 0.55);
+  --trim: #d4b16a;
+  --trim-highlight: #f0d99a;
+  --numeral: #e8cb86;
+  --text-on-cabinet: #f6ebd1;
+  --content-surface: #f6ebd1;
+  --content-text: #2a2418;
+  --glow: rgb(255 200 140 / 0.55);
+  --focus-ring: #f0d99a;
+}
+
+[data-theme="midnight-gold"] {
+  --cabinet-surface: #12203a;
+  --cabinet-raised: #1d3157;
+  --cabinet-shadow: rgb(3 8 20 / 0.6);
+  --trim: #d4b16a;
+  --trim-highlight: #f0d99a;
+  --numeral: #e4c77f;
+  --text-on-cabinet: #f2e8d0;
+  --content-surface: #f6ebd1;
+  --content-text: #2a2418;
+  --glow: rgb(255 214 140 / 0.5);
+  --focus-ring: #f0d99a;
+}
