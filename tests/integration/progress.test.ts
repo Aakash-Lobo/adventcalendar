@@ -145,6 +145,10 @@ describe("record_progress", () => {
     expect((await record(stale, 3, "skip")).data.activityStatus).toBe("completed");
     expect((await record(stale, 3, "open")).data.activityStatus).toBe("completed");
     expect((await record(fresh, 3, "complete")).data.activityStatus).toBe("completed");
+    // The saved decoration comes back with the day, on any device, and a later
+    // completion without output keeps it.
+    const day = await stale.rpc("get_day", { p_day: 3 });
+    expect(day.data.progress).toMatchObject({ activityStatus: "completed", activityOutput: tree });
   });
 
   it("skip upgrades none; complete upgrades skip", async () => {

@@ -15,3 +15,6 @@ export const THEME_LABELS: Record<ThemeId, string> = {
   "burgundy-gold": "Burgundy & gold",
   "midnight-gold": "Midnight blue & gold",
 };
+
+/** Cookie remembering the cabinet colour a device last showed, so the login page matches it (a colour only). */
+export const THEME_COOKIE = "cabinet-theme";

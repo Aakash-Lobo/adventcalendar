@@ -1,8 +1,8 @@
 /*
  * Shared design tokens. Components use only these variables, never raw
  * colours, so the four cabinet colourways stay interchangeable.
- * Values are first drafts; they are tuned against the rendered cabinet in Phase 4.
- * No colourway is approved yet — the user chooses in Phase 7.
+ * Tuned against the rendered cabinet in Phase 4. No colourway is approved
+ * yet — the user chooses in Phase 7.
  */
 :root {
   --font-display: "Bodoni Moda Variable", "Bodoni Moda", Didot, "Times New Roman", serif;
@@ -10,6 +10,11 @@
 
   --scene-night: #142235;
   --scene-snow: #eef2f7;
+  /* Status/controls sit over the village, so they share one scene palette. */
+  --scene-text: #f6ebd1;
+  --scene-accent: #f0d99a;
+  --scene-glass: rgb(9 17 31 / 0.62);
+  --scene-glass-border: rgb(240 217 154 / 0.35);
 
   --radius-drawer: 6px;
   --target-min: 48px;
@@ -33,6 +38,15 @@
   --content-text: #2a2418;
   --glow: rgb(255 214 140 / 0.55);
   --focus-ring: #f0d99a;
+  --cabinet-deep: #0c2a1e;
+  --emboss-light: rgb(255 255 255 / 0.09);
+  --emboss-dark: rgb(0 0 0 / 0.4);
+  --pattern: rgb(212 177 106 / 0.16);
+  --numeral-muted: #ab9461;
+  --button-bg: #d4b16a;
+  --on-button: #1d160a;
+  --seal-light: #f7e2a6;
+  --seal-dark: #a87a2c;
 }
 
 [data-theme="ivory-gold"] {
@@ -48,6 +62,16 @@
   --content-text: #2a2418;
   --glow: rgb(214 170 80 / 0.5);
   --focus-ring: #6e5019;
+  --cabinet-deep: #d6c49c;
+  --emboss-light: rgb(255 255 255 / 0.85);
+  --emboss-dark: rgb(110 80 30 / 0.26);
+  --pattern: rgb(168 130 58 / 0.2);
+  /* Still at least 4:1 on the raised ivory drawer face. */
+  --numeral-muted: #85683a;
+  --button-bg: #dcbc76;
+  --on-button: #1d160a;
+  --seal-light: #e9c877;
+  --seal-dark: #8a6420;
 }
 
 [data-theme="burgundy-gold"] {
@@ -62,6 +86,15 @@
   --content-text: #2a2418;
   --glow: rgb(255 200 140 / 0.55);
   --focus-ring: #f0d99a;
+  --cabinet-deep: #2c0910;
+  --emboss-light: rgb(255 255 255 / 0.08);
+  --emboss-dark: rgb(0 0 0 / 0.42);
+  --pattern: rgb(212 177 106 / 0.15);
+  --numeral-muted: #bf9f6c;
+  --button-bg: #d4b16a;
+  --on-button: #1d160a;
+  --seal-light: #f7e2a6;
+  --seal-dark: #a87a2c;
 }
 
 [data-theme="midnight-gold"] {
@@ -76,4 +109,47 @@
   --content-text: #2a2418;
   --glow: rgb(255 214 140 / 0.5);
   --focus-ring: #f0d99a;
+  --cabinet-deep: #081226;
+  --emboss-light: rgb(255 255 255 / 0.08);
+  --emboss-dark: rgb(0 0 0 / 0.45);
+  --pattern: rgb(212 177 106 / 0.15);
+  --numeral-muted: #ab9461;
+  --button-bg: #d4b16a;
+  --on-button: #1d160a;
+  --seal-light: #f7e2a6;
+  --seal-dark: #a87a2c;
+}
+
+/*
+ * Drawer and panel surface motifs, after each reference: quilted diamonds
+ * (forest, burgundy, midnight) and engraved foliage sprigs (ivory). Used as
+ * masks over --pattern, so the colour still comes from the theme.
+ */
+:root {
+  --content-accent: #7a5a1e;
+  --motif-quilt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 0L16 8L8 16L0 8Z' fill='none' stroke='%23000' stroke-width='0.9'/%3E%3Ccircle cx='8' cy='8' r='1.1'/%3E%3C/svg%3E");
+  --motif-quilt-dense: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M6 0L12 6L6 12L0 6Z' fill='none' stroke='%23000' stroke-width='0.8'/%3E%3Ccircle cx='0' cy='0' r='0.9'/%3E%3Ccircle cx='12' cy='0' r='0.9'/%3E%3Ccircle cx='0' cy='12' r='0.9'/%3E%3Ccircle cx='12' cy='12' r='0.9'/%3E%3C/svg%3E");
+  --motif-sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%23000' stroke-width='0.8' stroke-linecap='round'%3E%3Cpath d='M6 34Q18 22 32 8'/%3E%3Cpath d='M12 28l-5-2M12 28l1-5M18 22l-5-2M18 22l1-5M24 16l-5-2M24 16l1-5M30 10l-4-1M30 10l0-4'/%3E%3C/g%3E%3Ccircle cx='34' cy='34' r='1'/%3E%3Ccircle cx='5' cy='6' r='0.8'/%3E%3C/svg%3E");
+  --drawer-motif: var(--motif-quilt);
+  --motif-size: 16px;
+}
+
+[data-theme="forest-gold"] {
+  --drawer-motif: var(--motif-quilt);
+  --motif-size: 14px;
+}
+
+[data-theme="ivory-gold"] {
+  --drawer-motif: var(--motif-sprig);
+  --motif-size: 40px;
+}
+
+[data-theme="burgundy-gold"] {
+  --drawer-motif: var(--motif-quilt);
+  --motif-size: 18px;
+}
+
+[data-theme="midnight-gold"] {
+  --drawer-motif: var(--motif-quilt-dense);
+  --motif-size: 12px;
 }

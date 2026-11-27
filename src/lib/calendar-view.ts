@@ -7,14 +7,18 @@ import { DEFAULT_UI_TEXT, type UiTextKey } from "./contracts/ui-text";
  * device clock alone; access itself is always decided by the server.
  */
 
-/** Fixed shuffled drawer order (reading order, four columns). Same on every visit and device. */
+/**
+ * Fixed shuffled drawer order (reading order, four columns), taken from the
+ * reference cabinet's arrangement with 24 near the centre. Same on every
+ * visit and device.
+ */
 export const DRAWER_ORDER = [
-  17, 3, 22, 9,
-  12, 1, 20, 6,
-  24, 14, 5, 18,
-  8, 21, 11, 2,
-  15, 7, 23, 13,
-  4, 19, 10, 16,
+  21, 15, 20, 2,
+  11, 7, 13, 9,
+  4, 12, 24, 14,
+  22, 17, 1, 19,
+  16, 8, 23, 6,
+  5, 3, 18, 10,
 ] as const;
 
 export type UiText = Record<UiTextKey, string>;

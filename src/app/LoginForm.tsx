@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { DEFAULT_UI_TEXT } from "@/lib/contracts/ui-text";
 import styles from "./page.module.css";
 
-// Phase 2 functional login. Phase 4 places it beneath the closed cabinet.
+// Password-only login, shown beneath the closed cabinet.
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState(false);

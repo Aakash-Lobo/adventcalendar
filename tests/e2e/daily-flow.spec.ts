@@ -254,7 +254,7 @@ test("midnight unlocks the right drawer on time; a changed device clock cannot",
   const lag = Date.now() - unlockAt;
   console.log(`Day 24 became available ${lag} ms after its unlock time`);
   expect(lag).toBeLessThan(4000);
-  await expect(laptopPage.getByTestId("countdown")).toHaveText("Every door is open. Merry Christmas.");
+  await expect(laptopPage.getByTestId("countdown")).toHaveText("Every door is unlocked. Merry Christmas.");
   // Only day 24 changed.
   await expect(drawer(laptopPage, 23)).toHaveAttribute("data-state", "available");
   await expect(drawer(tamperedPage, 24)).toHaveAttribute("data-state", "available", { timeout: 12_000 });

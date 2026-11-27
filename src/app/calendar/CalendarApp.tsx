@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   countdownLine,
   DRAWER_ORDER,
@@ -12,19 +12,37 @@ import {
   type UiText,
 } from "@/lib/calendar-view";
 import { isAvailableDay, type CalendarStatus, type ProgressAction, type ProgressResponse } from "@/lib/contracts/api";
+import type { TreeDecoration } from "@/lib/contracts/games";
 import type { DrawerState } from "@/lib/contracts/progress";
+import { THEME_COOKIE, type ThemeId } from "@/lib/contracts/theme";
+import { sceneAudio } from "../scene/audio";
+import { Cabinet } from "../scene/Cabinet";
+import type { DoveLook } from "../scene/Dove";
+import { heartPath, wreathPath } from "../scene/heart";
+import { useFinePointer, usePageHidden, useReducedMotion } from "../scene/hooks";
+import { SceneBackdrop } from "../scene/SceneBackdrop";
+import { useSceneSound } from "../scene/useSceneSound";
 import { fetchDay, fetchStatus, finishIntro, saveProgress } from "./api-client";
 import { DayStage, type Stage } from "./DayStage";
+import { SettingsMenu } from "./SettingsMenu";
 import { SignOutButtons } from "./SignOutButtons";
 import styles from "./calendar.module.css";
 
 /** Polling while visible: 8 s so another device's change appears within 10 s (PLAN.md section 3). */
 const POLL_MS = 8_000;
-const INTRO_MS = { first: 2400, returning: 800, reduced: 200 } as const;
+/** Whole opening sequence per variant; the panel swing fits inside it. */
+const INTRO_MS = { first: 2400, returning: 800, reduced: 250 } as const;
+const SWING = {
+  first: { delay: 450, duration: 1850 },
+  returning: { delay: 40, duration: 700 },
+  reduced: { delay: 0, duration: 200 },
+  skipped: { delay: 0, duration: 240 },
+  none: { delay: 0, duration: 0 },
+} as const;
 const MAX_TIMEOUT = 2 ** 31 - 1;
 
 type Connection = "ok" | "offline" | "expired";
-type PendingSave = { day: number; action: ProgressAction };
+type PendingSave = { day: number; action: ProgressAction; output?: TreeDecoration };
 type IntroVariant = "first" | "returning";
 
 const STATE_TEXT: Record<DrawerState, keyof UiText> = {
@@ -34,12 +52,21 @@ const STATE_TEXT: Record<DrawerState, keyof UiText> = {
   opened: "stateOpened",
 };
 
+type Props = {
+  initialStatus: CalendarStatus;
+  /** Creator/development colour comparison (never on the recipient's production site). */
+  themePreview: boolean;
+  /** The colour to show first: the configured theme, or a saved preview choice. */
+  initialTheme: ThemeId;
+};
+
 /**
- * Phase 3 functional calendar: server-decided drawer states, one complete
- * daily flow, synchronized progress, and the per-session introduction state.
- * Phase 4 replaces the presentation with the finished cabinet scene.
+ * The calendar: server-decided drawer states, synchronized progress, the
+ * cabinet opening on every login session, and the drawer-zoom content stage.
+ * Colour, motion, and sound are presentation only; access is always decided
+ * by the server.
  */
-export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }) {
+export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props) {
   const [status, setStatus] = useState(initialStatus);
   const [now, setNow] = useState(() => Date.parse(initialStatus.serverNow));
   const [connection, setConnection] = useState<Connection>("ok");
@@ -49,6 +76,16 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
   const [intro, setIntro] = useState<IntroVariant | null>(() =>
     initialStatus.introPending ? (initialStatus.firstOpeningDoneAt ? "returning" : "first") : null,
   );
+  const [doorsOpen, setDoorsOpen] = useState(!initialStatus.introPending);
+  const [skipped, setSkipped] = useState(false);
+  const [theme, setTheme] = useState<ThemeId>(initialTheme);
+  const [doveLook, setDoveLook] = useState<DoveLook>(null);
+  const [sealing, setSealing] = useState<number | null>(null);
+
+  const hidden = usePageHidden();
+  const reduced = useReducedMotion();
+  const finePointer = useFinePointer();
+  const sound = useSceneSound();
 
   const text = uiText(status.calendar.settings.text);
   const tz = status.calendar.timezone;
@@ -61,6 +98,8 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
   // requested before that are stale and must not overwrite it.
   const epochRef = useRef(0);
   const drawerRefs = useRef(new Map<number, HTMLButtonElement>());
+  const doveRef = useRef<HTMLDivElement>(null);
+  const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const refresh = useCallback(async () => {
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -86,7 +125,7 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
     return () => clearInterval(id);
   }, [initialStatus.serverNow]);
 
-  // Synchronization: every 10 s while visible, and on focus, return, or reconnection.
+  // Synchronization: every 8 s while visible, and on focus, return, or reconnection.
   useEffect(() => {
     if (connection === "expired") return;
     const ifVisible = () => {
@@ -112,6 +151,11 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
     return () => clearTimeout(id);
   }, [status.nextUnlockAt, connection, refresh]);
 
+  // Remember the colour this device shows so the login page matches it (a colour only).
+  useEffect(() => {
+    document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;
+  }, [theme]);
+
   /** Apply a write the server confirmed. Never applied optimistically. */
   const applyProgress = useCallback((p: ProgressResponse) => {
     epochRef.current++;
@@ -124,9 +168,9 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
   }, []);
 
   const save = useCallback(
-    async (day: number, action: ProgressAction): Promise<boolean> => {
+    async (day: number, action: ProgressAction, output?: TreeDecoration): Promise<boolean> => {
       const same = (p: PendingSave) => p.day === day && p.action === action;
-      const result = await saveProgress(day, action);
+      const result = await saveProgress(day, action, output);
       if (result.kind === "ok") {
         applyProgress(result.data);
         setPending((list) => list.filter((p) => !same(p)));
@@ -139,7 +183,8 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
         setPending((list) => list.filter((p) => !same(p)));
         void refresh();
       } else {
-        setPending((list) => (list.some(same) ? list : [...list, { day, action }]));
+        // The latest output replaces an older unsaved one for the same action.
+        setPending((list) => [...list.filter((p) => !same(p)), { day, action, output }]);
       }
       return false;
     },
@@ -148,7 +193,7 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
 
   const retryPending = useCallback(async () => {
     // Idempotent on the server, so re-sending in order is always safe.
-    for (const p of pending) await save(p.day, p.action);
+    for (const p of pending) await save(p.day, p.action, p.output);
   }, [pending, save]);
 
   // Retry unsaved progress as soon as the connection returns.
@@ -159,21 +204,45 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
     return () => window.removeEventListener("online", onOnline);
   }, [pending, retryPending]);
 
-  // Introduction: runs once per login session; Phase 4 replaces it with the cabinet opening.
+  // Opening: once per login session. The panels start closed and swing open
+  // on the next frame; the sequence ends after its variant's duration.
   const endIntro = useCallback(() => {
     setIntro(null);
+    setDoorsOpen(true);
     void finishIntro();
   }, []);
+  // Skipping swings the panels quickly; the drawers stay inert until they are uncovered.
+  const skipIntro = useCallback(() => {
+    setSkipped(true);
+    setDoorsOpen(true);
+    setTimeout(endIntro, SWING.skipped.duration);
+  }, [endIntro]);
   useEffect(() => {
     if (!intro) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = setTimeout(endIntro, reduced ? INTRO_MS.reduced : INTRO_MS[intro]);
-    return () => clearTimeout(id);
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = requestAnimationFrame(() => requestAnimationFrame(() => setDoorsOpen(true)));
+    const id = setTimeout(endIntro, isReduced ? INTRO_MS.reduced : INTRO_MS[intro]);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(id);
+    };
   }, [intro, endIntro]);
+
+  /** The dove briefly looks toward a drawer, then settles back. */
+  const lookAt = useCallback((day: number) => {
+    const drawer = drawerRefs.current.get(day)?.getBoundingClientRect();
+    const dove = doveRef.current?.getBoundingClientRect();
+    if (!drawer || !dove) return;
+    setDoveLook(drawer.left + drawer.width / 2 < dove.left + dove.width / 2 ? "left" : "right");
+    clearTimeout(lookTimer.current);
+    lookTimer.current = setTimeout(() => setDoveLook(null), 1900);
+  }, []);
+  useEffect(() => () => clearTimeout(lookTimer.current), []);
 
   const loadDay = useCallback(
     async (day: number) => {
       setStage({ day, phase: "loading" });
+      sceneAudio.play("drawer");
       const result = await fetchDay(day);
       if (result.kind === "unauthorized") {
         setConnection("expired");
@@ -188,7 +257,10 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
       const content = result.data;
       if (!isAvailableDay(content)) return setStage(null);
 
-      const showActivity = content.game !== null && content.progress.revealedAt === null;
+      // A game is shown until the message has been revealed; a completed one
+      // (e.g. closed before reading) goes straight to the message.
+      const showActivity =
+        content.game !== null && content.progress.revealedAt === null && content.progress.activityStatus !== "completed";
       setStage({ day, phase: showActivity ? "activity" : "message", content });
       // A failed save stays queued (and visible) for retry; both are idempotent.
       await save(day, "open");
@@ -204,6 +276,34 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
     await save(day, "skip");
     await save(day, "reveal");
   }, [stage, save]);
+
+  /** Completion is saved immediately, before the recipient moves on. */
+  const completeGame = useCallback(
+    async (output?: TreeDecoration) => {
+      if (stage?.phase !== "activity") return;
+      const { day, content } = stage;
+      const progress = {
+        ...content.progress,
+        activityStatus: "completed" as const,
+        activityOutput: output ?? content.progress.activityOutput ?? null,
+      };
+      setStage((s) => (s && s.day === day && "content" in s ? { ...s, content: { ...s.content, progress } } : s));
+      await save(day, "complete", output);
+    },
+    [stage, save],
+  );
+
+  const readMessage = useCallback(async () => {
+    if (stage?.phase !== "activity") return;
+    const { day, content } = stage;
+    setStage({ day, phase: "message", content });
+    await save(day, "reveal");
+  }, [stage, save]);
+
+  const replay = useCallback(() => {
+    if (stage?.phase !== "message" || !stage.content.game) return;
+    setStage({ ...stage, phase: "activity" });
+  }, [stage]);
 
   function selectDay(day: number) {
     const entry = status.days.find((d) => d.day === day);
@@ -221,10 +321,17 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
   function closeStage() {
     const day = stage?.day;
     setStage(null);
-    if (day !== undefined) drawerRefs.current.get(day)?.focus({ preventScroll: true });
+    if (day === undefined) return;
+    drawerRefs.current.get(day)?.focus({ preventScroll: true });
+    sceneAudio.play("close");
+    setSealing(day);
+    lookAt(day);
   }
 
+  const getOrigin = useCallback((day: number) => drawerRefs.current.get(day)?.getBoundingClientRect() ?? null, []);
+
   const today = openableToday(status, now);
+  const opened = openedCount(status.days);
   const todayDisplay = new Intl.DateTimeFormat(status.calendar.settings.language, {
     timeZone: tz,
     weekday: "long",
@@ -243,21 +350,44 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
       </div>
     ) : null;
 
+  const swing = reduced ? SWING.reduced : skipped ? SWING.skipped : intro ? SWING[intro] : SWING.none;
+
   return (
-    <div className={styles.app} data-theme={status.calendar.settings.appearance.theme}>
+    <div className={styles.app} data-theme={theme} data-intro-running={intro ?? undefined}>
+      <SceneBackdrop paused={hidden} ambient={sound.prefs.ambient && !reduced} lit={opened} parallax={finePointer} />
+
       <main className={styles.main} inert={intro !== null}>
         <header className={styles.status}>
-          <h1 className={styles.title}>{status.calendar.settings.title}</h1>
-          <p>{todayDisplay}</p>
-          <p data-testid="opened-count">
-            {fillText(text.openedProgress, { opened: openedCount(status.days), total: status.days.length })}
-          </p>
-          <p data-testid="countdown">{countdownLine(status, now, text)}</p>
-          {today !== null && (
-            <button type="button" className={styles.primary} onClick={() => selectDay(today)}>
-              {text.openToday}
-            </button>
-          )}
+          <div className={styles.heading}>
+            <h1 className={styles.title}>{status.calendar.settings.title}</h1>
+            <p className={styles.date}>{todayDisplay}</p>
+          </div>
+          <div className={styles.progress}>
+            <p data-testid="opened-count" className={styles.count}>
+              {fillText(text.openedProgress, { opened, total: status.days.length })}
+            </p>
+            <p data-testid="countdown" className={styles.countdown}>
+              {countdownLine(status, now, text)}
+            </p>
+          </div>
+          <div className={styles.controls}>
+            {today !== null && (
+              <button type="button" className={styles.primary} onClick={() => selectDay(today)}>
+                {text.openToday}
+              </button>
+            )}
+            <SettingsMenu
+              text={text}
+              prefs={sound.prefs}
+              onChange={sound.change}
+              blocked={sound.blocked}
+              themePreview={themePreview}
+              theme={theme}
+              onTheme={setTheme}
+            >
+              <SignOutButtons text={text} />
+            </SettingsMenu>
+          </div>
         </header>
 
         {connection === "expired" && (
@@ -275,47 +405,76 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
         )}
         {stage === null && saveBanner}
 
-        {status.days.length === 0 ? (
-          <p>{text.noDays}</p>
-        ) : (
-          <div className={styles.grid} role="group" aria-label={status.calendar.settings.title}>
-            {DRAWER_ORDER.map((n) => {
-              const d = status.days.find((x) => x.day === n);
-              if (!d) return <span key={n} className={styles.slot} aria-hidden="true" />;
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  ref={(el) => {
-                    if (el) drawerRefs.current.set(n, el);
-                    else drawerRefs.current.delete(n);
-                  }}
-                  className={styles.drawer}
-                  data-day={n}
-                  data-state={d.state}
-                  data-revealed={d.revealed || undefined}
-                  data-today={n === today || undefined}
-                  onClick={() => selectDay(n)}
-                >
-                  <span className={styles.number}>{n}</span>
-                  <span className={styles.visuallyHidden}>
-                    {`${fillText(text.dayLabel, { day: n })}, ${text[STATE_TEXT[d.state]]}`}
-                  </span>
-                  {d.state === "opened" && (
-                    <span className={styles.seal} aria-hidden="true">
-                      ♥
+        <Cabinet
+          open={doorsOpen}
+          timing={swing}
+          lettering={status.calendar.settings.appearance.panelLettering}
+          doveLook={doveLook}
+          doveRef={doveRef}
+          tilt={finePointer && sound.prefs.ambient && !reduced && stage === null}
+          paused={hidden}
+        >
+          {status.days.length === 0 ? (
+            <p className={styles.empty}>{text.noDays}</p>
+          ) : (
+            <div className={styles.grid} role="group" aria-label={status.calendar.settings.title}>
+              <svg width="0" height="0" className={styles.defs} aria-hidden="true">
+                <radialGradient id="seal-metal" cx="0.35" cy="0.3" r="0.8">
+                  <stop offset="0" stopColor="#fff6d6" />
+                  <stop offset="0.45" style={{ stopColor: "var(--seal-light)" }} />
+                  <stop offset="1" style={{ stopColor: "var(--seal-dark)" }} />
+                </radialGradient>
+              </svg>
+              {DRAWER_ORDER.map((n) => {
+                const d = status.days.find((x) => x.day === n);
+                if (!d) return <span key={n} className={styles.slot} aria-hidden="true" />;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    ref={(el) => {
+                      if (el) drawerRefs.current.set(n, el);
+                      else drawerRefs.current.delete(n);
+                    }}
+                    className={styles.drawer}
+                    data-day={n}
+                    data-state={d.state}
+                    data-revealed={d.revealed || undefined}
+                    data-today={n === today || undefined}
+                    data-active={stage?.day === n || undefined}
+                    data-sealing={sealing === n || undefined}
+                    data-wreath={n === 24 || undefined}
+                    onClick={() => selectDay(n)}
+                    onAnimationEnd={(e) => {
+                      if (e.animationName.includes("sealStamp")) setSealing(null);
+                    }}
+                  >
+                    <span className={styles.face} aria-hidden="true">
+                      <span className={styles.motif} />
+                      <span className={styles.notch} />
+                      {n === 24 && <Wreath />}
+                      <span className={styles.number}>{n}</span>
+                      {d.state === "opened" && (
+                        <svg viewBox="-12 -12 24 24" className={styles.seal}>
+                          <circle r="11" className={styles.sealDisc} />
+                          <circle r="8.6" className={styles.sealRing} />
+                          <path d={heartPath(0, 0.6, 11)} className={styles.sealHeart} />
+                        </svg>
+                      )}
                     </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
+                    <span className={styles.visuallyHidden}>
+                      {`${fillText(text.dayLabel, { day: n })}, ${text[STATE_TEXT[d.state]]}`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </Cabinet>
 
         <p className={styles.note} role="status" data-testid="note">
           {note}
         </p>
-        <SignOutButtons text={text} />
       </main>
 
       {stage && (
@@ -323,25 +482,35 @@ export function CalendarApp({ initialStatus }: { initialStatus: CalendarStatus }
           stage={stage}
           text={text}
           banner={saveBanner}
+          reduced={reduced}
+          getOrigin={getOrigin}
           onClose={closeStage}
           onRetryLoad={() => void loadDay(stage.day)}
           onSkipToMessage={() => void skipToMessage()}
+          onGameComplete={(output) => void completeGame(output)}
+          onReadMessage={() => void readMessage()}
+          onReplay={replay}
+          onRevealed={() => sceneAudio.play("chime")}
         />
       )}
 
       {intro && (
-        <div
-          className={styles.intro}
-          data-intro={intro}
-          style={{ "--intro-ms": `${INTRO_MS[intro]}ms` } as CSSProperties}
-        >
-          <span className={styles.introPanel} data-side="left" />
-          <span className={styles.introPanel} data-side="right" />
-          <button type="button" className={styles.skip} onClick={endIntro}>
+        <div className={styles.intro} data-intro={intro}>
+          <button type="button" className={styles.skip} onClick={skipIntro}>
             {text.skipIntro}
           </button>
         </div>
       )}
     </div>
+  );
+}
+
+/** The gold wreath that frames drawer 24, as on every reference. */
+function Wreath() {
+  return (
+    <svg viewBox="0 0 40 40" className={styles.wreath}>
+      <path d={wreathPath(20, 20, 15.5, 22, 5.4)} />
+      <path d={heartPath(20, 35.5, 5)} />
+    </svg>
   );
 }

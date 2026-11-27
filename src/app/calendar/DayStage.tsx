@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { fillText, type UiText } from "@/lib/calendar-view";
 import type { AvailableDay } from "@/lib/contracts/api";
-import { fetchMediaUrl } from "./api-client";
+import type { GameConfig, TreeDecoration } from "@/lib/contracts/games";
+import { GameHost } from "./games/GameHost";
+import { useSignedUrl } from "./media";
 import styles from "./calendar.module.css";
 
 export type Stage =
@@ -15,27 +17,116 @@ type Props = {
   text: UiText;
   /** "Not saved yet" banner, shown inside the modal while it is open. */
   banner: ReactNode;
+  reduced: boolean;
+  /** The selected drawer's current box, the zoom's start and end point. */
+  getOrigin: (day: number) => DOMRect | null;
   onClose: () => void;
   onRetryLoad: () => void;
   onSkipToMessage: () => void;
+  /** The activity was completed (saved at once); `output` is the tree decoration. */
+  onGameComplete: (output?: TreeDecoration) => void;
+  /** Leave a completed activity for the message. */
+  onReadMessage: () => void;
+  /** Play the day's activity again; a completion is never lost. */
+  onReplay: () => void;
+  /** The day's message became readable (for the reveal chime). */
+  onRevealed: () => void;
 };
 
+const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+const EASE_IN = "cubic-bezier(0.55, 0, 0.75, 0.2)";
+
+/** Transform that maps the dialog's box onto the drawer's box. */
+function fromDrawer(dialog: DOMRect, drawer: DOMRect, lift = 1) {
+  const dx = drawer.left + drawer.width / 2 - (dialog.left + dialog.width / 2);
+  const dy = drawer.top + drawer.height / 2 - (dialog.top + dialog.height / 2);
+  const sx = (drawer.width / dialog.width) * lift;
+  const sy = (drawer.height / dialog.height) * lift;
+  return `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+}
+
 /**
- * The day's content stage: a focus-managed modal (background inert, Escape
- * closes). Phase 4 turns it into the drawer zoom; Phase 5 mounts the games.
+ * The day's content stage. The selected drawer pulls outward and zooms into
+ * this focus-managed modal (background inert, Escape or Back reverses the
+ * zoom). Text appears and input is enabled only once the zoom has finished.
  */
-export function DayStage({ stage, text, banner, onClose, onRetryLoad, onSkipToMessage }: Props) {
+export function DayStage({
+  stage,
+  text,
+  banner,
+  reduced,
+  getOrigin,
+  onClose,
+  onRetryLoad,
+  onSkipToMessage,
+  onGameComplete,
+  onReadMessage,
+  onReplay,
+  onRevealed,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const closingRef = useRef(false);
+  const [ready, setReady] = useState(false);
+  const day = stage.day;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    const origin = getOrigin(day);
+    const box = dialog.getBoundingClientRect();
+    const anim =
+      reduced || !origin
+        ? dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" })
+        : dialog.animate(
+            [
+              { transform: fromDrawer(box, origin), offset: 0, easing: "ease-out" },
+              { transform: fromDrawer(box, origin, 1.14), offset: 0.26, easing: EASE_OUT },
+              { transform: "none", offset: 1 },
+            ],
+            { duration: 600 },
+          );
+    anim.onfinish = () => setReady(true);
+    return () => anim.cancel();
+    // Runs once per stage: the zoom starts from the drawer that opened it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const requestClose = useCallback(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || closingRef.current) return;
+    closingRef.current = true;
+    setReady(false);
+    const origin = getOrigin(day);
+    const finish = () => {
+      dialog.close();
+      onClose();
+    };
+    if (reduced || !origin) {
+      dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-in" }).onfinish = finish;
+      return;
+    }
+    const box = dialog.getBoundingClientRect();
+    dialog.animate(
+      [{ transform: "none" }, { transform: fromDrawer(box, origin, 1.06), offset: 0.75 }, { transform: fromDrawer(box, origin) }],
+      { duration: 460, easing: EASE_IN, fill: "forwards" },
+    ).onfinish = finish;
+  }, [day, getOrigin, onClose, reduced]);
+
+  const readable = ready && (stage.phase === "message" || stage.phase === "activity");
   useEffect(() => {
-    if (stage.phase === "message" || stage.phase === "activity") headingRef.current?.focus();
-  }, [stage.phase]);
+    if (!readable) return;
+    // Moving between the game and the message starts again at the top.
+    surfaceRef.current?.scrollTo({ top: 0 });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [readable, stage.phase]);
+  useEffect(() => {
+    if (ready && stage.phase === "message") onRevealed();
+    // Chime once per reveal.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, stage.phase]);
 
   const content = "content" in stage ? stage.content : null;
 
@@ -46,69 +137,81 @@ export function DayStage({ stage, text, banner, onClose, onRetryLoad, onSkipToMe
       aria-labelledby="stage-heading"
       data-testid="day-stage"
       data-phase={stage.phase}
-      onClose={onClose}
+      data-ready={ready || undefined}
+      onCancel={(e) => {
+        e.preventDefault();
+        requestClose();
+      }}
     >
-      <button type="button" className={styles.button} onClick={() => dialogRef.current?.close()}>
-        {text.backToCalendar}
-      </button>
-      {banner}
+      <div className={styles.stageFrame}>
+        <div ref={surfaceRef} className={styles.stageSurface}>
+          <div className={styles.stageBar}>
+            <button type="button" className={styles.back} onClick={requestClose}>
+              <svg viewBox="0 0 24 24" className={styles.icon} aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+              {text.backToCalendar}
+            </button>
+          </div>
+          {banner}
 
-      <h2 id="stage-heading" ref={headingRef} tabIndex={-1} className={styles.stageHeading}>
-        {fillText(text.dayLabel, { day: stage.day })}
-        {content?.title ? <span className={styles.stageTitle}>{content.title}</span> : null}
-      </h2>
+          <div className={styles.stageBody} inert={!ready}>
+            <h2 id="stage-heading" ref={headingRef} tabIndex={-1} className={styles.stageHeading}>
+              <span className={styles.stageDay}>{fillText(text.dayLabel, { day })}</span>
+              {content?.title ? <span className={styles.stageTitle}>{content.title}</span> : null}
+            </h2>
+            <span className={styles.rule} aria-hidden="true" />
 
-      {stage.phase === "loading" && <p role="status">{text.loading}</p>}
+            {stage.phase === "loading" && (
+              <p role="status" className={styles.loading}>
+                {text.loading}
+              </p>
+            )}
 
-      {stage.phase === "error" && (
-        <div className={styles.banner} role="alert">
-          <span>{text.connectionLost}</span>
-          <button type="button" className={styles.button} onClick={onRetryLoad}>
-            {text.retry}
-          </button>
+            {stage.phase === "error" && (
+              <div className={styles.banner} role="alert">
+                <span>{text.connectionLost}</span>
+                <button type="button" className={styles.button} onClick={onRetryLoad}>
+                  {text.retry}
+                </button>
+              </div>
+            )}
+
+            {stage.phase === "activity" && content?.game && (
+              <GameHost
+                content={content as AvailableDay & { game: GameConfig }}
+                text={text}
+                reduced={reduced}
+                onComplete={onGameComplete}
+                onSkip={onSkipToMessage}
+                onReadMessage={onReadMessage}
+              />
+            )}
+
+            {stage.phase === "message" && content && (
+              <article className={styles.message} data-testid="day-message">
+                {content.message
+                  .split(/\n{2,}/)
+                  .filter((p) => p.trim())
+                  .map((para, i) => (
+                    <p key={i}>{para.trim()}</p>
+                  ))}
+                {content.media?.photo && <MediaPhoto day={content.day} {...content.media.photo} />}
+                {content.media?.audio && <MediaAudio day={content.day} {...content.media.audio} />}
+                {content.game && (
+                  <p className={styles.activity}>
+                    <button type="button" className={styles.button} onClick={onReplay}>
+                      {text.replay}
+                    </button>
+                  </p>
+                )}
+              </article>
+            )}
+          </div>
         </div>
-      )}
-
-      {stage.phase === "activity" && content?.game && (
-        <div className={styles.activity}>
-          {content.game.title && <p>{content.game.title}</p>}
-          <button type="button" className={styles.primary} onClick={onSkipToMessage}>
-            {text.skipToMessage}
-          </button>
-        </div>
-      )}
-
-      {stage.phase === "message" && content && (
-        <article className={styles.message} data-testid="day-message">
-          {content.message
-            .split(/\n{2,}/)
-            .filter((p) => p.trim())
-            .map((para, i) => (
-              <p key={i}>{para.trim()}</p>
-            ))}
-          {content.media?.photo && (
-            <MediaPhoto day={content.day} {...content.media.photo} />
-          )}
-          {content.media?.audio && <MediaAudio day={content.day} {...content.media.audio} />}
-        </article>
-      )}
+      </div>
     </dialog>
   );
-}
-
-/** Fetch a 120-second signed URL only once the day is open. */
-function useSignedUrl(day: number, file: string) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    void fetchMediaUrl(day, file).then((r) => {
-      if (live && r.kind === "ok") setUrl(r.data.url);
-    });
-    return () => {
-      live = false;
-    };
-  }, [day, file]);
-  return url;
 }
 
 function MediaPhoto({ day, file, alt, caption }: { day: number; file: string; alt: string; caption?: string }) {

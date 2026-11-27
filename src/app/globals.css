@@ -32,3 +32,13 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+::selection {
+  background: #f0d99a;
+  color: #1d160a;
+}
+
+html {
+  scrollbar-color: #8a7444 #0b1426;
+  caret-color: #d4b16a;
+}

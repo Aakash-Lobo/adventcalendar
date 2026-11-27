@@ -1,15 +1,10 @@
-import { LoginForm } from "./LoginForm";
-import styles from "./page.module.css";
+import { cookies } from "next/headers";
+import { THEME_COOKIE, themeIdSchema } from "@/lib/contracts/theme";
+import { LoginScene } from "./LoginScene";
 
-// Generic, public page: no names, messages, or progress before login.
-// The closed cabinet artwork arrives in Phase 4.
-export default function Home() {
-  return (
-    <main className={styles.main}>
-      <div>
-        <h1 className={styles.title}>Advent Calendar</h1>
-        <LoginForm />
-      </div>
-    </main>
-  );
+// Generic, public page: the closed cabinet and a password field beneath it.
+// No names, messages, lettering, or progress before login.
+export default async function Home() {
+  const saved = themeIdSchema.safeParse((await cookies()).get(THEME_COOKIE)?.value);
+  return <LoginScene theme={saved.success ? saved.data : "forest-gold"} />;
 }

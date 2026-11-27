@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CalendarSettings, DayFrontmatter } from "./calendar";
-import { treeDecorationSchema } from "./games";
+import { treeDecorationSchema, type TreeDecoration } from "./games";
 import type { ActivityStatus, DrawerState } from "./progress";
 
 /** Non-spoiling calendar metadata returned by GET /api/calendar. */
@@ -28,6 +28,8 @@ export type DayProgress = {
   openedAt: string | null;
   revealedAt: string | null;
   activityStatus: ActivityStatus;
+  /** Saved activity output (the final tree decoration), if any. */
+  activityOutput?: TreeDecoration | null;
 };
 
 /** A day that is not available: only its number, unlock time, and state. */

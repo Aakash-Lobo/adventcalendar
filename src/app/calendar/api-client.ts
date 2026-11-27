@@ -5,6 +5,7 @@ import type {
   ProgressAction,
   ProgressResponse,
 } from "@/lib/contracts/api";
+import type { TreeDecoration } from "@/lib/contracts/games";
 
 /**
  * Browser calls to this app's own route handlers. Network failures and server
@@ -38,6 +39,6 @@ export const fetchStatus = () => call<CalendarStatus>("/api/calendar");
 export const fetchDay = (day: number) => call<DayResponse>(`/api/days/${day}`);
 export const fetchMediaUrl = (day: number, file: string) =>
   call<{ url: string }>(`/api/days/${day}/media?file=${encodeURIComponent(file)}`);
-export const saveProgress = (day: number, action: ProgressAction) =>
-  call<ProgressResponse>(`/api/days/${day}/progress`, post({ action }));
+export const saveProgress = (day: number, action: ProgressAction, output?: TreeDecoration) =>
+  call<ProgressResponse>(`/api/days/${day}/progress`, post(output ? { action, output } : { action }));
 export const finishIntro = () => call<IntroResponse>("/api/intro", post({}));

@@ -57,7 +57,7 @@ This sets a new random 24-character password, links the account to the calendar,
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no output |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | Browser tests (Playwright) against the production build — run `npm run build` first. Login tests need `TEST_RECIPIENT_PASSWORD`; the daily-flow tests run last and temporarily link the test recipient to a synthetic calendar |
+| `npm run test:e2e` | Browser tests (Playwright) against the production build — run `npm run build` first. Login tests need `TEST_RECIPIENT_PASSWORD`; the daily-flow, scene, and games tests run last, in that order, and temporarily link the test recipient to synthetic calendars (screenshots go to `test-results/scene/` and `test-results/games/`) |
 | `npm run test:integration` | Access-control tests against the **development** Supabase project (creates and removes temporary users/calendars) |
 | `npm run db:push` | Apply `supabase/migrations/` to the linked Supabase project |
 | `npm run db:seed:fixtures` | Load the synthetic fixture calendar (development projects only) |
@@ -102,6 +102,7 @@ Listed with explanations in [.env.example](.env.example). All are server-only; n
 - Tables live in a `private` schema the Data API does not expose; RLS is on with no policies.
 - The server calls database functions with the recipient's JWT. Each function re-checks the seven-day application session and compares unlock times with database time, so a device clock change cannot unlock anything.
 - A day's content is returned only when its unlock time has passed **and** it is published (`status: ready`); otherwise only its number, unlock time, and state.
+- Games: a completed activity is saved immediately (the tree also saves its five ornament positions, returned with the day so replays and other devices start from it). Play again and Skip never downgrade a completion.
 - Progress writes apply the same day rules and are atomic and idempotent: first timestamps win, and a completed activity is never downgraded by a later skip or stale device. The browser marks a drawer opened only after the server confirms it.
 - Media lives in the private `calendar-media` bucket; signed URLs last 120 seconds and the storage policy re-checks the day.
 - Login: password only, generic errors, 5 attempts per 15 minutes per client IP (stored as a hash), HttpOnly SameSite=Lax cookies (Secure on HTTPS), origin-checked mutations, sign out here or everywhere.
@@ -110,6 +111,8 @@ Listed with explanations in [.env.example](.env.example). All are server-only; n
 
 ```
 src/app/            Next.js routes (App Router)
+src/app/calendar/games/  The six mini games (one lazy-loaded engine each) and their shared host
+src/lib/games/      Pure game rules (shuffles, swap puzzle, word checks, tree outline)
 src/app/dev/        Development-only routes (404 in production)
 src/lib/contracts/  Shared types and Zod schemas: settings, days, games, themes, progress, sessions, UI text
 src/lib/content/    Content parsing and validation (pure; usable by scripts and tests)

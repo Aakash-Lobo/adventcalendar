@@ -26,12 +26,12 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testIgnore: "daily-flow.spec.ts",
+      testIgnore: ["daily-flow.spec.ts", "scene.spec.ts", "games.spec.ts"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "phone",
-      testIgnore: "daily-flow.spec.ts",
+      testIgnore: ["daily-flow.spec.ts", "scene.spec.ts", "games.spec.ts"],
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
     },
     // The daily flow relinks the shared recipient to a temporary calendar, so it
@@ -42,12 +42,27 @@ export default defineConfig({
       dependencies: ["desktop", "phone"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
+    // Phase 4 scene checks also relink the recipient, so they run after the flow.
+    {
+      name: "scene",
+      testMatch: "scene.spec.ts",
+      dependencies: ["flow"],
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
+    // Phase 5 games relink the recipient too, so they run last.
+    {
+      name: "games",
+      testMatch: "games.spec.ts",
+      dependencies: ["scene"],
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
   ],
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: ORIGIN,
     reuseExistingServer: false,
     timeout: 60_000,
-    env: { APP_ORIGIN: ORIGIN },
+    // THEME_PREVIEW lets the scene tests compare the four colourways.
+    env: { APP_ORIGIN: ORIGIN, THEME_PREVIEW: "on" },
   },
 });
