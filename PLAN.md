@@ -223,14 +223,22 @@ Database policies must deny anonymous access and prevent direct authenticated da
 
 ### Creator workflow
 
-1. Copy the reusable project into a separate private repository.
-2. Create its Supabase project and Vercel deployment.
+1. Copy the reusable project into a separate private repository (see "Public template and private deployment repository" below).
+2. Create its Supabase project and a Vercel deployment connected to the private repository.
 3. Copy the supplied settings and day-file templates into the gitignored private content folder.
 4. In the final personalization phase, edit the small settings file, then write each numbered Markdown message shortly before its day unlocks; add optional media and game settings without changing application code.
 5. Run content validation.
 6. Publish the configuration and media to the database and private Storage.
 7. Provision the recipient's password.
 8. Preview the experience and share the deployed website.
+
+### Public template and private deployment repository
+
+- The public repository `Chinmoy-04/adventcalendar` is the reusable template: application code, synthetic fixtures, and blank templates only. It never contains personal content, media, credentials, or the third-party reference images.
+- Personal content lives in a separate **private** GitHub repository created from the template. GitHub forks of a public repository cannot be made private, so do not use the Fork button: create an empty private repository, push the template's `main` to it, and keep the public repository as an `upstream` remote to pull later template fixes (`git pull upstream main`).
+- In the private repository only, the creator may commit `content/private/` (including media) as a backup by force-adding it (`git add -f content/private`); the shared `.gitignore` stays unchanged so upstream merges remain clean. Never push the private repository's branches to the public `upstream`.
+- Vercel deploys from the private repository (its GitHub integration must be granted access to that repository). Production environment variables are set in Vercel's project settings, never committed.
+- Personal content reaches the recipient only through `content:publish` into Supabase and private Storage. The build never reads `content/private/`, so a deployment does not embed personal content even though it is stored in the same private repository.
 
 Provide documented `content:validate` and `content:publish` commands. Publication should update existing days by stable identifiers without resetting progress or deleting unrelated media.
 
