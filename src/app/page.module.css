@@ -11,11 +11,44 @@
   font-weight: 500;
   font-size: clamp(2rem, 6vw, 3.5rem);
   color: var(--trim);
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-6);
 }
 
-.note {
+.form {
+  display: grid;
+  gap: var(--space-3);
+  width: min(320px, 100%);
+  margin: 0 auto;
+  text-align: left;
+}
+
+.input {
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  font: inherit;
+  border: 1px solid var(--trim);
+  border-radius: var(--radius-drawer);
+  background: var(--content-surface);
+  color: var(--content-text);
+}
+
+.button {
+  min-height: var(--target-min);
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--trim-highlight);
+  border-radius: var(--radius-drawer);
+  background: var(--trim);
+  color: #1d160a;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.error {
   margin: 0;
-  max-width: 32ch;
-  opacity: 0.85;
+  color: var(--trim-highlight);
 }

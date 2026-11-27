@@ -16,8 +16,36 @@ A password-protected 24-day advent calendar that one creator personalizes for th
 ```sh
 npm ci
 npx playwright install chromium   # once, for browser tests
-cp .env.example .env.local        # from Phase 2; fill in locally, never commit
+cp .env.example .env.local        # fill in locally, never commit
 ```
+
+### Development database (Supabase)
+
+Use a **separate** Supabase project for development; production gets its own project later.
+
+1. Create a Supabase project (Frankfurt region). Under Authentication → Sign In / Providers, turn off **Allow new users to sign up**.
+2. Put its URL, publishable key, and secret key in `.env.local`. Set `DEPLOYMENT_STAGE=development` and a placeholder `RECIPIENT_ACCOUNT_EMAIL` (e.g. `recipient@example.com`).
+3. Link and migrate:
+   ```sh
+   npx supabase login
+   npx supabase link --project-ref <project-ref>
+   npm run db:push
+   ```
+4. Seed the synthetic calendar and create the test recipient (the password is written to `.env.local`, never printed):
+   ```sh
+   npm run db:seed:fixtures
+   npm run admin:recipient-password -- --calendar fixture-calendar-2026 --save-test-password
+   ```
+
+### Recipient account and password recovery
+
+There is exactly one recipient account per deployment; public sign-up is disabled. To create it, or to recover access (forgotten or leaked password), run against the intended project:
+
+```sh
+npm run admin:recipient-password -- --calendar <calendarId>
+```
+
+This sets a new random 24-character password, links the account to the calendar, and **revokes every existing session on every device**. The password is shown once in your terminal: deliver it privately, and never commit it, paste it into chat, or store it in notes.
 
 ## Commands
 
@@ -29,7 +57,11 @@ cp .env.example .env.local        # from Phase 2; fill in locally, never commit
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no output |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | Browser tests (Playwright) against the production build — run `npm run build` first |
+| `npm run test:e2e` | Browser tests (Playwright) against the production build — run `npm run build` first. Login tests need `TEST_RECIPIENT_PASSWORD` |
+| `npm run test:integration` | Access-control tests against the **development** Supabase project (creates and removes temporary users/calendars) |
+| `npm run db:push` | Apply `supabase/migrations/` to the linked Supabase project |
+| `npm run db:seed:fixtures` | Load the synthetic fixture calendar (development projects only) |
+| `npm run admin:recipient-password` | Create the recipient account or reset its password and revoke all sessions |
 | `npm run content:validate` | Validate `content/private/`; add `-- --dir <folder>` for another folder |
 | `npm run check` | Typecheck, lint, unit tests, fixture validation, and production build |
 
@@ -63,7 +95,15 @@ The schemas live in `src/lib/contracts/`. A full creator guide arrives in Phase 
 
 ## Environment variables
 
-Listed with explanations in [.env.example](.env.example). All are server-only; none uses the `NEXT_PUBLIC_` prefix. They are first needed in Phase 2.
+Listed with explanations in [.env.example](.env.example). All are server-only; none uses the `NEXT_PUBLIC_` prefix. `SUPABASE_SECRET_KEY` is used only by the setup scripts, never by request handlers.
+
+## Security model (summary)
+
+- Tables live in a `private` schema the Data API does not expose; RLS is on with no policies.
+- The server calls database functions with the recipient's JWT. Each function re-checks the seven-day application session and compares unlock times with database time, so a device clock change cannot unlock anything.
+- A day's content is returned only when its unlock time has passed **and** it is published (`status: ready`); otherwise only its number, unlock time, and state.
+- Media lives in the private `calendar-media` bucket; signed URLs last 120 seconds and the storage policy re-checks the day.
+- Login: password only, generic errors, 5 attempts per 15 minutes per client IP (stored as a hash), HttpOnly SameSite=Lax cookies (Secure on HTTPS), origin-checked mutations, sign out here or everywhere.
 
 ## Source layout
 
@@ -72,9 +112,13 @@ src/app/            Next.js routes (App Router)
 src/app/dev/        Development-only routes (404 in production)
 src/lib/contracts/  Shared types and Zod schemas: settings, days, games, themes, progress, sessions, UI text
 src/lib/content/    Content parsing and validation (pure; usable by scripts and tests)
-src/server/         Server-only modules (import "server-only")
+src/server/         Server-only modules (import "server-only"): env, Supabase clients, authorization layer
+src/app/api/        Route handlers: auth login/logout, calendar status, day content, media URLs
+src/proxy.ts        Session refresh and no-store headers for private paths
+supabase/migrations/ Database schema, access functions, and storage policy
 src/styles/         Shared design tokens and the four theme colourways
-scripts/            CLI scripts (content:validate)
+scripts/            CLI scripts (content:validate, db:seed:fixtures, admin:recipient-password)
 tests/unit/         Vitest
+tests/integration/  Vitest against the development Supabase project
 tests/e2e/          Playwright
 ```

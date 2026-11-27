@@ -2,7 +2,16 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Browser tests run against the production build (`npm run build` first),
 // so they also prove development-only routes are unavailable in production.
+// Auth tests use the development Supabase project and TEST_RECIPIENT_PASSWORD
+// from .env.local.
+try {
+  process.loadEnvFile(".env.local");
+} catch {
+  // No local env: auth tests will be skipped.
+}
+
 const PORT = 3100;
+const ORIGIN = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -11,7 +20,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: ORIGIN,
     trace: "retain-on-failure",
   },
   projects: [
@@ -20,8 +29,9 @@ export default defineConfig({
   ],
   webServer: {
     command: `npx next start -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    url: ORIGIN,
+    reuseExistingServer: false,
     timeout: 60_000,
+    env: { APP_ORIGIN: ORIGIN },
   },
 });

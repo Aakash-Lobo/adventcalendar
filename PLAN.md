@@ -294,7 +294,7 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 | Phase | Deliverable | Status |
 |---|---|---|
 | 1 | Project foundation and content contracts | Complete (2026-11-27): clean `npm ci`, typecheck, lint, 17 unit tests, fixture validation, production build, and 6 Playwright smoke tests pass; dev server and fixture viewer checked in a browser |
-| 2 | Authentication, private data, and daily access | Not started |
+| 2 | Authentication, private data, and daily access | Complete (2026-11-27) against the development Supabase project: migration applied; 27 integration tests, 30 unit tests, and 14 Playwright tests pass; no secrets in bundles, tracked files, or history. Production project/Vercel setup remains for Phase 7 |
 | 3 | One complete daily flow and synchronized progress | Not started |
 | 4 | Finished Christmas scene, animations, and four themes | Not started |
 | 5 | Six reusable mini games | Not started |
