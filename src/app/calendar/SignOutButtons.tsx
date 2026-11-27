@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { DEFAULT_UI_TEXT } from "@/lib/contracts/ui-text";
+import type { UiText } from "@/lib/calendar-view";
 import styles from "./calendar.module.css";
 
-export function SignOutButtons() {
+export function SignOutButtons({ text }: { text: UiText }) {
   const router = useRouter();
 
   async function signOut(everywhere: boolean) {
@@ -20,10 +20,10 @@ export function SignOutButtons() {
   return (
     <div className={styles.actions}>
       <button type="button" className={styles.button} onClick={() => signOut(false)}>
-        {DEFAULT_UI_TEXT.signOut}
+        {text.signOut}
       </button>
       <button type="button" className={styles.button} onClick={() => signOut(true)}>
-        {DEFAULT_UI_TEXT.signOutEverywhere}
+        {text.signOutEverywhere}
       </button>
     </div>
   );

@@ -1,0 +1,82 @@
+import type { CalendarStatus } from "./contracts/api";
+import { DEFAULT_UI_TEXT, type UiTextKey } from "./contracts/ui-text";
+
+/**
+ * Pure helpers for the calendar view. Every time value here is derived from
+ * server time (plus the offset measured when it arrived), never from the
+ * device clock alone; access itself is always decided by the server.
+ */
+
+/** Fixed shuffled drawer order (reading order, four columns). Same on every visit and device. */
+export const DRAWER_ORDER = [
+  17, 3, 22, 9,
+  12, 1, 20, 6,
+  24, 14, 5, 18,
+  8, 21, 11, 2,
+  15, 7, 23, 13,
+  4, 19, 10, 16,
+] as const;
+
+export type UiText = Record<UiTextKey, string>;
+
+/** Interface text with the creator's overrides applied. */
+export function uiText(overrides: Partial<Record<string, string>> | undefined): UiText {
+  return { ...DEFAULT_UI_TEXT, ...(overrides ?? {}) } as UiText;
+}
+
+/** Fill `{placeholders}`; unknown placeholders stay as written. */
+export function fillText(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in vars ? String(vars[key]) : match));
+}
+
+/** Remaining time as "3d 4h 12m", "4h 05m 09s", or "5m 09s". */
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const d = Math.floor(total / 86400);
+  const h = Math.floor((total % 86400) / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${pad(m)}m ${pad(s)}s`;
+  return `${m}m ${pad(s)}s`;
+}
+
+/** The calendar date (in the calendar's timezone) of an instant. */
+export function zonedDate(ms: number, timeZone: string): { year: number; month: number; day: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date(ms));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return { year: get("year"), month: get("month"), day: get("day") };
+}
+
+/** Today's December day number (1–24) in the calendar's timezone, or null outside the season. */
+export function todayDayNumber(nowMs: number, timeZone: string, year: number): number | null {
+  const d = zonedDate(nowMs, timeZone);
+  return d.year === year && d.month === 12 && d.day >= 1 && d.day <= 24 ? d.day : null;
+}
+
+/** Distinct opened days (not game completions). */
+export function openedCount(days: CalendarStatus["days"]): number {
+  return days.filter((d) => d.state === "opened").length;
+}
+
+/** The status line under the progress count: before the season, next unlock, or season complete. */
+export function countdownLine(status: CalendarStatus, nowMs: number, text: UiText): string {
+  if (!status.nextUnlockAt) return text.seasonComplete;
+  const countdown = formatCountdown(Date.parse(status.nextUnlockAt) - nowMs);
+  const beforeSeason = status.days.length > 0 && status.days.every((d) => d.state === "locked");
+  return fillText(beforeSeason ? text.beforeSeason : text.nextUnlock, { countdown });
+}
+
+/** Today's drawer if it can be opened right now (never a locked or unpublished day). */
+export function openableToday(status: CalendarStatus, nowMs: number): number | null {
+  const today = todayDayNumber(nowMs, status.calendar.timezone, status.calendar.year);
+  if (today === null) return null;
+  const day = status.days.find((d) => d.day === today);
+  return day && (day.state === "available" || day.state === "opened") ? today : null;
+}

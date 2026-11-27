@@ -15,6 +15,7 @@ test("client bundles contain no content or credentials", async ({}, info) => {
   const forbidden = [
     "[Fixture] Day",
     "[Test] secret",
+    "[E2E] Day",
     process.env.SUPABASE_SECRET_KEY,
     process.env.SUPABASE_PUBLISHABLE_KEY,
     process.env.TEST_RECIPIENT_PASSWORD,

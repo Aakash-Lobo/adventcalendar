@@ -30,7 +30,7 @@ The recipient gets a sweet message every day, with short mini games on selected 
 
 **Plan file:** `D:\Advent calendar\PLAN.md`.
 
-**Status:** Finalized for phased implementation. All UI interview choices are confirmed, including 7A (quietly alive dove), 8A (closed drawers with gold heart seals), and 9A (optional piano music and effects). The final cabinet colour is intentionally selected later from working previews. Personal messages, photos, game clues, and activity assignments are published day by day just before each reveal, starting in Phase 8. Phase 1 (foundation) is complete; see the phase table in section 5.
+**Status:** Finalized for phased implementation. All UI interview choices are confirmed, including 7A (quietly alive dove), 8A (closed drawers with gold heart seals), and 9A (optional piano music and effects). The final cabinet colour is intentionally selected later from working previews. Personal messages, photos, game clues, and activity assignments are published day by day just before each reveal, starting in Phase 8. Phases 1–3 are complete; see the phase table in section 5.
 
 **Timeline decision (2026-11-27):** the full plan is built as specified; launch follows Phase 7 even if that falls after December 1. Days that unlocked before launch remain available as catch-up days. The dove is artistic and abstract rather than realistic.
 
@@ -200,7 +200,7 @@ The database is the source of truth for:
 - Saved final tree decoration.
 - Whether the recipient has completed or skipped the first cabinet-opening sequence, shared across devices.
 
-Persist meaningful actions immediately. Refetch on page load, window focus, network reconnection, and every 10 seconds while the calendar is visible. This provides synchronization without a separate realtime service.
+Persist meaningful actions immediately. Refetch on page load, window focus, network reconnection, and every 8 seconds while the calendar is visible, so changes from another device appear within 10 seconds (shortened from 10 seconds by user decision, 2026-11-27). This provides synchronization without a separate realtime service.
 
 Use atomic, idempotent updates. Completion must never be overwritten by a later skip or stale device state. Unfinished game attempts restart; completed outcomes and revealed messages persist.
 
@@ -295,7 +295,7 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 |---|---|---|
 | 1 | Project foundation and content contracts | Complete (2026-11-27): clean `npm ci`, typecheck, lint, 17 unit tests, fixture validation, production build, and 6 Playwright smoke tests pass; dev server and fixture viewer checked in a browser |
 | 2 | Authentication, private data, and daily access | Complete (2026-11-27) against the development Supabase project: migration applied; 27 integration tests, 30 unit tests, and 14 Playwright tests pass; no secrets in bundles, tracked files, or history. Production project/Vercel setup remains for Phase 7 |
-| 3 | One complete daily flow and synchronized progress | Not started |
+| 3 | One complete daily flow and synchronized progress | Complete (2026-11-27) against the development Supabase project: progress migration applied; 38 integration tests, 42 unit tests, and 27 Playwright tests pass (12 new daily-flow tests: two-session sync, concurrent/stale writes, failed-save retry, lost connection, server-timed midnight unlock with a tampered device clock, session expiry, 360/390 px grid); `npm run check` passes |
 | 4 | Finished Christmas scene, animations, and four themes | Not started |
 | 5 | Six reusable mini games | Not started |
 | 6 | Simple content customization and creator tooling | Not started |
@@ -350,7 +350,7 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 - Implement a functional calendar with locked, available, and opened states using neutral content.
 - Complete one flow: login → open an available day → reveal a message → save progress → return to the cabinet.
 - Show the date, opened-day count, next-unlock countdown, and Open today control using server-supplied timing.
-- Implement atomic/idempotent progress updates, the specified 10-second visible-tab refresh, and refetch on focus/reconnection.
+- Implement atomic/idempotent progress updates, the specified 8-second visible-tab refresh, and refetch on focus/reconnection.
 - Include loading, empty/draft development, authentication-expiry, network-error, and save-retry states. A failed save must be visible.
 - Track whether the first introduction has been completed or skipped; prepare the shared state for Phase 4's animation.
 

@@ -1,40 +1,237 @@
+/* Phase 3 functional styling with shared tokens. Phase 4 replaces it with the cabinet scene. */
+
+.app {
+  min-height: 100dvh;
+  background: var(--scene-night);
+  color: var(--text-on-cabinet);
+}
+
 .main {
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.status p {
+  margin: 0;
 }
 
 .title {
+  flex-basis: 100%;
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
   color: var(--trim);
 }
 
-.days {
+.grid {
   display: grid;
-  gap: var(--space-1);
-  padding-left: var(--space-6);
+  grid-template-columns: repeat(4, minmax(var(--target-min), 1fr));
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--trim);
+  border-radius: var(--radius-drawer);
+  background: var(--cabinet-surface);
+  box-shadow: 0 10px 30px var(--cabinet-shadow);
 }
 
-.days li[data-state="available"],
-.days li[data-state="opened"] {
+.drawer,
+.slot {
+  position: relative;
+  min-height: 64px;
+  min-width: var(--target-min);
+}
+
+.drawer {
+  font: inherit;
+  border: 1px solid var(--trim);
+  border-radius: var(--radius-drawer);
+  background: var(--cabinet-raised);
+  color: var(--numeral);
+  cursor: pointer;
+}
+
+.drawer[data-state="locked"],
+.drawer[data-state="waiting"] {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.drawer[data-state="opened"] {
+  box-shadow: inset 0 0 14px var(--glow);
+}
+
+.drawer[data-today] {
+  box-shadow: 0 0 0 2px var(--trim-highlight), 0 0 18px var(--glow);
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.seal {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
   color: var(--trim-highlight);
+  font-size: 0.9rem;
+}
+
+.note {
+  min-height: 1.5em;
+  margin: 0;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--trim-highlight);
+  border-radius: var(--radius-drawer);
+  background: var(--cabinet-shadow);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-6);
 }
 
-.button {
+.button,
+.primary,
+.skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--target-min);
   padding: 0 var(--space-4);
   font: inherit;
   border: 1px solid var(--trim);
   border-radius: var(--radius-drawer);
   background: transparent;
-  color: var(--text-on-cabinet);
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.primary,
+.skip {
+  border-color: var(--trim-highlight);
+  background: var(--trim);
+  color: #1d160a;
+  font-weight: 600;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Content stage: near-fullscreen on phones, large and centred on desktop. */
+.stage {
+  width: min(100vw - 16px, 760px);
+  max-height: calc(100dvh - 16px);
+  padding: var(--space-6);
+  border: 3px solid var(--trim);
+  border-radius: var(--radius-drawer);
+  background: var(--content-surface);
+  color: var(--content-text);
+  box-shadow: 0 0 0 10px var(--cabinet-surface);
+}
+
+.stage::backdrop {
+  background: rgb(5 10 20 / 0.7);
+}
+
+.stage .button {
+  border-color: var(--content-text);
+}
+
+.stageHeading {
+  display: grid;
+  margin: var(--space-4) 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+.stageTitle {
+  font-size: 1rem;
+  font-family: var(--font-body);
+}
+
+.message p {
+  white-space: pre-line;
+}
+
+.activity {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.figure {
+  margin: var(--space-4) 0 0;
+}
+
+.photo {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-drawer);
+}
+
+/* Placeholder opening: two panels part. Phase 4 builds the cabinet animation. */
+.intro {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: var(--space-8);
+  overflow: hidden;
+}
+
+.introPanel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--cabinet-surface);
+  border: 2px solid var(--trim);
+  animation: introOpen var(--intro-ms) ease-in-out forwards;
+}
+
+.introPanel[data-side="left"] {
+  left: 0;
+  --intro-to: -100%;
+}
+
+.introPanel[data-side="right"] {
+  right: 0;
+  --intro-to: 100%;
+}
+
+.skip {
+  position: relative;
+}
+
+@keyframes introOpen {
+  to {
+    transform: translateX(var(--intro-to));
+  }
 }

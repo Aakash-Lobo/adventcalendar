@@ -75,8 +75,8 @@ test("login via the form shows server-locked days, ignoring the device clock", a
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Open the calendar" }).click();
   await expect(page).toHaveURL(/\/calendar$/);
-  await expect(page.locator("li[data-state]")).toHaveCount(24);
-  await expect(page.locator('li[data-state="locked"]')).toHaveCount(24);
+  await expect(page.locator("button[data-day]")).toHaveCount(24);
+  await expect(page.locator('button[data-day][data-state="locked"]')).toHaveCount(24);
   expect(await page.content()).not.toContain("[Fixture] Day");
 
   const cookies = await context.cookies();
