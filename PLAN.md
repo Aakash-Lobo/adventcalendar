@@ -98,16 +98,17 @@ Create the scene with layered artwork, SVG, and CSS perspective. A full 3D engin
 
 ### Confirmed login opening sequence
 
-- Start with the cabinet's two outer panels closed and an elegant password field beneath it. Before login, show generic Christmas artwork only, without personal names, messages, or progress.
-- On every successful login, open both panels to reveal the 24 drawers. The first-ever login uses a longer cinematic opening; every later login uses a smooth, quick version. Do not remove the animation from returning logins.
-- Initial timing targets: approximately 2.4 seconds for the first opening and 0.8 seconds for later openings. These are tuning defaults for implementation, not changes to the required first-versus-returning behavior.
+- **Theatre curtain (user decision, 2026-11-28; replaces the earlier password-beneath-the-cabinet screen):** the sign-in page is a full-screen red velvet theatre curtain with gold fringe, a valance, and an embroidered gold heart on the seam, with an ivory-and-gold sign-in card on it. One curtain colour for all four cabinet themes. Before login, show generic artwork only, without personal names, messages, or progress; the calendar is not loaded behind the curtain.
+- A wrong password gives the curtain a small shiver and a gentle error. With the right password the card fades, and the curtain parts to the sides (the heart splits in two) to reveal the cabinet with its panels still closed. An optional soft velvet swish plays only when sound effects are enabled.
+- On every successful login, after the curtain has parted, open both panels to reveal the 24 drawers. The first-ever login uses a longer cinematic opening; every later login uses a smooth, quick version. Do not remove the animation from returning logins.
+- Initial timing targets: the curtain parts in about 1.4 seconds on the first-ever login and 0.6 seconds on later logins, followed by the panel opening of approximately 2.4 seconds (first) or 0.8 seconds (later); about 3.6 and 1.3 seconds in all. These are tuning defaults for implementation, not changes to the required first-versus-returning behavior.
 - Track the completed first opening for the recipient/calendar in the database so a second device uses the shorter version. The animation runs once for each newly authenticated login session; refreshing a page or returning from a drawer within that same session does not replay it.
-- Under reduced motion, replace the opening and drawer zoom with a brief transition while retaining the same states and access rules. Always provide a Skip intro control so the opening does not block access.
+- Under reduced motion, replace the curtain, the opening, and the drawer zoom with brief transitions while retaining the same states and access rules. Always provide a Skip intro control (it skips the curtain too) so the opening does not block access.
 
 ### Recipient journey
 
-1. Arrive at the closed cabinet with its password field beneath it and no personal content exposed.
-2. Enter the password; watch the first-login or returning-login cabinet opening.
+1. Arrive at the closed theatre curtain with its sign-in card and no personal content exposed.
+2. Enter the password; the curtain parts, then the first-login or returning-login cabinet opening plays.
 3. See locked, available, and already-opened drawers.
 4. Open an available drawer and zoom into its content stage.
 5. On a game day, play, request a hint, or skip directly to the message.

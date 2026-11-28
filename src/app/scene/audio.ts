@@ -2,7 +2,8 @@
 
 /**
  * Optional scene audio (9A), synthesized in the browser with the Web Audio
- * API: an original, slow piano loop, a soft drawer slide, and a reveal chime.
+ * API: an original, slow piano loop, a soft drawer slide, a reveal chime, and
+ * a velvet curtain swish.
  * Nothing is downloaded or licensed; see ASSETS.md for provenance.
  *
  * Audio starts off. It only plays after an explicit user action has resumed
@@ -10,7 +11,7 @@
  * information on its own.
  */
 
-export type SoundEffect = "drawer" | "close" | "chime";
+export type SoundEffect = "drawer" | "close" | "chime" | "curtain";
 export type AudioSettings = { music: boolean; effects: boolean; muted: boolean };
 
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -189,6 +190,8 @@ class SceneAudio {
     if (effect === "chime") {
       this.bell(midi(88), t, 0.07);
       this.bell(midi(95), t + 0.14, 0.05);
+    } else if (effect === "curtain") {
+      this.swish(t);
     } else {
       this.slide(t, effect === "drawer");
     }
@@ -208,6 +211,38 @@ class SceneAudio {
       osc.start(t);
       osc.stop(t + 2.8);
     });
+  }
+
+  /** A soft velvet swish: low, slowly opening filtered noise that fades out. */
+  private swish(t: number) {
+    const ctx = this.ctx!;
+    const seconds = 1.3;
+    const len = Math.round(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let last = 0;
+      // Brownish noise sounds like heavy fabric rather than hiss.
+      for (let i = 0; i < len; i++) {
+        last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04;
+        data[i] = last * 3.2;
+      }
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.Q.value = 0.7;
+    lp.frequency.setValueAtTime(320, t);
+    lp.frequency.exponentialRampToValueAtTime(1500, t + 0.55);
+    lp.frequency.exponentialRampToValueAtTime(500, t + seconds);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.09, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+    src.connect(lp).connect(g).connect(this.fxBus);
+    src.start(t);
+    src.stop(t + seconds);
   }
 
   /** A short filtered-noise slide with a soft wooden knock. */

@@ -1,34 +1,39 @@
 "use client";
 
-import type { ThemeId } from "@/lib/contracts/theme";
-import { Cabinet } from "./scene/Cabinet";
-import { useFinePointer, usePageHidden, useReducedMotion, useScenePrefs } from "./scene/hooks";
-import { SceneBackdrop } from "./scene/SceneBackdrop";
+import { useState } from "react";
+import { Curtain } from "./scene/Curtain";
+import { heartPath } from "./scene/heart";
+import { usePageHidden, useReducedMotion, useScenePrefs } from "./scene/hooks";
+import { useSceneSound } from "./scene/useSceneSound";
 import { LoginForm } from "./LoginForm";
 import styles from "./page.module.css";
 
-/** The closed cabinet with the password field beneath it. Generic artwork only. */
-export function LoginScene({ theme }: { theme: ThemeId }) {
+/**
+ * The closed theatre curtain with the sign-in card. Generic artwork only: no
+ * names, messages, or progress. After the right password the card fades and
+ * the calendar page parts the same curtain.
+ */
+export function LoginScene() {
   const hidden = usePageHidden();
   const reduced = useReducedMotion();
-  const finePointer = useFinePointer();
   const [prefs] = useScenePrefs();
-  const ambient = prefs.ambient && !reduced;
+  // Signing in is a user action, so saved sound choices may start here (never by themselves).
+  useSceneSound();
+  const [shiver, setShiver] = useState(0);
+  const [leaving, setLeaving] = useState(false);
 
   return (
-    <div className={styles.app} data-theme={theme}>
-      <SceneBackdrop paused={hidden} ambient={ambient} parallax={finePointer} />
-      <main className={styles.main}>
-        <h1 className={styles.title}>Advent Calendar</h1>
-        <Cabinet open={false} tilt={finePointer && ambient} paused={hidden}>
-          <div className={styles.placeholderGrid} aria-hidden="true">
-            {Array.from({ length: 24 }, (_, i) => (
-              <span key={i} />
-            ))}
-          </div>
-        </Cabinet>
-        <LoginForm />
-      </main>
-    </div>
+    <main className={styles.main}>
+      <Curtain state="closed" shiver={shiver} sway={prefs.ambient && !reduced && !hidden && !leaving}>
+        <div className={styles.card} data-leaving={leaving || undefined}>
+          <svg className={styles.ornament} viewBox="0 0 120 20" aria-hidden="true">
+            <path d="M4 10 H46 M74 10 H116" />
+            <path d={heartPath(60, 10.5, 16)} className={styles.ornamentHeart} />
+          </svg>
+          <h1 className={styles.title}>Advent Calendar</h1>
+          <LoginForm onFailure={() => setShiver((n) => n + 1)} onSuccess={() => setLeaving(true)} />
+        </div>
+      </Curtain>
+    </main>
   );
 }

@@ -5,8 +5,16 @@ import { useState, type FormEvent } from "react";
 import { DEFAULT_UI_TEXT } from "@/lib/contracts/ui-text";
 import styles from "./page.module.css";
 
-// Password-only login, shown beneath the closed cabinet.
-export function LoginForm() {
+/** How long the card takes to fade before the calendar page takes over the curtain. */
+const LEAVE_MS = 260;
+
+type Props = {
+  onFailure?: () => void;
+  onSuccess?: () => void;
+};
+
+// Password-only login, on the sign-in card.
+export function LoginForm({ onFailure, onSuccess }: Props) {
   const router = useRouter();
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,13 +31,16 @@ export function LoginForm() {
         body: JSON.stringify({ password }),
       });
       if (res.ok) {
-        router.push("/calendar");
+        onSuccess?.();
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(() => router.push("/calendar"), reduced ? 0 : LEAVE_MS);
         return;
       }
       setError(true);
     } catch {
       setError(true);
     }
+    onFailure?.();
     setBusy(false);
   }
 

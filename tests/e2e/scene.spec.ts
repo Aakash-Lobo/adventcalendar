@@ -112,12 +112,15 @@ test("first login opens the closed cabinet slowly; refresh and drawer return do 
   await page.goto("/calendar");
   const cabinet = page.locator("[data-open], [class*='cabinet']").first();
   await expect(page.locator('[data-intro="first"]')).toBeVisible();
+  // The theatre curtain parts first; the panels open after it.
+  await expect(page.locator("[data-curtain]")).toBeAttached();
   // Motion evidence: frames through the first-ever opening.
   for (const frame of ["a", "b", "c", "d", "e"]) {
     await page.screenshot({ path: `${SHOTS}/motion-opening-${frame}.png` });
     await page.waitForTimeout(400);
   }
   await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 5000 });
+  await expect(page.locator("[data-curtain]")).toHaveCount(0);
   await expect(cabinet).toBeVisible();
   await expect(page.locator("[data-open]")).toHaveCount(1);
 
@@ -143,6 +146,52 @@ test("another device gets the short opening", async ({ browser, baseURL }) => {
   await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 3000 });
   expect(Date.now() - start).toBeLessThan(4000);
   await context.close();
+});
+
+test("sign-in curtain: a wrong password keeps it closed; the right one parts it, then the panels open", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, extraHTTPHeaders: { "x-forwarded-for": freshIp() } });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator('[data-curtain="closed"]')).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Advent Calendar" })).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/curtain-signin-1440.png` });
+
+  await page.getByLabel("Password").fill("not-the-password");
+  await page.getByRole("button", { name: "Open the calendar" }).click();
+  await expect(page.locator("#login-error")).toHaveText("That didn't work. Please try again.");
+  await expect(page.locator("[data-curtain] [data-shiver]")).toBeAttached();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("button[data-day]")).toHaveCount(0);
+
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Open the calendar" }).click();
+  await expect(page).toHaveURL(/\/calendar$/);
+  await expect(page.locator('[data-curtain="opening"]')).toBeAttached();
+  await page.screenshot({ path: `${SHOTS}/curtain-parting-1440.png` });
+  // Panels are still closed while the curtain parts, and open once it has gone.
+  await expect(page.locator("[data-curtain]")).toHaveCount(0, { timeout: 3000 });
+  await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 3000 });
+  await expect(page.locator("[data-open]")).toHaveCount(1);
+  await context.close();
+
+  // Phone width and reduced motion: the same curtain, then a brief crossfade.
+  const phone = await browser.newContext({
+    baseURL,
+    viewport: { width: 360, height: 780 },
+    reducedMotion: "reduce",
+    extraHTTPHeaders: { "x-forwarded-for": freshIp() },
+  });
+  const phonePage = await phone.newPage();
+  await phonePage.goto("/");
+  const overflow = await phonePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await phonePage.screenshot({ path: `${SHOTS}/curtain-signin-360.png` });
+  await phonePage.getByLabel("Password").fill(PASSWORD);
+  await phonePage.getByRole("button", { name: "Open the calendar" }).click();
+  await expect(phonePage).toHaveURL(/\/calendar$/);
+  await expect(phonePage.locator("[data-curtain]")).toHaveCount(0, { timeout: 1500 });
+  await expect(phonePage.locator("[data-intro]")).toHaveCount(0, { timeout: 1500 });
+  await phone.close();
 });
 
 test("drawer zoom: content after the zoom, Escape reverses it, focus returns, and a heart seal remains", async ({ browser, baseURL }) => {

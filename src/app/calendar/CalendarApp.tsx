@@ -21,6 +21,7 @@ import { Cabinet } from "../scene/Cabinet";
 import type { DoveLook } from "../scene/Dove";
 import { heartPath, wreathPath } from "../scene/heart";
 import { useFinePointer, usePageHidden, useReducedMotion } from "../scene/hooks";
+import { Curtain, CURTAIN_MS, type CurtainState } from "../scene/Curtain";
 import { SceneBackdrop } from "../scene/SceneBackdrop";
 import { useSceneSound } from "../scene/useSceneSound";
 import { fetchDay, fetchStatus, finishIntro, saveProgress } from "./api-client";
@@ -31,12 +32,26 @@ import styles from "./calendar.module.css";
 
 /** Polling while visible: 8 s so another device's change appears within 10 s (PLAN.md section 3). */
 const POLL_MS = 8_000;
-/** Whole opening sequence per variant; the panel swing fits inside it. */
-const INTRO_MS = { first: 2400, returning: 800, reduced: 250 } as const;
+/**
+ * The opening: the theatre curtain parts first, and the side panels begin to
+ * swing once it is mostly clear (CURTAIN_LEAD). The panel part keeps its own
+ * long first-ever / quick returning timing.
+ */
+const CURTAIN_LEAD = {
+  first: Math.round(CURTAIN_MS.first * 0.85),
+  returning: Math.round(CURTAIN_MS.returning * 0.85),
+  reduced: CURTAIN_MS.reduced,
+} as const;
+/** Whole opening sequence per variant; the curtain and panel swing fit inside it. */
+const INTRO_MS = {
+  first: CURTAIN_LEAD.first + 2400,
+  returning: CURTAIN_LEAD.returning + 800,
+  reduced: CURTAIN_LEAD.reduced + 250,
+} as const;
 const SWING = {
-  first: { delay: 450, duration: 1850 },
-  returning: { delay: 40, duration: 700 },
-  reduced: { delay: 0, duration: 200 },
+  first: { delay: CURTAIN_LEAD.first + 450, duration: 1850 },
+  returning: { delay: CURTAIN_LEAD.returning + 40, duration: 700 },
+  reduced: { delay: CURTAIN_LEAD.reduced, duration: 200 },
   skipped: { delay: 0, duration: 240 },
   none: { delay: 0, duration: 0 },
 } as const;
@@ -79,6 +94,8 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
   );
   const [doorsOpen, setDoorsOpen] = useState(!initialStatus.introPending);
   const [skipped, setSkipped] = useState(false);
+  // The same closed curtain the sign-in page ended on; it parts on the first frame.
+  const [curtain, setCurtain] = useState<CurtainState | null>(initialStatus.introPending ? "closed" : null);
   const [theme, setTheme] = useState<ThemeId>(initialTheme);
   const [doveLook, setDoveLook] = useState<DoveLook>(null);
   const [sealing, setSealing] = useState<number | null>(null);
@@ -215,19 +232,27 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
   // on the next frame; the sequence ends after its variant's duration.
   const endIntro = useCallback(() => {
     setIntro(null);
+    setCurtain(null);
     setDoorsOpen(true);
     void finishIntro();
   }, []);
   // Skipping swings the panels quickly; the drawers stay inert until they are uncovered.
   const skipIntro = useCallback(() => {
     setSkipped(true);
+    setCurtain("opening");
     setDoorsOpen(true);
     setTimeout(endIntro, SWING.skipped.duration);
   }, [endIntro]);
   useEffect(() => {
     if (!intro) return;
     const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const frame = requestAnimationFrame(() => requestAnimationFrame(() => setDoorsOpen(true)));
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        setCurtain("opening");
+        setDoorsOpen(true);
+        sceneAudio.play("curtain");
+      }),
+    );
     const id = setTimeout(endIntro, isReduced ? INTRO_MS.reduced : INTRO_MS[intro]);
     return () => {
       cancelAnimationFrame(frame);
@@ -498,6 +523,14 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
           onReadMessage={() => void readMessage()}
           onReplay={replay}
           onRevealed={() => sceneAudio.play("chime")}
+        />
+      )}
+
+      {curtain && (
+        <Curtain
+          state={curtain}
+          reduced={reduced}
+          duration={reduced ? CURTAIN_MS.reduced : skipped ? CURTAIN_MS.skipped : CURTAIN_MS[intro ?? "returning"]}
         />
       )}
 

@@ -25,7 +25,7 @@ A creator edits a configuration file to personalize a private advent calendar fo
 - Add a creator/development-preview theme selector for testing the actual calendar. Final colour is not yet approved; keep all other scene and interaction choices consistent between variants.
 - Explicit romance-at-Christmas theme: the tree has heart-shaped ornaments and a heart-shaped topper instead of a star; an artistic, abstract (not realistic) foreground dove perches on the top of the calendar.
 - Tactile, luxurious materials close to the reference: embossed surfaces, metallic gold, realistic depth, and soft shadows.
-- Login begins with the cabinet closed and a password field beneath it. Every successful login opens the outer panels: longer on the first-ever login and smooth/quick on subsequent logins.
+- Login begins behind a full-screen red velvet theatre curtain with an ivory-and-gold sign-in card (2026-11-28; replaces the password field beneath the cabinet). The right password parts the curtain, then the outer panels open: longer on the first-ever login and smooth/quick on subsequent logins.
 - Selecting a day zooms into that drawer, which becomes the content stage for its message or game.
 - Phone and computer experiences are equally important. The phone layout keeps four columns and six rows, with narrower side panels and vertical scrolling when needed.
 - A visible status area includes today's date, opened-day progress, the next-unlock countdown, and access to today's drawer and sound/settings.

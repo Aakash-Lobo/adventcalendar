@@ -11,6 +11,7 @@ Every visual and audio asset in the scene is original to this repository. No thi
 | Quilted and foliage drawer motifs | `src/styles/themes.css` | Original inline SVG patterns. |
 | Abstract dove | `src/app/scene/Dove.tsx` | Original SVG. |
 | Folded-paper heart tree, street lamp, gifts | `src/app/scene/Props.tsx` | Original SVG, after the references' paper-craft staging. |
+| Theatre curtain sign-in (velvet halves, valance, fringe, split embroidered heart) | `src/app/scene/Curtain.tsx`, `curtain.module.css`, `src/app/LoginScene.tsx` | Original CSS gradients and SVG drawn in code (added 2026-11-28). |
 | Blue-hour village, stars, bokeh, fairy lights, snow, sparkles | `src/app/scene/SceneBackdrop.tsx`, `src/app/scene/Village.ts` | Original; the village is generated deterministically in code. Snow is drawn on a canvas at runtime. |
 
 The references' brand wordmark, screenshot controls, and duplicated numerals are not reproduced.
@@ -31,7 +32,7 @@ Test photos in games are the existing synthetic gradients in `content/fixtures/m
 | Sound | Provenance |
 |---|---|
 | Piano loop | Original composition (F major: Fmaj7 – Dm7 – B♭maj7 – C), synthesized in the browser with the Web Audio API in `src/app/scene/audio.ts`. |
-| Drawer slide, drawer close, reveal chime | Synthesized at runtime with the Web Audio API (`src/app/scene/audio.ts`). |
+| Drawer slide, drawer close, reveal chime, curtain swish | Synthesized at runtime with the Web Audio API (`src/app/scene/audio.ts`). |
 
 No audio files are downloaded or bundled, so no licence applies.
 

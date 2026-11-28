@@ -597,7 +597,7 @@
 
 .intro {
   position: fixed;
-  z-index: 5;
+  z-index: 9;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom));
   translate: -50% 0;
