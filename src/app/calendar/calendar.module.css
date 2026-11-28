@@ -776,6 +776,47 @@
   white-space: pre-line;
 }
 
+.message h3,
+.message h4 {
+  margin: 1.4em 0 0.5em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--content-accent);
+}
+
+.message h3 {
+  font-size: 1.5rem;
+}
+
+.message h4 {
+  font-size: 1.25rem;
+}
+
+.message ul,
+.message ol {
+  margin: 0 0 1em;
+  padding-left: 1.4em;
+}
+
+.message li + li {
+  margin-top: 0.25em;
+}
+
+.message blockquote {
+  margin: 0 0 1em;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--content-accent);
+  font-style: italic;
+}
+
+.message hr {
+  width: 80px;
+  margin: 1.5em auto;
+  border: 0;
+  border-top: 1px solid var(--content-accent);
+}
+
 .activity {
   display: grid;
   gap: var(--space-3);

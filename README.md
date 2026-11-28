@@ -63,14 +63,17 @@ This sets a new random 24-character password, links the account to the calendar,
 | `npm run db:seed:fixtures` | Load the synthetic fixture calendar (development projects only) |
 | `npm run admin:recipient-password` | Create the recipient account or reset its password and revoke all sessions |
 | `npm run content:validate` | Validate `content/private/`; add `-- --dir <folder>` for another folder |
-| `npm run check` | Typecheck, lint, unit tests, fixture validation, and production build |
+| `npm run content:preview` | Load content into a separate preview calendar on the **development** database with a simulated date (`-- --day 8`, `--date`, `--hide-drafts`, `--dir`) |
+| `npm run content:publish` | Validate, then publish ready days and their media to the configured project; drafts become empty placeholders (`-- --dry-run`, `--dir`, `--allow-unpublish`) |
+| `npm run check` | Typecheck, lint, unit tests, fixture and example validation, and production build |
 
 ## Content folders
 
 | Folder | Committed | Purpose |
 |---|---|---|
 | `content/fixtures/` | yes | Clearly labelled **synthetic** data for development and tests. Covers short/long messages, a photo, a draft slot, and all six game types. |
-| `content/templates/` | yes | Blank 24-slot draft template to copy from. |
+| `content/templates/` | yes | Blank 24-slot draft template to copy from, plus `activities/` templates for every kind of day. |
+| `content/examples/second-couple/` | yes | A complete **synthetic** example for a second fictional couple, used by tests. |
 | `content/private/` | **no** (gitignored) | The real calendar: `calendar.yaml`, `days/01.md`–`24.md`, `media/`. |
 
 A day file is Markdown with YAML front matter:
@@ -87,7 +90,7 @@ title: Optional title
 The message, as ordinary paragraphs.
 ```
 
-The schemas live in `src/lib/contracts/`. A full creator guide arrives in Phase 6.
+The schemas live in `src/lib/contracts/`. The **[creator guide](docs/CREATOR-GUIDE.md)** explains every field, the Markdown that messages may use, previewing, and day-by-day publishing.
 
 ## Development fixture viewer
 
@@ -121,7 +124,7 @@ src/app/api/        Route handlers: auth login/logout, calendar status, day cont
 src/proxy.ts        Session refresh and no-store headers for private paths
 supabase/migrations/ Database schema, access functions, and storage policy
 src/styles/         Shared design tokens and the four theme colourways
-scripts/            CLI scripts (content:validate, db:seed:fixtures, admin:recipient-password)
+scripts/            CLI scripts (content:validate/preview/publish, db:seed:fixtures, admin:recipient-password)
 tests/unit/         Vitest
 tests/integration/  Vitest against the development Supabase project
 tests/e2e/          Playwright

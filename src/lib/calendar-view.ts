@@ -23,9 +23,22 @@ export const DRAWER_ORDER = [
 
 export type UiText = Record<UiTextKey, string>;
 
-/** Interface text with the creator's overrides applied. */
-export function uiText(overrides: Partial<Record<string, string>> | undefined): UiText {
-  return { ...DEFAULT_UI_TEXT, ...(overrides ?? {}) } as UiText;
+export type Names = { recipient: string; creator: string };
+
+/**
+ * Interface text with the creator's overrides applied, and `{recipient}` /
+ * `{creator}` replaced by the names from calendar.yaml. Other placeholders,
+ * such as `{opened}`, are left for the interface to fill.
+ */
+export function uiText(overrides: Partial<Record<string, string>> | undefined, names?: Names): UiText {
+  const text = { ...DEFAULT_UI_TEXT, ...(overrides ?? {}) } as UiText;
+  if (!names) return text;
+  return Object.fromEntries(Object.entries(text).map(([k, v]) => [k, personalize(v, names)])) as UiText;
+}
+
+/** Replace `{recipient}` and `{creator}` with the couple's names (other placeholders stay). */
+export function personalize(template: string, names: Names | undefined): string {
+  return names ? fillText(template, { recipient: names.recipient, creator: names.creator }) : template;
 }
 
 /** Fill `{placeholders}`; unknown placeholders stay as written. */

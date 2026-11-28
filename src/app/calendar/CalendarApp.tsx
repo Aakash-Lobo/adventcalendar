@@ -6,6 +6,7 @@ import {
   countdownLine,
   DRAWER_ORDER,
   fillText,
+  personalize,
   openableToday,
   openedCount,
   uiText,
@@ -87,7 +88,13 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
   const finePointer = useFinePointer();
   const sound = useSceneSound();
 
-  const text = uiText(status.calendar.settings.text);
+  const { names, title: rawTitle, appearance } = status.calendar.settings;
+  const text = uiText(status.calendar.settings.text, names);
+  const title = personalize(rawTitle, names);
+  const lettering = {
+    left: appearance.panelLettering?.left && personalize(appearance.panelLettering.left, names),
+    right: appearance.panelLettering?.right && personalize(appearance.panelLettering.right, names),
+  };
   const tz = status.calendar.timezone;
 
   // Server time = device time + offset measured when each status arrived.
@@ -359,7 +366,7 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
       <main className={styles.main} inert={intro !== null}>
         <header className={styles.status}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>{status.calendar.settings.title}</h1>
+            <h1 className={styles.title}>{title}</h1>
             <p className={styles.date}>{todayDisplay}</p>
           </div>
           <div className={styles.progress}>
@@ -408,7 +415,7 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
         <Cabinet
           open={doorsOpen}
           timing={swing}
-          lettering={status.calendar.settings.appearance.panelLettering}
+          lettering={lettering}
           doveLook={doveLook}
           doveRef={doveRef}
           tilt={finePointer && sound.prefs.ambient && !reduced && stage === null}
@@ -417,7 +424,7 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
           {status.days.length === 0 ? (
             <p className={styles.empty}>{text.noDays}</p>
           ) : (
-            <div className={styles.grid} role="group" aria-label={status.calendar.settings.title}>
+            <div className={styles.grid} role="group" aria-label={title}>
               <svg width="0" height="0" className={styles.defs} aria-hidden="true">
                 <radialGradient id="seal-metal" cx="0.35" cy="0.3" r="0.8">
                   <stop offset="0" stopColor="#fff6d6" />

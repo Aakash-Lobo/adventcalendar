@@ -19,7 +19,7 @@ if (!result.ok) {
 }
 
 const admin = adminClient();
-await upsertContent(admin, result.content, dir);
+await upsertContent(admin, result.content, dir, { drafts: "content" });
 console.log(`✓ Seeded ${result.content.settings.calendarId} (${result.content.days.length} days)`);
 
 const email = process.env.RECIPIENT_ACCOUNT_EMAIL;

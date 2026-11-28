@@ -26,12 +26,12 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testIgnore: ["daily-flow.spec.ts", "scene.spec.ts", "games.spec.ts"],
+      testIgnore: ["daily-flow.spec.ts", "scene.spec.ts", "games.spec.ts", "customization.spec.ts"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "phone",
-      testIgnore: ["daily-flow.spec.ts", "scene.spec.ts", "games.spec.ts"],
+      testIgnore: ["daily-flow.spec.ts", "scene.spec.ts", "games.spec.ts", "customization.spec.ts"],
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
     },
     // The daily flow relinks the shared recipient to a temporary calendar, so it
@@ -49,11 +49,18 @@ export default defineConfig({
       dependencies: ["flow"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
-    // Phase 5 games relink the recipient too, so they run last.
+    // Phase 5 games relink the recipient too, so they run after the scene.
     {
       name: "games",
       testMatch: "games.spec.ts",
       dependencies: ["scene"],
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+    },
+    // Phase 6 customization previews a second couple's calendar; it runs last.
+    {
+      name: "customization",
+      testMatch: "customization.spec.ts",
+      dependencies: ["games"],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
   ],

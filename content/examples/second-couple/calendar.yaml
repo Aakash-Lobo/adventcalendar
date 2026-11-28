@@ -1,0 +1,23 @@
+# SYNTHETIC EXAMPLE — a second fictional couple, not real content.
+# Shows that another creator can personalize the calendar using only this
+# settings file, the numbered day files, and media files. Used by tests.
+calendarId: example-second-couple-2026
+year: 2026
+timezone: America/Toronto
+language: en-CA
+# {recipient} and {creator} are replaced by the names below.
+title: "[Example] {recipient} & {creator}'s Advent"
+names:
+  recipient: "Mira"
+  creator: "Teo"
+appearance:
+  theme: midnight-gold
+  panelLettering:
+    left: "{recipient}"
+    right: "{creator}"
+text:
+  openToday: "Open today's door"
+  openedProgress: "{opened} of {total} doors opened"
+  waitForGift: "[Example] {creator} is still wrapping this one. Check back soon!"
+  seasonComplete: "[Example] All 24 doors are open. Happy Christmas, {recipient}."
+  readMessage: "Read {creator}'s note"

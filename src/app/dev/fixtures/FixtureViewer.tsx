@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { GameType } from "@/lib/contracts/games";
 import { THEME_IDS, THEME_LABELS, type ThemeId } from "@/lib/contracts/theme";
+import { MessageBody } from "@/app/calendar/MessageBody";
 import styles from "./fixtures.module.css";
 
 export type FixtureDaySummary = {
@@ -71,7 +72,7 @@ export function FixtureViewer({ title, initialTheme, days }: Props) {
               <dd>{day.hasPhoto ? "yes" : "no"}</dd>
             </dl>
             {day.message ? (
-              day.message.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)
+              <MessageBody source={day.message} />
             ) : (
               <p className={styles.empty}>(empty draft slot)</p>
             )}

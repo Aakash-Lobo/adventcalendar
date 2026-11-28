@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
@@ -16,13 +16,16 @@ test("client bundles contain no content or credentials", async ({}, info) => {
     "[Fixture] Day",
     "[Test] secret",
     "[E2E] Day",
+    "[Example] Good morning",
+    "Teo is still wrapping",
     process.env.SUPABASE_SECRET_KEY,
     process.env.SUPABASE_PUBLISHABLE_KEY,
     process.env.TEST_RECIPIENT_PASSWORD,
     process.env.RECIPIENT_ACCOUNT_EMAIL,
   ].filter((s): s is string => Boolean(s));
 
-  const files = clientFiles();
+  // Public files too, if the project ever adds a public/ folder.
+  const files = [...clientFiles(), ...(existsSync("public") ? clientFiles("public") : [])];
   expect(files.length).toBeGreaterThan(0);
   for (const file of files) {
     const text = readFileSync(file, "utf8");

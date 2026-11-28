@@ -38,3 +38,14 @@ No audio files are downloaded or bundled, so no licence applies.
 ## Fonts
 
 Bodoni Moda and Source Sans 3, self-hosted through `@fontsource-variable` packages under the SIL Open Font License 1.1.
+
+## Example couple media (Phase 6, synthetic)
+
+The second fictional couple's files in `content/examples/second-couple/media/` are original and synthetic, made for tests only:
+
+| File | How it was made |
+|---|---|
+| `example-rings.png`, `example-stripes.png` | Generated programmatically (concentric rings and diagonal stripes), 480 × 480 PNG. |
+| `example-chime.mp3` | A 2.5-second two-tone sine chime (880 Hz and 1318.5 Hz) generated with FFmpeg's `sine` source. |
+
+These are content files for previews and tests; they are never bundled into the application.

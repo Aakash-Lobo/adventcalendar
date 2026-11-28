@@ -6,6 +6,7 @@ import type { AvailableDay } from "@/lib/contracts/api";
 import type { GameConfig, TreeDecoration } from "@/lib/contracts/games";
 import { GameHost } from "./games/GameHost";
 import { useSignedUrl } from "./media";
+import { MessageBody } from "./MessageBody";
 import styles from "./calendar.module.css";
 
 export type Stage =
@@ -190,12 +191,7 @@ export function DayStage({
 
             {stage.phase === "message" && content && (
               <article className={styles.message} data-testid="day-message">
-                {content.message
-                  .split(/\n{2,}/)
-                  .filter((p) => p.trim())
-                  .map((para, i) => (
-                    <p key={i}>{para.trim()}</p>
-                  ))}
+                <MessageBody source={content.message} />
                 {content.media?.photo && <MediaPhoto day={content.day} {...content.media.photo} />}
                 {content.media?.audio && <MediaAudio day={content.day} {...content.media.audio} />}
                 {content.game && (
