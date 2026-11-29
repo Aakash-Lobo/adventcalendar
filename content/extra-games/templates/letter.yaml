@@ -1,0 +1,10 @@
+# Letter — an envelope with a heart seal that opens to one letter.
+# Plain text only; leave a blank line between paragraphs.
+type: letter
+title: "A letter"
+greeting: "[[Dear …,]]"                 # optional
+body: |
+  [[First paragraph]]
+
+  [[Second paragraph]]
+signature: "[[Your name]]"              # optional

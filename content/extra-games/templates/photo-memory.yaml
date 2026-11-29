@@ -1,0 +1,14 @@
+# Photo memory — find every pair of your own photos. 4–8 pairs.
+# Put the photos in the media/ folder next to this file. Square-ish or portrait photos crop best.
+type: photo-memory
+title: "Photo memory"
+pairs:
+  - file: "[[photo-1.jpg]]"            # .jpg .jpeg .png .webp .avif
+    alt: "[[Describe photo 1]]"
+    caption: "[[Optional line shown when this pair is found]]"
+  - file: "[[photo-2.jpg]]"
+    alt: "[[Describe photo 2]]"
+  - file: "[[photo-3.jpg]]"
+    alt: "[[Describe photo 3]]"
+  - file: "[[photo-4.jpg]]"
+    alt: "[[Describe photo 4]]"

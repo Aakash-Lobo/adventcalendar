@@ -1,0 +1,9 @@
+# Loves me / loves me not — pick petals one by one; the last petal always says "loves me".
+# Copy to content/private/extra-games/<nn>-loves-me.yaml and edit.
+type: loves-me
+title: "Loves me, loves me not"        # optional heading
+# intro: "Pick the petals…"            # optional line under the heading
+petals: 9                              # 5–15
+lovesMe: "Loves me…"                   # said after odd-numbered petals
+lovesMeNot: "Loves me not…"            # said after even-numbered petals
+final: "Loves me!"                     # always said after the last petal

@@ -1,0 +1,9 @@
+# Cassette — a retro tape player for one recording. Put the audio in media/.
+type: cassette
+title: "A tape for you"
+audio:
+  file: "[[our-song.mp3]]"              # .mp3 .m4a .ogg .wav
+  label: "[[What the recording is, for screen readers]]"
+tapeLabel: "[[Mixtape]]"                # handwritten label (max 40 characters)
+side: "Side A"                          # optional (max 12 characters)
+note: "[[An optional note under the player]]"   # optional

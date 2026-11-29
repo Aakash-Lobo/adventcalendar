@@ -1,0 +1,10 @@
+# Jigsaw — drag (or tap) pieces into place and turn them the right way up.
+# Put the photo in the media/ folder next to this file.
+type: jigsaw
+title: "Jigsaw"
+photo:
+  file: "[[our-photo.jpg]]"            # .jpg .jpeg .png .webp .avif
+  alt: "[[Describe the photo]]"
+cols: 4                                # 2–6
+rows: 4                                # 2–6
+rotate: true                           # false = pieces start the right way up
