@@ -13,7 +13,7 @@ import {
   tarotFields,
   whackAMoleFields,
 } from "./extra-games-more";
-import { photoFileSchema, photoRefSchema } from "./games";
+import { letterDrawingSchema, photoFileSchema, photoRefSchema } from "./games";
 import { DEFAULT_UI_TEXT } from "./ui-text";
 
 /**
@@ -187,6 +187,7 @@ export const letterSchema = z.strictObject({
   greeting: line.optional(),
   body: line.max(6000, "Keep the letter under 6000 characters"),
   signature: line.optional(),
+  drawing: letterDrawingSchema.optional(),
 });
 
 /** Cassette: a retro tape player for one audio file. */

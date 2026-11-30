@@ -551,6 +551,28 @@
   text-align: right;
 }
 
+.sheetDrawing {
+  justify-self: center;
+  width: min(100%, 170px);
+  height: auto;
+  color: var(--content-accent);
+}
+
+.sheetDrawing .paper {
+  /* Same paper as .sheet, so a shape hides the lines behind it. */
+  fill: color-mix(in srgb, var(--content-surface), white 50%);
+}
+
+.sheetDrawing .ink {
+  fill: currentColor;
+  stroke: none;
+}
+
+.sheetDrawing .spot {
+  fill: currentColor;
+  fill-opacity: 0.18;
+}
+
 .sheetParagraph {
   margin: 0;
   font-size: 1.0625rem;

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { validateContentDir, type ValidationIssue } from "@/lib/content/load";
-import { gameConfigSchema } from "@/lib/contracts/games";
+import { dayGameSchema, gameConfigSchema } from "@/lib/contracts/games";
 import { mergeActivityStatus } from "@/lib/contracts/progress";
 
 const FIXTURES = path.resolve("content/fixtures");
@@ -148,6 +148,22 @@ describe("contracts", () => {
   it("picture game defaults to an illustration when no photo is given", () => {
     const g = gameConfigSchema.parse({ type: "picture" });
     expect(g).toMatchObject({ type: "picture", illustration: "heart-tree" });
+  });
+
+  it("a day can open with a letter, optionally with a drawing", () => {
+    expect(dayGameSchema.parse({ type: "letter", body: "Hello", drawing: "cow" })).toMatchObject({ type: "letter", drawing: "cow" });
+    expect(dayGameSchema.safeParse({ type: "letter", body: "Hello", drawing: "unicorn" }).success).toBe(false);
+    expect(dayGameSchema.safeParse({ type: "letter" }).success).toBe(false);
+  });
+
+  it("a ready day with a letter validates, and a leftover placeholder in it is rejected", () => {
+    const dir = fixtureCopy();
+    const letterDay = (body: string) =>
+      ["---", "day: 2", "id: day-02", "status: ready", "game:", "  type: letter", `  body: "${body}"`, "  drawing: cow", "---", "A note.", ""].join("\n");
+    writeFileSync(path.join(dir, "days/02.md"), letterDay("Wake up!"));
+    expect(validateContentDir(dir).issues).toEqual([]);
+    writeFileSync(path.join(dir, "days/02.md"), letterDay("[[Letter]]"));
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 2, field: "game.body" }));
   });
 
   it("activity status never downgrades a completion", () => {

@@ -120,6 +120,24 @@ export const gameConfigSchema = z.discriminatedUnion("type", [
 ]);
 export type GameConfig = z.infer<typeof gameConfigSchema>;
 
+/** Built-in line drawings a letter can carry beneath its text. */
+export const LETTER_DRAWINGS = ["cow"] as const;
+export const letterDrawingSchema = z.enum(LETTER_DRAWINGS);
+
+/** Letter (from the extra games): a sealed envelope opens to one letter; the day's message follows. */
+export const letterDayGameSchema = z.strictObject({
+  type: z.literal("letter"),
+  ...gameCommon,
+  greeting: z.string().trim().min(1).optional(),
+  body: z.string().trim().min(1).max(6000, "Keep the letter under 6000 characters"),
+  signature: z.string().trim().min(1).optional(),
+  drawing: letterDrawingSchema.optional(),
+});
+
+/** What a day's `game` may be: one of the six games, or a letter. */
+export const dayGameSchema = z.discriminatedUnion("type", [...gameConfigSchema.options, letterDayGameSchema]);
+export type DayGame = z.infer<typeof dayGameSchema>;
+
 /** Saved output of the tree game: five ornament positions as fractions of the tree area. */
 export const treeDecorationSchema = z.strictObject({
   ornaments: z

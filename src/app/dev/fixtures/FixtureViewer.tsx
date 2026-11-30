@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { GameType } from "@/lib/contracts/games";
+import type { DayGame } from "@/lib/contracts/games";
 import { THEME_IDS, THEME_LABELS, type ThemeId } from "@/lib/contracts/theme";
 import { MessageBody } from "@/app/calendar/MessageBody";
 import styles from "./fixtures.module.css";
@@ -11,7 +11,7 @@ export type FixtureDaySummary = {
   id: string;
   status: "draft" | "ready";
   title: string | null;
-  gameType: GameType | null;
+  gameType: DayGame["type"] | null;
   hasPhoto: boolean;
   message: string;
 };

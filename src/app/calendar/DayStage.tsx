@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { fillText, type UiText } from "@/lib/calendar-view";
 import type { AvailableDay } from "@/lib/contracts/api";
@@ -8,6 +9,10 @@ import { GameHost } from "./games/GameHost";
 import { useSignedUrl } from "./media";
 import { MessageBody } from "./MessageBody";
 import styles from "./calendar.module.css";
+
+// The letter shares the extra games' frame; loaded only when a day has one.
+const ExtraGameHost = dynamic(() => import("./extra-games/ExtraGameHost").then((m) => m.ExtraGameHost));
+const noMedia = () => null;
 
 export type Stage =
   | { day: number; phase: "loading" | "error" }
@@ -182,7 +187,18 @@ export function DayStage({
               </div>
             )}
 
-            {stage.phase === "activity" && content?.game && (
+            {stage.phase === "activity" && content?.game?.type === "letter" && (
+              <ExtraGameHost
+                config={content.game}
+                reduced={reduced}
+                media={noMedia}
+                onComplete={onGameComplete}
+                onSkip={onSkipToMessage}
+                onReadMessage={onReadMessage}
+              />
+            )}
+
+            {stage.phase === "activity" && content?.game && content.game.type !== "letter" && (
               <GameHost
                 content={content as AvailableDay & { game: GameConfig }}
                 text={text}

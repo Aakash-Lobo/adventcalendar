@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { audioFileSchema, gameConfigSchema, photoFileSchema } from "./games";
+import { audioFileSchema, dayGameSchema, photoFileSchema } from "./games";
 import { themeIdSchema } from "./theme";
 import { UI_TEXT_KEYS, type UiTextKey } from "./ui-text";
 
@@ -74,7 +74,7 @@ export const dayFrontmatterSchema = z.strictObject({
         .optional(),
     })
     .optional(),
-  game: gameConfigSchema.optional(),
+  game: dayGameSchema.optional(),
 });
 export type DayFrontmatter = z.infer<typeof dayFrontmatterSchema>;
 

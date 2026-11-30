@@ -50,7 +50,7 @@ export function loadCalendarGames() {
   return EXTRA_SOURCES.filter((source) => existsSync(path.join(CALENDAR_DIRS[source], "calendar.yaml"))).map((source) => {
     const result = validateContentDir(CALENDAR_DIRS[source]);
     const games: CalendarGame[] = (result.content?.days ?? []).flatMap((d) =>
-      d.game ? [{ source, day: d.day, config: d.game }] : [],
+      d.game && d.game.type !== "letter" ? [{ source, day: d.day, config: d.game }] : [],
     );
     return { source, shownDir: path.relative(process.cwd(), CALENDAR_DIRS[source]), games, issues: result.issues };
   });

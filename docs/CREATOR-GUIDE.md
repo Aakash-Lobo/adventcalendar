@@ -199,6 +199,7 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Hidden objects | `hidden.md` | `scene: winter-village` (the built-in picture; six things to find). |
 | Picture puzzle | `picture.md` | Optional `photo: { file, alt }`; otherwise `illustration` (default `heart-tree`). 3×3 tiles to swap. |
 | Decorate the tree | `tree.md` | No extra fields. Any arrangement of five hearts completes it, and it is saved. |
+| Letter | `letter-game.md` | `body` (plain text; a blank line starts a paragraph), optional `greeting`, `signature`, and `drawing: cow` (a small line drawing under the text). A sealed envelope opens to the letter; the day's message follows. |
 
 Example:
 

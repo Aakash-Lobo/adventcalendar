@@ -22,6 +22,7 @@ blank file for that day), then:
 | `hidden.md` | Find six things hidden in the built-in village picture |
 | `picture.md` | A 3×3 sliding-swap picture puzzle (photo or illustration) |
 | `tree.md` | Decorate a tree with five heart ornaments |
+| `letter-game.md` | A sealed envelope that opens to a short letter (optional cow drawing), then the message |
 
 Games are always followed by the day's message, and can be skipped. See
 `docs/CREATOR-GUIDE.md` for every field.
