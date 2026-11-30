@@ -1,0 +1,278 @@
+/* Crossword: a gold-ruled grid on the content surface; solved words glow; the sentence strip below. */
+
+.crossword {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the board, whatever the content */
+  justify-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.current {
+  min-height: 1.4em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+.boardWrap {
+  position: relative;
+  width: min(100%, 440px);
+  container-type: inline-size;
+}
+
+.board {
+  --size: calc(100cqi / var(--cols));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  width: 100%;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.blank {
+  aspect-ratio: 1;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin: -0.5px;
+  color: var(--content-text);
+  border: 1px solid var(--trim);
+  background: rgb(255 255 255 / 0.75);
+  cursor: pointer;
+  transition: background-color 200ms ease-out;
+}
+
+.cell[data-active] {
+  background: color-mix(in srgb, var(--trim-highlight) 35%, white);
+}
+
+.cell[data-solved] {
+  background: color-mix(in srgb, var(--trim-highlight) 22%, var(--content-surface));
+}
+
+.cell[data-cursor] {
+  z-index: 1;
+  background: var(--trim-highlight);
+  outline: 2px solid var(--content-accent);
+  outline-offset: -1px;
+}
+
+.cell[data-wrong] .letter {
+  color: #b3261e;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.number {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: max(7px, calc(var(--size) * 0.24));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--content-accent);
+}
+
+.letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--size) * 0.56);
+  line-height: 1;
+}
+
+.board[data-finished] .cell {
+  animation: shine 900ms ease-out both;
+}
+
+@keyframes shine {
+  40% {
+    background: var(--trim-highlight);
+    box-shadow: 0 0 12px var(--glow);
+  }
+}
+
+/* The typing box: invisible, over the board, so a phone keyboard opens and types into the grid. */
+.input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  font-size: 16px;
+  color: transparent;
+  caret-color: transparent;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+}
+
+/* While typing goes into the grid, the current square wears the focus ring. */
+.boardWrap:has(.input:focus) .cell[data-cursor] {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.sentence {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: min(100%, 460px);
+  padding: 12px 14px;
+  text-align: center;
+  border: 1px solid var(--trim);
+  border-radius: 10px;
+  background: var(--content-surface);
+}
+
+.sentence[data-finished] {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--trim) 30%, transparent),
+    0 0 36px var(--glow);
+}
+
+.sentenceLabel {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--content-accent);
+}
+
+.sentenceText {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.sentence[data-finished] .sentenceText {
+  font-size: 1.35rem;
+  color: var(--content-accent);
+}
+
+.slot {
+  color: color-mix(in srgb, var(--content-text) 45%, transparent);
+}
+
+.slot[data-solved] {
+  font-weight: 700;
+  color: var(--content-accent);
+  animation: pop 400ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+  }
+}
+
+.afterword {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.clues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+  width: min(100%, 560px);
+}
+
+.clueHead {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--content-accent);
+}
+
+.clueList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clue {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--target-min, 44px);
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  color: var(--content-text);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.clue:hover {
+  border-color: color-mix(in srgb, var(--trim) 50%, transparent);
+}
+
+.clue:focus-visible {
+  outline: 3px solid var(--content-accent);
+  outline-offset: 1px;
+}
+
+.clue[data-active] {
+  border-color: var(--trim);
+  background: color-mix(in srgb, var(--trim-highlight) 30%, transparent);
+}
+
+.clue[data-solved] {
+  color: color-mix(in srgb, var(--content-text) 55%, transparent);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--trim) 70%, transparent);
+}
+
+.clueNumber {
+  flex: none;
+  min-width: 1.4em;
+  font-weight: 700;
+  color: var(--content-accent);
+}
+
+.len {
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+[data-reduced] .board[data-finished] .cell,
+[data-reduced] .slot[data-solved] {
+  animation: none;
+}
+
+[data-reduced] .cell {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board[data-finished] .cell,
+  .slot[data-solved] {
+    animation: none;
+  }
+
+  .cell {
+    transition: none;
+  }
+}

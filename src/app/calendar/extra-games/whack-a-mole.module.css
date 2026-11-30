@@ -1,0 +1,268 @@
+/* Whack-a-mole: nine snowy burrows; photos rise in round gold frames. */
+
+.whack {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.field {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 10px;
+  width: min(100%, 360px);
+  padding: 14px 12px 10px;
+  border: 1px solid var(--trim);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.18), transparent 60%),
+    linear-gradient(180deg, var(--cabinet-raised), var(--cabinet-deep));
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--trim) 22%, transparent),
+    0 8px 20px rgb(20 12 4 / 0.3);
+}
+
+.hole {
+  position: relative;
+  aspect-ratio: 1 / 0.95;
+  min-height: var(--target-min);
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hole:disabled {
+  cursor: default;
+}
+
+.hole:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* The dark opening. */
+.burrow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 54%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, #050302, color-mix(in srgb, var(--cabinet-deep) 60%, black));
+  box-shadow: inset 0 4px 6px rgb(0 0 0 / 0.6);
+}
+
+/* The window the photo rises through; its lower part hides behind the snowy lip. */
+.pop {
+  position: absolute;
+  inset: 0 0 18% 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: 2px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid var(--trim);
+  border-radius: 50%;
+  background: var(--content-surface);
+  box-shadow:
+    0 0 0 2px var(--trim-highlight),
+    0 4px 10px rgb(0 0 0 / 0.35);
+  translate: 0 115%;
+  transform-origin: 50% 100%;
+  transition: translate 180ms ease-in;
+}
+
+.hole[data-up] .frame {
+  translate: 0 0;
+  transition: translate 220ms cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.hole[data-bopped] .frame {
+  translate: 0 0;
+  animation: bonk 650ms ease-in both;
+}
+
+@keyframes bonk {
+  0% {
+    scale: 1.12 0.7;
+  }
+  30% {
+    scale: 0.95 1.05;
+    translate: 0 0;
+  }
+  60% {
+    scale: 1;
+    translate: 0 0;
+  }
+  100% {
+    scale: 1;
+    translate: 0 115%;
+  }
+}
+
+.frame img,
+.blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.blank {
+  background: color-mix(in srgb, var(--trim) 25%, transparent);
+}
+
+/* The snowy front lip, in front of the photo. */
+.mound {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2%;
+  height: 32%;
+  border-radius: 50% 50% 12px 12px / 70% 70% 12px 12px;
+  border: 1px solid color-mix(in srgb, var(--trim) 45%, transparent);
+  background:
+    radial-gradient(circle at 25% 30%, rgb(255 255 255 / 0.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 40%, rgb(255 255 255 / 0.7) 0 2px, transparent 3px),
+    linear-gradient(180deg, #fbfdff, #d9e3ec 70%, #b9c7d4);
+  box-shadow:
+    inset 0 -3px 0 color-mix(in srgb, var(--trim) 60%, transparent),
+    0 3px 6px rgb(0 0 0 / 0.3);
+}
+
+.sparkle {
+  position: absolute;
+  left: 10%;
+  top: 0;
+  width: 80%;
+  fill: var(--trim-highlight);
+  filter: drop-shadow(0 0 4px var(--glow));
+  pointer-events: none;
+  animation: sparkle 650ms ease-out both;
+}
+
+@keyframes sparkle {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.2;
+    translate: 0 -10px;
+  }
+}
+
+.startCover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: rgb(10 6 2 / 0.35);
+}
+
+.toastArea {
+  width: min(100%, 400px);
+  min-height: 3rem;
+}
+
+.toast {
+  margin: 0;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.1rem;
+  text-align: center;
+  color: var(--content-text);
+  border: 1px solid var(--trim);
+  border-radius: 10px;
+  background: var(--content-surface);
+  box-shadow: 0 4px 12px rgb(30 20 5 / 0.18);
+  animation: rise 360ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.tray {
+  width: min(100%, 400px);
+}
+
+.trayTitle {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--content-accent);
+}
+
+.trayList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trayItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  color: var(--content-text);
+}
+
+.trayItem img,
+.trayItem .blank {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--trim);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+[data-reduced] .frame,
+[data-reduced] .hole[data-up] .frame {
+  transition: none;
+}
+
+[data-reduced] .hole[data-bopped] .frame,
+[data-reduced] .sparkle,
+[data-reduced] .toast {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .hole[data-up] .frame {
+    transition: none;
+  }
+
+  .hole[data-bopped] .frame,
+  .sparkle,
+  .toast {
+    animation: none;
+  }
+}

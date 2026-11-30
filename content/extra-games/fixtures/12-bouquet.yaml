@@ -1,0 +1,20 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Flowers: rose, tulip, sunflower, lily, daisy, peony, carnation, lavender, forget-me-not.
+# Colours (optional): red, pink, white, yellow, purple, blue, peach.
+type: bouquet
+title: "Bouquet"
+flowers:
+  - flower: rose
+    colour: red
+    message: "The rose's tag message."
+  - flower: sunflower
+    message: "The sunflower's tag message."
+  - flower: tulip
+    colour: pink
+    meaning: "A custom meaning"
+    message: "The tulip's tag message."
+  - flower: lavender
+    message: "The lavender's tag message."
+  - flower: forget-me-not
+    message: "The forget-me-not's tag message."
+note: "The card in the wrapping, shown once every flower is read."

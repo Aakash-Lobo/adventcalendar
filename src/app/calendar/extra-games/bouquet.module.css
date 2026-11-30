@@ -1,0 +1,244 @@
+/* Bouquet: flowers keep their own colours; paper, ribbon and tags use theme tokens. */
+
+.bouquet {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.progress {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--content-accent);
+}
+
+.art {
+  display: block;
+  width: min(100%, 330px);
+  overflow: visible;
+}
+
+.paperBack {
+  fill: color-mix(in srgb, var(--content-surface) 70%, var(--trim));
+  stroke: var(--trim);
+  stroke-width: 1.2;
+}
+
+.paperFront {
+  fill: color-mix(in srgb, var(--cabinet-raised) 85%, white);
+  stroke: var(--trim);
+  stroke-width: 1.5;
+}
+
+.paperFold {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.18);
+  stroke-width: 1;
+}
+
+.leaf {
+  fill: #5d8a48;
+  stroke: #3f6630;
+  stroke-width: 1;
+}
+
+.stem {
+  fill: none;
+  stroke: #4f7a3c;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.bow path,
+.bow circle {
+  fill: var(--content-accent);
+  stroke: var(--trim-highlight);
+  stroke-width: 1;
+}
+
+.flower {
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 260ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    filter 260ms ease-out;
+}
+
+.flower:hover,
+.flower:focus-visible {
+  transform: translateY(-3px);
+}
+
+.flower:focus-visible .hit {
+  stroke: var(--focus-ring);
+  stroke-width: 3;
+}
+
+.flower[data-selected] {
+  transform: translateY(-8px) scale(1.08);
+  filter: drop-shadow(0 0 8px var(--glow));
+}
+
+.hit {
+  fill: transparent;
+}
+
+.tick {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.tick circle {
+  fill: var(--trim);
+  stroke: var(--content-surface);
+  stroke-width: 1.2;
+}
+
+.tick path {
+  fill: none;
+  stroke: var(--on-button, #1d160a);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flower[data-read] .tick {
+  opacity: 1;
+}
+
+.tagArea {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+/* A paper gift tag hanging on a string; it swings in. */
+.tag {
+  position: relative;
+  width: min(100%, 300px);
+  margin-top: 26px;
+  filter: drop-shadow(0 8px 12px rgb(30 20 5 / 0.3));
+  transform-origin: 50% -26px;
+  animation: swing 900ms cubic-bezier(0.3, 1.5, 0.4, 1) both;
+}
+
+.tagPaper {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 18px 14px;
+  text-align: center;
+  color: var(--content-text);
+  border: 1px solid var(--trim);
+  background: radial-gradient(circle at 50% 0, rgb(255 255 255 / 0.5), transparent 70%), var(--content-surface);
+  clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
+}
+
+@keyframes swing {
+  from {
+    rotate: -14deg;
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+
+.string {
+  position: absolute;
+  top: -26px;
+  left: calc(50% - 1px);
+  z-index: 1;
+  width: 2px;
+  height: 38px;
+  background: var(--content-accent);
+}
+
+.hole {
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--trim);
+  background: var(--content-surface);
+}
+
+.tagName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--content-accent);
+}
+
+.tagMeaning {
+  margin: 0;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.tagMeaning span {
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.tagMessage {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.card {
+  width: min(100%, 320px);
+  padding: 16px 18px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: var(--content-text);
+  border: 1px solid var(--trim);
+  border-radius: 4px;
+  background: var(--content-surface);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--trim) 30%, transparent),
+    0 0 30px var(--glow);
+  animation: swing 900ms cubic-bezier(0.3, 1.5, 0.4, 1) both;
+}
+
+.card p {
+  margin: 0;
+}
+
+[data-reduced] .tag,
+[data-reduced] .card {
+  animation: none;
+}
+
+[data-reduced] .flower {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag,
+  .card {
+    animation: none;
+  }
+
+  .flower {
+    transition: none;
+  }
+}

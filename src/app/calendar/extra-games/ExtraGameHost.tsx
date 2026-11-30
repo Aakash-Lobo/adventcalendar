@@ -38,6 +38,16 @@ const ENGINES: Record<ExtraGameType, AnyEngine> = {
   "love-calculator": dynamic(() => import("./LoveCalculator").then((m) => m.LoveCalculator as AnyEngine), { loading }),
   letter: dynamic(() => import("./Letter").then((m) => m.Letter as AnyEngine), { loading }),
   cassette: dynamic(() => import("./Cassette").then((m) => m.Cassette as AnyEngine), { loading }),
+  "spin-wheel": dynamic(() => import("./SpinWheel").then((m) => m.SpinWheel as AnyEngine), { loading }),
+  "love-quiz": dynamic(() => import("./LoveQuiz").then((m) => m.LoveQuiz as AnyEngine), { loading }),
+  newspaper: dynamic(() => import("./Newspaper").then((m) => m.Newspaper as AnyEngine), { loading }),
+  "escape-room": dynamic(() => import("./EscapeRoom").then((m) => m.EscapeRoom as AnyEngine), { loading }),
+  tarot: dynamic(() => import("./Tarot").then((m) => m.Tarot as AnyEngine), { loading }),
+  bouquet: dynamic(() => import("./Bouquet").then((m) => m.Bouquet as AnyEngine), { loading }),
+  crossword: dynamic(() => import("./Crossword").then((m) => m.Crossword as AnyEngine), { loading }),
+  "fortune-cookies": dynamic(() => import("./FortuneCookies").then((m) => m.FortuneCookies as AnyEngine), { loading }),
+  "whack-a-mole": dynamic(() => import("./WhackAMole").then((m) => m.WhackAMole as AnyEngine), { loading }),
+  "password-vault": dynamic(() => import("./PasswordVault").then((m) => m.PasswordVault as AnyEngine), { loading }),
 };
 
 const INTRO: Record<ExtraGameType, ExtraTextKey> = {
@@ -47,10 +57,20 @@ const INTRO: Record<ExtraGameType, ExtraTextKey> = {
   "love-calculator": "loveCalculatorIntro",
   letter: "letterIntro",
   cassette: "cassetteIntro",
+  "spin-wheel": "spinWheelIntro",
+  "love-quiz": "loveQuizIntro",
+  newspaper: "newspaperIntro",
+  "escape-room": "escapeRoomIntro",
+  tarot: "tarotIntro",
+  bouquet: "bouquetIntro",
+  crossword: "crosswordIntro",
+  "fortune-cookies": "fortuneIntro",
+  "whack-a-mole": "whackIntro",
+  "password-vault": "vaultIntro",
 };
 
-/** Keepsakes stay usable once done: the letter can be folded back and re-read, the tape replayed. */
-const STAYS_USABLE: ReadonlySet<ExtraGameType> = new Set(["letter", "cassette"]);
+/** Keepsakes stay usable once done: the letter can be folded back and re-read, the tape replayed, the paper, flowers and grid re-read. */
+const STAYS_USABLE: ReadonlySet<ExtraGameType> = new Set(["letter", "cassette", "newspaper", "bouquet", "crossword"]);
 
 type Props = {
   config: ExtraGameConfig;

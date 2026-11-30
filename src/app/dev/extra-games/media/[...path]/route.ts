@@ -2,10 +2,19 @@ import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { extraMediaFiles } from "@/lib/contracts/extra-games";
 import { validateExtraGamesDir } from "@/lib/content/extra-games-load";
-import { EXTRA_SOURCES, extraGamesDir, extraGamesPreviewEnabled, type ExtraSource } from "@/server/extra-games";
+import { mediaReferences } from "@/lib/content/load";
+import {
+  calendarContentDir,
+  EXTRA_SOURCES,
+  extraGamesDir,
+  extraGamesPreviewEnabled,
+  loadCalendarGames,
+  type ExtraSource,
+} from "@/server/extra-games";
 
-// Serves the extra-games preview's media only: /dev/extra-games/media/<private|fixtures>/<file>,
-// for files that a valid config in that folder names. Same gate as the preview page.
+// Serves the games preview's media only: /dev/extra-games/media/<private|fixtures>/<file> for the extra
+// games, and /dev/extra-games/media/calendar/<private|fixtures>/<file> for the calendar games, only for
+// files that a valid config in that folder names. Same gate as the preview page.
 export const dynamic = "force-dynamic";
 
 const TYPES: Record<string, string> = {
@@ -24,13 +33,21 @@ const notFound = () => new Response("Not found", { status: 404 });
 
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   if (!extraGamesPreviewEnabled()) return notFound();
-  const [source, ...parts] = (await params).path;
+  const segments = (await params).path;
+  const calendar = segments[0] === "calendar";
+  const [source, ...parts] = calendar ? segments.slice(1) : segments;
   if (!EXTRA_SOURCES.includes(source as ExtraSource)) return notFound();
-  const dir = extraGamesDir(source as ExtraSource);
+  const dir = calendar ? calendarContentDir(source as ExtraSource) : extraGamesDir(source as ExtraSource);
   const file = parts.join("/");
 
   // Only files a valid config names; those names are already checked to stay inside media/.
-  const referenced = new Set(validateExtraGamesDir(dir).games.flatMap((g) => extraMediaFiles(g.config).map((m) => m.file)));
+  const referenced = new Set(
+    calendar
+      ? loadCalendarGames()
+          .filter((c) => c.source === source)
+          .flatMap((c) => c.games.flatMap((g) => mediaReferences({ game: g.config }).map((m) => m.file)))
+      : validateExtraGamesDir(dir).games.flatMap((g) => extraMediaFiles(g.config).map((m) => m.file)),
+  );
   if (!referenced.has(file)) return notFound();
 
   const mediaDir = path.join(dir, "media");

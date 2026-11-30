@@ -1,0 +1,19 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Symbols: heart, moon, sun, star, key, dove, candle, rose, ring, snowflake.
+type: tarot
+title: "Tarot"
+reader: "Madame Fixture"
+cards:
+  - position: "Past"
+    name: "The Moon"
+    symbol: moon
+    reading: "A funny reading about the past."
+  - position: "Present"
+    name: "The Key"
+    symbol: key
+    reading: "A mixed reading about the present."
+  - position: "Future"
+    name: "The Heart"
+    symbol: heart
+    reading: "A romantic reading about the future."
+closing: "The reader's closing line."

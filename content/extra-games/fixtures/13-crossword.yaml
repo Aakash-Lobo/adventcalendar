@@ -1,0 +1,16 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Answers in sentence order: 2-12 letters each, letters only. The grid is laid out automatically.
+type: crossword
+title: "Crossword"
+words:
+  - { answer: MERRY, clue: "Jolly" }
+  - { answer: CHRISTMAS, clue: "25 December" }
+  - { answer: TO, clue: "Towards" }
+  - { answer: THE, clue: "Definite article" }
+  - { answer: GIRL, clue: "Young woman" }
+  - { answer: WHO, clue: "Which person" }
+  - { answer: STOLE, clue: "Took without asking" }
+  - { answer: MY, clue: "Belonging to me" }
+  - { answer: HEART, clue: "It beats" }
+  - { answer: FOREVER, clue: "Always" }
+afterword: "The extra text shown after the sentence."

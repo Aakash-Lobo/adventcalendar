@@ -1,0 +1,24 @@
+# Neutral sample — replace in content/private/extra-games/.
+type: newspaper
+title: "Newspaper"
+masthead: "The Fixture Times"
+edition: "Special edition"
+price: "Free"
+date: "Christmas Eve"
+headline: "Funny headline goes here"
+subhead: "A funny subhead under the headline."
+articles:
+  - headline: "First article"
+    body: |
+      The first funny article. It can run over a few sentences and stays plain text.
+
+      A blank line starts a new paragraph.
+  - headline: "Second article"
+    body: "A short second article."
+photo:
+  file: fixture-puzzle.png
+  alt: "A snowy village at night"
+  caption: "A photo caption."
+stopPress:
+  title: "Stop press"
+  message: "The romantic message, tucked inside the paper."

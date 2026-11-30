@@ -1,0 +1,19 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Slices land in this order, one per spin; each is removed once it lands. The last one ends the game.
+# Decoys fill the wheel so it looks random, but they never win.
+type: spin-wheel
+title: "Spin the wheel"
+slices:
+  - label: "Socks"
+    result: "A funny result: a lifetime supply of socks."
+  - label: "Dishes"
+    result: "A funny result: dish duty, forever."
+  - label: "A song"
+    result: "A funny result: one song, sung badly."
+  - label: "Forever"
+    result: "The romantic last result goes here."
+decoys:
+  - "A pony"
+  - "Nothing"
+  - "A yacht"
+  - "Try again"

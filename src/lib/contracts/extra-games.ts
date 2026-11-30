@@ -1,13 +1,44 @@
 import { z } from "zod";
+import {
+  MORE_TEXT,
+  bouquetFields,
+  checkCrossword,
+  crosswordFields,
+  escapeRoomFields,
+  fortuneCookiesFields,
+  loveQuizFields,
+  newspaperFields,
+  passwordVaultFields,
+  spinWheelFields,
+  tarotFields,
+  whackAMoleFields,
+} from "./extra-games-more";
 import { photoFileSchema, photoRefSchema } from "./games";
 import { DEFAULT_UI_TEXT } from "./ui-text";
 
 /**
- * Six extra activities, built apart from the six original games. They are
+ * Sixteen extra activities, built apart from the six original games. They are
  * not yet registered in GAME_TYPES, so days cannot assign them until they are
  * wired in (see content/extra-games/README.md).
  */
-export const EXTRA_GAME_TYPES = ["loves-me", "photo-memory", "jigsaw", "love-calculator", "letter", "cassette"] as const;
+export const EXTRA_GAME_TYPES = [
+  "loves-me",
+  "photo-memory",
+  "jigsaw",
+  "love-calculator",
+  "letter",
+  "cassette",
+  "spin-wheel",
+  "love-quiz",
+  "newspaper",
+  "escape-room",
+  "tarot",
+  "bouquet",
+  "crossword",
+  "fortune-cookies",
+  "whack-a-mole",
+  "password-vault",
+] as const;
 export type ExtraGameType = (typeof EXTRA_GAME_TYPES)[number];
 
 /** Default wording. Every key can be overridden per game with `text:`. */
@@ -59,6 +90,9 @@ export const EXTRA_TEXT = {
   cassettePaused: "Paused",
   cassetteStopped: "Ready",
   cassetteFinished: "End of tape",
+
+  // The ten later games (wording in extra-games-more.ts).
+  ...MORE_TEXT,
 } as const;
 
 export type ExtraTextKey = keyof typeof EXTRA_TEXT;
@@ -168,6 +202,21 @@ export const cassetteSchema = z.strictObject({
   note: line.optional(),
 });
 
+// The ten later games; their fields and rules are in extra-games-more.ts.
+const game = <T extends string, F extends z.core.$ZodLooseShape>(type: T, fields: F) =>
+  z.strictObject({ type: z.literal(type), ...common, ...fields });
+
+export const spinWheelSchema = game("spin-wheel", spinWheelFields);
+export const loveQuizSchema = game("love-quiz", loveQuizFields);
+export const newspaperSchema = game("newspaper", newspaperFields);
+export const escapeRoomSchema = game("escape-room", escapeRoomFields);
+export const tarotSchema = game("tarot", tarotFields);
+export const bouquetSchema = game("bouquet", bouquetFields);
+export const crosswordSchema = game("crossword", crosswordFields).superRefine(checkCrossword);
+export const fortuneCookiesSchema = game("fortune-cookies", fortuneCookiesFields);
+export const whackAMoleSchema = game("whack-a-mole", whackAMoleFields);
+export const passwordVaultSchema = game("password-vault", passwordVaultFields);
+
 export const extraGameConfigSchema = z.discriminatedUnion("type", [
   lovesMeSchema,
   photoMemorySchema,
@@ -175,6 +224,16 @@ export const extraGameConfigSchema = z.discriminatedUnion("type", [
   loveCalculatorSchema,
   letterSchema,
   cassetteSchema,
+  spinWheelSchema,
+  loveQuizSchema,
+  newspaperSchema,
+  escapeRoomSchema,
+  tarotSchema,
+  bouquetSchema,
+  crosswordSchema,
+  fortuneCookiesSchema,
+  whackAMoleSchema,
+  passwordVaultSchema,
 ]);
 
 export type ExtraGameConfig = z.infer<typeof extraGameConfigSchema>;
@@ -185,5 +244,7 @@ export function extraMediaFiles(config: ExtraGameConfig): { file: string; field:
   if (config.type === "photo-memory") return config.pairs.map((p, i) => ({ file: p.file, field: `pairs.${i}.file` }));
   if (config.type === "jigsaw") return [{ file: config.photo.file, field: "photo.file" }];
   if (config.type === "cassette") return [{ file: config.audio.file, field: "audio.file" }];
+  if (config.type === "newspaper" && config.photo) return [{ file: config.photo.file, field: "photo.file" }];
+  if (config.type === "whack-a-mole") return config.photos.map((p, i) => ({ file: p.file, field: `photos.${i}.file` }));
   return [];
 }

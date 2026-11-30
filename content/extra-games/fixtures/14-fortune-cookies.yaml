@@ -1,0 +1,11 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Fortunes come out in this order, whichever cookie is picked. The last cookie is golden.
+type: fortune-cookies
+title: "Fortune cookies"
+fortunes:
+  - text: "A funny fortune."
+    lucky: "4, 8, 15"
+  - text: "Another funny fortune."
+  - text: "A sweet fortune."
+  - text: "A romantic fortune."
+  - text: "The most romantic fortune, saved for last."

@@ -1,0 +1,24 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Objects: tree, fireplace, gift, clock, stocking, window, bookshelf (each once).
+# The door code is the rewards in order: here 2, 1, 4.
+type: escape-room
+title: "Escape room"
+locks:
+  - object: clock
+    prompt: "What has hands but cannot clap?"
+    answers: ["clock", "a clock"]
+    clue: "Look at the wall."
+    reward: "2"
+  - object: tree
+    prompt: "What colour is fresh snow?"
+    answers: ["white"]
+    clue: "It is not green."
+    reward: "1"
+  - object: gift
+    prompt: "How many sides does a square have?"
+    answers: ["4", "four"]
+    clue: "More than three."
+    reward: "4"
+door:
+  title: "You escaped!"
+  message: "The romantic message behind the door."

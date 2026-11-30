@@ -1,0 +1,18 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Each photo keeps popping up until it is bopped once. speed: gentle, normal or lively.
+type: whack-a-mole
+title: "Whack-a-mole"
+speed: gentle
+photos:
+  - file: fixture-memory-a.png
+    alt: "Gold heart"
+    message: "A sweet message."
+  - file: fixture-memory-b.png
+    alt: "Ivory circle"
+    message: "A funny message."
+  - file: fixture-memory-c.png
+    alt: "Gold diamond"
+    message: "Another message."
+  - file: fixture-memory-d.png
+    alt: "Brown star"
+    message: "One more message."

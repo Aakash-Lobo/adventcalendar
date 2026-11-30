@@ -65,7 +65,7 @@ const SOLVE: Record<Game, (page: Page) => Promise<void>> = {
   async letter(page) {
     await page.getByTestId("letter-open").click();
     await expect(page.getByTestId("envelope")).toHaveAttribute("data-phase", "open", { timeout: 5_000 });
-    await expect(page.getByTestId("letter-sheet")).toContainText("[Fixture] Dear Recipient,");
+    await expect(page.getByTestId("letter-sheet")).toContainText("Dear Recipient,");
   },
   async cassette(page) {
     await page.getByTestId("cassette-play").click();
@@ -174,8 +174,9 @@ test.describe("details", () => {
     const pairs = await cards.evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.pair)));
     await cards.nth(pairs.indexOf(0)).click();
     await cards.nth(pairs.lastIndexOf(0)).click();
-    await expect(page.getByTestId("memory-caption")).toHaveText("[Fixture] A caption appears when this pair is found.");
-    expect(await page.locator("[data-pair] img").first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByTestId("memory-caption")).toHaveText("A caption appears when this pair is found.");
+    // The photo may still be loading on a busy machine, so wait for it rather than reading it once.
+    await expect.poll(() => page.locator("[data-pair] img").first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   });
 
   test("photo memory hint briefly shows a pair", async ({ page }) => {

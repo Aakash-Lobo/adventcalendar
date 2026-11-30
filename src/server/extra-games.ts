@@ -2,6 +2,8 @@ import "server-only";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { validateExtraGamesDir } from "@/lib/content/extra-games-load";
+import { validateContentDir } from "@/lib/content/load";
+import type { GameConfig } from "@/lib/contracts/games";
 
 /**
  * The extra-games preview is development tooling. It is available in
@@ -29,4 +31,27 @@ export function loadExtraGames() {
     shownDir: path.relative(process.cwd(), DIRS[source]),
     ...validateExtraGamesDir(DIRS[source]),
   }));
+}
+
+// ───────── The six calendar games, read from day files ─────────
+
+const CALENDAR_DIRS: Record<ExtraSource, string> = {
+  // Your own calendar content (when it has a calendar.yaml), then the neutral fixtures.
+  private: path.join(process.cwd(), "content", "private"),
+  fixtures: path.join(process.cwd(), "content", "fixtures"),
+};
+
+export const calendarContentDir = (source: ExtraSource) => CALENDAR_DIRS[source];
+
+export type CalendarGame = { source: ExtraSource; day: number; config: GameConfig };
+
+/** Every day that has a game, from your calendar content (if any) and the fixtures. Read-only; no database. */
+export function loadCalendarGames() {
+  return EXTRA_SOURCES.filter((source) => existsSync(path.join(CALENDAR_DIRS[source], "calendar.yaml"))).map((source) => {
+    const result = validateContentDir(CALENDAR_DIRS[source]);
+    const games: CalendarGame[] = (result.content?.days ?? []).flatMap((d) =>
+      d.game ? [{ source, day: d.day, config: d.game }] : [],
+    );
+    return { source, shownDir: path.relative(process.cwd(), CALENDAR_DIRS[source]), games, issues: result.issues };
+  });
 }

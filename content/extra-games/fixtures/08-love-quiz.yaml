@@ -1,0 +1,36 @@
+# Neutral sample — replace in content/private/extra-games/.
+type: love-quiz
+title: "Love quiz"
+questions:
+  - kind: choice
+    question: "A multiple-choice question?"
+    options:
+      - label: "Option A"
+        reply: "A reply to option A."
+      - label: "Option B"
+        reply: "A reply to option B."
+      - label: "Option C"
+  - kind: yes-no
+    question: "A yes-or-no question where No runs away?"
+    no: run
+  - kind: choice
+    question: "A question with one right answer?"
+    options:
+      - label: "Wrong"
+      - label: "Right"
+        reply: "Correct!"
+    correct: 1
+  - kind: yes-no
+    question: "A question where No pleads?"
+    no: plead
+    pleas: ["Are you sure?", "Really?", "Fine, yes."]
+  - kind: yes-no
+    question: "A question where No shrinks?"
+    no: shrink
+    yesReply: "A reply after yes."
+  - kind: yes-no
+    question: "A question where No does nothing?"
+    no: same
+final:
+  title: "Final title"
+  message: "The romantic final message goes here."
