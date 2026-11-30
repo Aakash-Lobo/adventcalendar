@@ -103,7 +103,7 @@ Create the scene with layered artwork, SVG, and CSS perspective. A full 3D engin
 - On every successful login, after the curtain has parted, open both panels to reveal the 24 drawers. The first-ever login uses a longer cinematic opening; every later login uses a smooth, quick version. Do not remove the animation from returning logins.
 - Initial timing targets: the curtain parts in about 1.4 seconds on the first-ever login and 0.6 seconds on later logins, followed by the panel opening of approximately 2.4 seconds (first) or 0.8 seconds (later); about 3.6 and 1.3 seconds in all. These are tuning defaults for implementation, not changes to the required first-versus-returning behavior.
 - Track the completed first opening for the recipient/calendar in the database so a second device uses the shorter version. The animation runs once for each newly authenticated login session; refreshing a page or returning from a drawer within that same session does not replay it.
-- Under reduced motion, replace the curtain, the opening, and the drawer zoom with brief transitions while retaining the same states and access rules. Always provide a Skip intro control (it skips the curtain too) so the opening does not block access.
+- Under reduced motion, replace the curtain, the opening, and the drawer zoom with brief transitions while retaining the same states and access rules. There is no Skip intro control (removed at the user's request after manual testing); the opening is short enough not to block access.
 
 ### Recipient journey
 
@@ -371,7 +371,7 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 - Produce the original layered visual assets: blurred romantic snowy village, legible heart-decorated tree with heart topper, tactile cabinet, and an artistic, abstract foreground dove.
 - Implement all four reference-based cabinet themes with the creator/development comparison selector. Apply tokens consistently across the closed cabinet, open cabinet, expanded drawer, controls, and all day states.
 - Build the four-column/six-row layout for desktop and phone, with responsive side panels, adequate target sizes, visible status, and room for the dove.
-- Implement the closed-cabinet password screen and panel-opening sequence on every successful login: roughly 2.4 seconds first-ever, 0.8 seconds on later logins, plus Skip intro and reduced-motion behavior.
+- Implement the closed-cabinet password screen and panel-opening sequence on every successful login: roughly 2.4 seconds first-ever, 0.8 seconds on later logins, plus reduced-motion behavior.
 - Implement the drawer zoom/content stage, reverse transition, focus management, and closed opened-day drawers with gold heart seals and warm glows.
 - Add the dove's quiet idle motion and small look-toward-drawer response; gentle snowfall, window flicker, sparkles, and depth movement.
 - Add the optional piano loop, subtle drawer sounds, reveal chime, and separate sound controls. Use original or licensed assets and record their provenance.
@@ -480,7 +480,7 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 - **Concurrent actions:** repeated requests and stale devices do not erase progress.
 - **Connection failures:** failed saves are visible and retryable; unavailable servers never trigger an unlock fallback.
 - **Games:** each activity supports completion, hints where applicable, skipping, replay, and touch controls.
-- **Login animation:** the first successful login plays the longer cabinet opening; later successful logins on either device play the shorter opening. Reloads and drawer returns within the same session do not restart it. Reduced motion and Skip intro work without changing authentication or progress.
+- **Login animation:** the first successful login plays the longer cabinet opening; later successful logins on either device play the shorter opening. Reloads and drawer returns within the same session do not restart it. Reduced motion works without changing authentication or progress.
 - **Drawer reveal:** the chosen drawer expands into the content stage; returning reverses the transition, preserves cabinet position, and restores focus. Text and game controls remain readable and usable on both device sizes.
 - **Dove and opened-day appearance:** the dove stays perched with restrained idle motion and looks toward opened drawers; reduced motion uses a still pose. On return, opened drawers are closed, clickable, and marked with readable gold heart seals/glows synchronized across devices.
 - **Audio:** music/effects start off, require explicit activation, have separate controls, pause in hidden tabs, and recover gracefully from playback restrictions. Effects do not accumulate on repeated input.

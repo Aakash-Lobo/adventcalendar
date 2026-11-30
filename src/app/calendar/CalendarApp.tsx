@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   countdownLine,
   DRAWER_ORDER,
+  drawerInDirection,
   fillText,
   personalize,
   openableToday,
@@ -52,7 +53,6 @@ const SWING = {
   first: { delay: CURTAIN_LEAD.first + 450, duration: 1850 },
   returning: { delay: CURTAIN_LEAD.returning + 40, duration: 700 },
   reduced: { delay: CURTAIN_LEAD.reduced, duration: 200 },
-  skipped: { delay: 0, duration: 240 },
   none: { delay: 0, duration: 0 },
 } as const;
 const MAX_TIMEOUT = 2 ** 31 - 1;
@@ -93,7 +93,6 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
     initialStatus.introPending ? (initialStatus.firstOpeningDoneAt ? "returning" : "first") : null,
   );
   const [doorsOpen, setDoorsOpen] = useState(!initialStatus.introPending);
-  const [skipped, setSkipped] = useState(false);
   // The same closed curtain the sign-in page ended on; it parts on the first frame.
   const [curtain, setCurtain] = useState<CurtainState | null>(initialStatus.introPending ? "closed" : null);
   const [theme, setTheme] = useState<ThemeId>(initialTheme);
@@ -236,13 +235,6 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
     setDoorsOpen(true);
     void finishIntro();
   }, []);
-  // Skipping swings the panels quickly; the drawers stay inert until they are uncovered.
-  const skipIntro = useCallback(() => {
-    setSkipped(true);
-    setCurtain("opening");
-    setDoorsOpen(true);
-    setTimeout(endIntro, SWING.skipped.duration);
-  }, [endIntro]);
   useEffect(() => {
     if (!intro) return;
     const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -364,6 +356,21 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
 
   const today = openableToday(status, now);
   const opened = openedCount(status.days);
+  // With nothing focused, the first arrow key picks up today's drawer (or the first one).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.key.startsWith("Arrow") || stage !== null) return;
+      if (document.activeElement && document.activeElement !== document.body) return;
+      const first = DRAWER_ORDER.find((n) => drawerRefs.current.has(n));
+      const target = drawerRefs.current.get(today ?? first ?? 0);
+      if (!target) return;
+      e.preventDefault();
+      target.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [stage, today]);
+
   const todayDisplay = new Intl.DateTimeFormat(status.calendar.settings.language, {
     timeZone: tz,
     weekday: "long",
@@ -382,7 +389,7 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
       </div>
     ) : null;
 
-  const swing = reduced ? SWING.reduced : skipped ? SWING.skipped : intro ? SWING[intro] : SWING.none;
+  const swing = reduced ? SWING.reduced : intro ? SWING[intro] : SWING.none;
 
   return (
     <div className={styles.app} data-theme={theme} data-intro-running={intro ?? undefined}>
@@ -437,6 +444,7 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
         )}
         {stage === null && saveBanner}
 
+        <div className={styles.fit}>
         <Cabinet
           open={doorsOpen}
           timing={swing}
@@ -449,7 +457,19 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
           {status.days.length === 0 ? (
             <p className={styles.empty}>{text.noDays}</p>
           ) : (
-            <div className={styles.grid} role="group" aria-label={title}>
+            <div
+              className={styles.grid}
+              role="group"
+              aria-label={title}
+              onKeyDown={(e) => {
+                // Arrow keys move between drawers as they appear; Tab still leaves the grid.
+                const from = Number((e.target as HTMLElement).dataset.day);
+                const to = drawerInDirection(from, e.key, (n) => drawerRefs.current.has(n));
+                if (to === null) return;
+                e.preventDefault();
+                drawerRefs.current.get(to)?.focus();
+              }}
+            >
               <svg width="0" height="0" className={styles.defs} aria-hidden="true">
                 <radialGradient id="seal-metal" cx="0.35" cy="0.3" r="0.8">
                   <stop offset="0" stopColor="#fff6d6" />
@@ -503,6 +523,7 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
             </div>
           )}
         </Cabinet>
+        </div>
 
         <p className={styles.note} role="status" data-testid="note">
           {note}
@@ -530,16 +551,8 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
         <Curtain
           state={curtain}
           reduced={reduced}
-          duration={reduced ? CURTAIN_MS.reduced : skipped ? CURTAIN_MS.skipped : CURTAIN_MS[intro ?? "returning"]}
+          duration={reduced ? CURTAIN_MS.reduced : CURTAIN_MS[intro ?? "returning"]}
         />
-      )}
-
-      {intro && (
-        <div className={styles.intro} data-intro={intro}>
-          <button type="button" className={styles.skip} onClick={skipIntro}>
-            {text.skipIntro}
-          </button>
-        </div>
       )}
     </div>
   );

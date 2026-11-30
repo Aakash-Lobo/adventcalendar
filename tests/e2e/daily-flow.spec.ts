@@ -40,8 +40,7 @@ async function signedIn(browser: Browser, baseURL: string, options: Parameters<B
 async function calendarPage(context: BrowserContext) {
   const page = await context.newPage();
   await page.goto("/calendar");
-  await page.getByRole("button", { name: "Skip intro" }).click({ timeout: 3000 }).catch(() => undefined);
-  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0);
   return page;
 }
 
@@ -97,22 +96,21 @@ test("first login plays the long opening once; a reload does not replay it", asy
   await laptopPage.getByLabel("Password").fill(PASSWORD);
   await laptopPage.getByRole("button", { name: "Open the calendar" }).click();
   await expect(laptopPage).toHaveURL(/\/calendar$/);
-  await expect(laptopPage.locator('[data-intro="first"]')).toBeVisible();
-  await expect(laptopPage.locator("[data-intro]")).toHaveCount(0, { timeout: 5000 });
+  await expect(laptopPage.locator('[data-intro-running="first"]')).toBeVisible();
+  await expect(laptopPage.locator("[data-intro-running]")).toHaveCount(0, { timeout: 5000 });
 
   await laptopPage.reload();
   await expect(laptopPage.locator("button[data-day]")).toHaveCount(24);
   await laptopPage.waitForTimeout(500);
-  await expect(laptopPage.locator("[data-intro]")).toHaveCount(0);
+  await expect(laptopPage.locator("[data-intro-running]")).toHaveCount(0);
 });
 
-test("a second device gets the short opening, and Skip intro works", async ({ browser, baseURL }) => {
+test("a second device gets the short opening", async ({ browser, baseURL }) => {
   phone = await signedIn(browser, baseURL!);
   phonePage = await phone.newPage();
   await phonePage.goto("/calendar");
-  await expect(phonePage.locator('[data-intro="returning"]')).toBeVisible();
-  await phonePage.getByRole("button", { name: "Skip intro" }).click();
-  await expect(phonePage.locator("[data-intro]")).toHaveCount(0);
+  await expect(phonePage.locator('[data-intro-running="returning"]')).toBeVisible();
+  await expect(phonePage.locator("[data-intro-running]")).toHaveCount(0);
 });
 
 test("open a day, read it, return; the other device syncs within 10 seconds", async () => {

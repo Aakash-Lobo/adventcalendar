@@ -90,7 +90,11 @@ export function DayStage({
             { duration: 600 },
           );
     anim.onfinish = () => setReady(true);
-    return () => anim.cancel();
+    // Close too, so a re-run (React Strict Mode in development) reopens and zooms again.
+    return () => {
+      anim.cancel();
+      dialog.close();
+    };
     // Runs once per stage: the zoom starts from the drawer that opened it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

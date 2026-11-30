@@ -21,6 +21,26 @@ export const DRAWER_ORDER = [
   5, 3, 18, 10,
 ] as const;
 
+const GRID_COLUMNS = 4;
+const ARROW_STEP: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -GRID_COLUMNS, ArrowDown: GRID_COLUMNS };
+
+/**
+ * The drawer an arrow key moves to from `day` in the four-column grid, or null
+ * at an edge (no wrapping) or for other keys. `exists` skips empty slots.
+ */
+export function drawerInDirection(day: number, key: string, exists: (day: number) => boolean = () => true): number | null {
+  const step = ARROW_STEP[key];
+  const from = (DRAWER_ORDER as readonly number[]).indexOf(day);
+  if (!step || from < 0) return null;
+  const row = Math.floor(from / GRID_COLUMNS);
+  for (let i = from + step; i >= 0 && i < DRAWER_ORDER.length; i += step) {
+    if (Math.abs(step) === 1 && Math.floor(i / GRID_COLUMNS) !== row) return null;
+    const next = DRAWER_ORDER[i]!; // i is within bounds (loop condition)
+    if (exists(next)) return next;
+  }
+  return null;
+}
+
 export type UiText = Record<UiTextKey, string>;
 
 export type Names = { recipient: string; creator: string };

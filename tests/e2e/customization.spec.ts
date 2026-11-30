@@ -68,8 +68,7 @@ test("the couple's settings shape the calendar: title, theme, lettering, and tex
   expect(res.status()).toBe(200);
   page = await context.newPage();
   await page.goto("/calendar");
-  await page.getByRole("button", { name: "Skip intro" }).click({ timeout: 3000 }).catch(() => undefined);
-  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0);
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("[Example] Mira & Teo's Advent");
   await expect(page.locator("div[data-theme]").first()).toHaveAttribute("data-theme", "midnight-gold");

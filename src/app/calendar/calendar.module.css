@@ -4,19 +4,38 @@
  * cabinet stage in scene.module.css; colours from the theme tokens.
  */
 
+/* The calendar is one fixed screen: the page never scrolls (the open day scrolls inside itself). */
+:global(html):has(.app) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 .app {
   position: relative;
-  min-height: 100dvh;
-  overflow-x: clip;
+  height: 100dvh;
+  overflow: clip;
   color: var(--scene-text);
 }
 
 .main {
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+
+/* The space left under the status band; the cabinet sizes itself to fit it (scene.module.css). */
+.fit {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
   display: grid;
-  justify-items: center;
-  padding: var(--space-3) var(--space-3) var(--space-8);
+  align-content: center;
 }
 
 /* ───────────── Status band ───────────── */
@@ -113,12 +132,53 @@
   }
 }
 
+/* Short landscape screens: the status band becomes a side column beside the cabinet. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .main {
+    display: grid;
+    grid-template-columns: clamp(190px, 30vw, 270px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--space-3);
+    padding: var(--space-2) max(var(--space-3), env(safe-area-inset-right)) var(--space-2)
+      max(var(--space-3), env(safe-area-inset-left));
+  }
+
+  .main > * {
+    grid-column: 1;
+  }
+
+  .fit {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    height: 100%;
+  }
+
+  .status {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 12px;
+    gap: var(--space-2);
+  }
+
+  .title {
+    font-size: 1.3rem;
+  }
+
+  .progress {
+    text-align: left;
+  }
+
+  .controls {
+    justify-content: flex-start;
+  }
+}
+
 /* ───────────── Controls ───────────── */
 
 .button,
 .primary,
-.ghost,
-.skip {
+.ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -133,16 +193,14 @@
   transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
 }
 
-.primary,
-.skip {
+.primary {
   border: 1px solid var(--trim-highlight);
   background: linear-gradient(180deg, var(--trim-highlight), var(--button-bg));
   color: var(--on-button);
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.45);
 }
 
-.primary:hover,
-.skip:hover {
+.primary:hover {
   box-shadow: 0 4px 18px var(--glow), inset 0 1px 0 rgb(255 255 255 / 0.45);
 }
 
@@ -562,10 +620,20 @@
 
 /* ───────────── Notes, banners, sign-out ───────────── */
 
+/*
+ * Fixed two-line height, so a note appearing or wrapping never resizes the
+ * cabinet (which fits the space left above it). A longer custom note
+ * overflows upward into the cabinet's bottom margin instead.
+ */
 .note {
-  min-height: 1.5em;
+  flex: none;
+  box-sizing: border-box;
+  height: 3em;
+  line-height: 1.5;
+  display: grid;
+  align-content: end;
   max-width: 40ch;
-  margin: 0 0 var(--space-3);
+  margin: 0;
   text-align: center;
   color: var(--scene-text);
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
@@ -594,14 +662,6 @@
 }
 
 /* ───────────── Opening ───────────── */
-
-.intro {
-  position: fixed;
-  z-index: 9;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  translate: -50% 0;
-}
 
 /* ───────────── Content stage: the expanded drawer ───────────── */
 

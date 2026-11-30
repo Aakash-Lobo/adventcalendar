@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   countdownLine,
   DRAWER_ORDER,
+  drawerInDirection,
   fillText,
   formatCountdown,
   openableToday,
@@ -102,5 +103,26 @@ describe("progress and countdown lines", () => {
       "Next door opens in 1h 00m 30s",
     );
     expect(countdownLine(status(["opened", "available"], null), now, t)).toBe(t.seasonComplete);
+  });
+});
+
+describe("drawerInDirection", () => {
+  it("moves along rows and columns of the four-column grid", () => {
+    // Row 3 is 4, 12, 24, 14; 13 is above 24 and 1 below it.
+    expect(drawerInDirection(24, "ArrowLeft")).toBe(12);
+    expect(drawerInDirection(24, "ArrowRight")).toBe(14);
+    expect(drawerInDirection(24, "ArrowUp")).toBe(13);
+    expect(drawerInDirection(24, "ArrowDown")).toBe(1);
+  });
+  it("stops at the edges without wrapping", () => {
+    expect(drawerInDirection(21, "ArrowLeft")).toBeNull();
+    expect(drawerInDirection(21, "ArrowUp")).toBeNull();
+    expect(drawerInDirection(2, "ArrowRight")).toBeNull();
+    expect(drawerInDirection(10, "ArrowDown")).toBeNull();
+  });
+  it("skips empty slots and ignores other keys", () => {
+    expect(drawerInDirection(4, "ArrowRight", (n) => n !== 12)).toBe(24);
+    expect(drawerInDirection(4, "ArrowRight", (n) => n === 4)).toBeNull();
+    expect(drawerInDirection(24, "Enter")).toBeNull();
   });
 });

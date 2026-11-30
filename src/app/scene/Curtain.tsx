@@ -7,7 +7,7 @@ import styles from "./curtain.module.css";
 export type CurtainState = "closed" | "opening";
 
 /** How long the curtain takes to part, per opening variant. */
-export const CURTAIN_MS = { first: 1400, returning: 600, skipped: 240, reduced: 160 } as const;
+export const CURTAIN_MS = { first: 1400, returning: 600, reduced: 160 } as const;
 
 type Props = {
   state: CurtainState;

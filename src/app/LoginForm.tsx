@@ -33,7 +33,7 @@ export function LoginForm({ onFailure, onSuccess }: Props) {
       if (res.ok) {
         onSuccess?.();
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        setTimeout(() => router.push("/calendar"), reduced ? 0 : LEAVE_MS);
+        setTimeout(() => router.replace("/calendar"), reduced ? 0 : LEAVE_MS);
         return;
       }
       setError(true);

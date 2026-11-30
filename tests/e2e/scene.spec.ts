@@ -79,8 +79,7 @@ async function signedIn(browser: Browser, baseURL: string, options: Parameters<B
 async function calendarPage(context: BrowserContext) {
   const page = await context.newPage();
   await page.goto("/calendar");
-  await page.getByRole("button", { name: "Skip intro" }).click({ timeout: 3000 }).catch(() => undefined);
-  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0);
   return page;
 }
 
@@ -111,7 +110,7 @@ test("first login opens the closed cabinet slowly; refresh and drawer return do 
   const page = await context.newPage();
   await page.goto("/calendar");
   const cabinet = page.locator("[data-open], [class*='cabinet']").first();
-  await expect(page.locator('[data-intro="first"]')).toBeVisible();
+  await expect(page.locator('[data-intro-running="first"]')).toBeVisible();
   // The theatre curtain parts first; the panels open after it.
   await expect(page.locator("[data-curtain]")).toBeAttached();
   // Motion evidence: frames through the first-ever opening.
@@ -119,7 +118,7 @@ test("first login opens the closed cabinet slowly; refresh and drawer return do 
     await page.screenshot({ path: `${SHOTS}/motion-opening-${frame}.png` });
     await page.waitForTimeout(400);
   }
-  await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 5000 });
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0, { timeout: 5000 });
   await expect(page.locator("[data-curtain]")).toHaveCount(0);
   await expect(cabinet).toBeVisible();
   await expect(page.locator("[data-open]")).toHaveCount(1);
@@ -132,7 +131,7 @@ test("first login opens the closed cabinet slowly; refresh and drawer return do 
   expect([...numbers].sort((a, b) => a - b)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
 
   await page.reload();
-  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0);
   await expect(page.locator("[data-open]")).toHaveCount(1);
   await context.close();
 });
@@ -142,8 +141,8 @@ test("another device gets the short opening", async ({ browser, baseURL }) => {
   const page = await context.newPage();
   const start = Date.now();
   await page.goto("/calendar");
-  await expect(page.locator('[data-intro="returning"]')).toBeVisible();
-  await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 3000 });
+  await expect(page.locator('[data-intro-running="returning"]')).toBeVisible();
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0, { timeout: 3000 });
   expect(Date.now() - start).toBeLessThan(4000);
   await context.close();
 });
@@ -170,7 +169,7 @@ test("sign-in curtain: a wrong password keeps it closed; the right one parts it,
   await page.screenshot({ path: `${SHOTS}/curtain-parting-1440.png` });
   // Panels are still closed while the curtain parts, and open once it has gone.
   await expect(page.locator("[data-curtain]")).toHaveCount(0, { timeout: 3000 });
-  await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 3000 });
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0, { timeout: 3000 });
   await expect(page.locator("[data-open]")).toHaveCount(1);
   await context.close();
 
@@ -190,7 +189,7 @@ test("sign-in curtain: a wrong password keeps it closed; the right one parts it,
   await phonePage.getByRole("button", { name: "Open the calendar" }).click();
   await expect(phonePage).toHaveURL(/\/calendar$/);
   await expect(phonePage.locator("[data-curtain]")).toHaveCount(0, { timeout: 1500 });
-  await expect(phonePage.locator("[data-intro]")).toHaveCount(0, { timeout: 1500 });
+  await expect(phonePage.locator("[data-intro-running]")).toHaveCount(0, { timeout: 1500 });
   await phone.close();
 });
 
@@ -264,7 +263,7 @@ test("hidden tab pauses the scene; reduced motion uses brief transitions", async
   const context = await signedIn(browser, baseURL!, { reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("/calendar");
-  await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 1500 });
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0, { timeout: 1500 });
   await drawer(page, 5).click();
   await expect(page.getByTestId("day-stage")).toHaveAttribute("data-ready", "true", { timeout: 600 });
   await page.keyboard.press("Escape");

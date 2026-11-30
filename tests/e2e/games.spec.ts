@@ -71,8 +71,7 @@ async function signedIn(browser: Browser, baseURL: string, options: Parameters<B
 async function calendarPage(context: BrowserContext) {
   const page = await context.newPage();
   await page.goto("/calendar");
-  await page.getByRole("button", { name: "Skip intro" }).click({ timeout: 3000 }).catch(() => undefined);
-  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  await expect(page.locator("[data-intro-running]")).toHaveCount(0);
   return page;
 }
 
