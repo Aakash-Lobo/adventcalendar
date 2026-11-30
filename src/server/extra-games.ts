@@ -18,8 +18,8 @@ export type ExtraSource = (typeof EXTRA_SOURCES)[number];
 
 const DIRS: Record<ExtraSource, string> = {
   // Your own configs and media: gitignored, never committed.
-  private: path.join(process.cwd(), "content", "private", "extra-games"),
-  fixtures: path.join(process.cwd(), "content", "extra-games", "fixtures"),
+  private: path.join(/* turbopackIgnore: true */ process.cwd(), "content", "private", "extra-games"),
+  fixtures: path.join(/* turbopackIgnore: true */ process.cwd(), "content", "extra-games", "fixtures"),
 };
 
 export const extraGamesDir = (source: ExtraSource) => DIRS[source];
@@ -37,8 +37,8 @@ export function loadExtraGames() {
 
 const CALENDAR_DIRS: Record<ExtraSource, string> = {
   // Your own calendar content (when it has a calendar.yaml), then the neutral fixtures.
-  private: path.join(process.cwd(), "content", "private"),
-  fixtures: path.join(process.cwd(), "content", "fixtures"),
+  private: path.join(/* turbopackIgnore: true */ process.cwd(), "content", "private"),
+  fixtures: path.join(/* turbopackIgnore: true */ process.cwd(), "content", "fixtures"),
 };
 
 export const calendarContentDir = (source: ExtraSource) => CALENDAR_DIRS[source];

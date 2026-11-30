@@ -37,6 +37,19 @@ Use a **separate** Supabase project for development; production gets its own pro
    npm run admin:recipient-password -- --calendar fixture-calendar-2026 --save-test-password
    ```
 
+### Production database (Supabase)
+
+Production is a separate Supabase project. Its values live in `.env.prod.local` (gitignored; Next.js never loads it), never in `.env.local`, so the development setup and CLI link stay untouched.
+
+1. Create the project, turn off **Allow new users to sign up**, and fill in `.env.prod.local` with `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `RECIPIENT_ACCOUNT_EMAIL`, and `DEPLOYMENT_STAGE=production` (never `TEST_RECIPIENT_PASSWORD`).
+2. Apply migrations without relinking: `npx supabase db push --remote=<prod-ref> --dry-run`, then again without `--dry-run`.
+3. Use the `prod:` scripts, which load `.env.prod.local` and do **not** merge `.env.local` (a missing value fails instead of falling back to development):
+   ```sh
+   npm run prod:content:publish -- --dry-run
+   npm run prod:content:publish
+   npm run prod:admin:recipient-password -- --calendar <calendarId>
+   ```
+
 ### Recipient account and password recovery
 
 There is exactly one recipient account per deployment; public sign-up is disabled. To create it, or to recover access (forgotten or leaked password), run against the intended project:

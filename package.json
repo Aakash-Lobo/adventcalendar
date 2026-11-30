@@ -22,7 +22,9 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:push": "supabase db push --remote",
     "db:seed:fixtures": "tsx scripts/db-seed-fixtures.ts",
-    "admin:recipient-password": "tsx scripts/recipient-password.ts"
+    "admin:recipient-password": "tsx scripts/recipient-password.ts",
+    "prod:content:publish": "tsx --env-file=.env.prod.local scripts/content-publish.ts",
+    "prod:admin:recipient-password": "tsx --env-file=.env.prod.local scripts/recipient-password.ts"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "5.3.0",

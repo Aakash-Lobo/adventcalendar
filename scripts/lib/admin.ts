@@ -9,6 +9,10 @@ import { mediaReferences } from "../../src/lib/content/load";
 import type { CalendarContent, DayDefinition } from "../../src/lib/contracts/calendar";
 
 export function loadLocalEnv() {
+  // A preloaded env file (e.g. the prod:* scripts' --env-file=.env.prod.local) sets
+  // DEPLOYMENT_STAGE. Then .env.local is not merged in, so a value missing from that
+  // file fails loudly instead of silently falling back to the development project.
+  if (process.env.DEPLOYMENT_STAGE) return;
   try {
     process.loadEnvFile(".env.local");
   } catch {
