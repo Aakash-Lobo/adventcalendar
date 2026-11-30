@@ -32,7 +32,7 @@ A creator edits a configuration file to personalize a private advent calendar fo
 - Ambient animation is gentle: slow snow, warm-window flicker, occasional sparkles, and subtle depth movement.
 - Dove choice 7A: quietly alive, staying perched with subtle breathing, blinks, head tilts, and a brief look toward opened drawers.
 - Opened-day choice 8A: the drawer closes after returning and gains a small gold heart seal and warm glow; it remains clickable.
-- Sound choice 9A: optional gentle piano, soft drawer sounds, and a reveal chime; music is on by default and starts when she signs in (2026-11-30); effects start off.
+- Sound choice 9A: optional gentle piano, soft drawer sounds, and a reveal chime; music is on by default and starts when she signs in (2026-11-30); effects are also on by default (2026-12-01).
 - Claude and Codex share the canonical D: project folder and project instructions.
 
 ## Agreed plan defaults

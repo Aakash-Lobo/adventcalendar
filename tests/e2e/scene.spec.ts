@@ -232,7 +232,7 @@ test("theme selector changes colour only: states, progress, and the session are 
   await context.close();
 });
 
-test("music is on by default, waits for a user action, and a refused playback is reported", async ({ browser, baseURL }) => {
+test("music and effects are on by default, wait for a user action, and a refused playback is reported", async ({ browser, baseURL }) => {
   const context = await signedIn(browser, baseURL!);
   await context.addInitScript(() => {
     const w = window as unknown as { __audioContexts: number; AudioContext: typeof AudioContext };
@@ -253,7 +253,7 @@ test("music is on by default, waits for a user action, and a refused playback is
   expect(await page.evaluate(() => (window as unknown as { __audioContexts: number }).__audioContexts)).toBe(0);
   await page.getByRole("button", { name: "Sound & settings" }).click();
   await expect(page.getByRole("switch", { name: "Music" })).toHaveAttribute("aria-checked", "true");
-  await expect(page.getByRole("switch", { name: "Sound effects" })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("switch", { name: "Sound effects" })).toHaveAttribute("aria-checked", "true");
   await page.getByRole("switch", { name: "Music" }).click();
   await page.getByRole("switch", { name: "Music" }).click();
   await expect(page.getByText("Your browser kept the sound off. Tap again to try.")).toBeVisible();

@@ -30,7 +30,7 @@
 - Show visible opened-day progress and the next-unlock countdown. Use gentle ambient snow, window flicker, sparkles, and depth movement.
 - Every successful login opens the closed cabinet: longer on the first-ever login, smooth and quick on later logins. Do not omit the returning-login animation.
 - Opening a day zooms into its drawer as the content stage; do not replace this with the earlier floating-envelope concept.
-- The dove stays perched and quietly alive; opened drawers close with gold heart seals/glows; piano music is on by default and starts at sign-in, subtle effects start off. These are finalized choices 7A, 8A, and 9A.
+- The dove stays perched and quietly alive; opened drawers close with gold heart seals/glows; piano music and subtle effects are on by default, and music starts at sign-in (effects default changed 2026-12-01). These are finalized choices 7A, 8A, and 9A.
 - Deliver equally polished phone and desktop layouts, with accessible touch/keyboard controls and reduced-motion support.
 - Build 24 message slots and six reusable, skippable game types. Real messages and activity assignments are supplied day by day after launch.
 - Keep past days accessible. Enforce future-day locks using trusted server/database time.

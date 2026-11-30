@@ -107,7 +107,7 @@ npm run content:preview -- --dir content/fixtures --day 25 --keep-progress
 ## 10. Themes, sound and effects (Sound & settings)
 - [ ] Switch through forest-green, ivory, burgundy, midnight-blue: progress, open state and locks unchanged; no re-login
 - [ ] Reload → chosen preview theme behaves as expected (persisted or reset; note which)
-- [ ] Piano and extra effects are **off** on first visit; turn on → play; turn off → stop
+- [ ] Music and effects are **on** on first visit (music starts after sign-in); turn off → stop; turn on → play
 - [ ] No sound plays before you explicitly enable it
 
 ## 11. Scene and motion

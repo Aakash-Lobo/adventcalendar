@@ -31,14 +31,14 @@ export const useReducedMotion = () => useMedia("(prefers-reduced-motion: reduce)
 export const useFinePointer = () => useMedia("(hover: hover) and (pointer: fine)");
 
 /**
- * Per-device scene preferences, saved locally. Music is on by default and
- * starts when the visitor signs in (a user action); effects start off. Saved
+ * Per-device scene preferences, saved locally. Music and effects are on by
+ * default; music starts when the visitor signs in (a user action). Saved
  * sound preferences still wait for a user action in each fresh page session.
  */
 export type ScenePrefs = { ambient: boolean; music: boolean; effects: boolean; muted: boolean };
 
 const PREFS_KEY = "advent-scene-prefs";
-const DEFAULT_PREFS: ScenePrefs = { ambient: true, music: true, effects: false, muted: false };
+const DEFAULT_PREFS: ScenePrefs = { ambient: true, music: true, effects: true, muted: false };
 
 let cached: ScenePrefs | null = null;
 const listeners = new Set<() => void>();
@@ -50,7 +50,7 @@ function readPrefs(): ScenePrefs {
     cached = {
       ambient: typeof raw.ambient === "boolean" ? raw.ambient : DEFAULT_PREFS.ambient,
       music: typeof raw.music === "boolean" ? raw.music : DEFAULT_PREFS.music,
-      effects: raw.effects === true,
+      effects: typeof raw.effects === "boolean" ? raw.effects : DEFAULT_PREFS.effects,
       muted: raw.muted === true,
     };
   } catch {
