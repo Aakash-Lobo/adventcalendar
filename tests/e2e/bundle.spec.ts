@@ -13,7 +13,7 @@ function clientFiles(dir = ".next/static"): string[] {
 test("client bundles contain no content or credentials", async ({}, info) => {
   test.skip(info.project.name !== "desktop", "filesystem check runs once");
   const forbidden = [
-    "[Fixture] Day",
+    "Day 1 sample message",
     "[Test] secret",
     "[E2E] Day",
     "[Example] Good morning",

@@ -5,7 +5,7 @@
  */
 export const DEFAULT_UI_TEXT = {
   passwordLabel: "Password",
-  signIn: "Open the calendar",
+  signIn: "Open your surprise",
   signInError: "That didn't work. Please try again.",
   openToday: "Open today",
   openedProgress: "{opened} of {total} opened",

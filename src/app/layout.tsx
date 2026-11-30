@@ -4,9 +4,9 @@ import "@fontsource-variable/source-sans-3";
 import "@/styles/themes.css";
 import "./globals.css";
 
-// Generic metadata only: no names or personal content before login.
+// Generic metadata only: no names, personal content, or hint of what is inside before login.
 export const metadata: Metadata = {
-  title: "Advent Calendar",
+  title: "For you",
   robots: { index: false, follow: false },
 };
 

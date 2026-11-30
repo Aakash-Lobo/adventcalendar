@@ -69,7 +69,6 @@ export default defineConfig({
     url: ORIGIN,
     reuseExistingServer: false,
     timeout: 60_000,
-    // THEME_PREVIEW lets the scene tests compare the four colourways.
-    env: { APP_ORIGIN: ORIGIN, THEME_PREVIEW: "on" },
+    env: { APP_ORIGIN: ORIGIN },
   },
 });

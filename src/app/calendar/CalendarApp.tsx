@@ -70,9 +70,7 @@ const STATE_TEXT: Record<DrawerState, keyof UiText> = {
 
 type Props = {
   initialStatus: CalendarStatus;
-  /** Creator/development colour comparison (never on the recipient's production site). */
-  themePreview: boolean;
-  /** The colour to show first: the configured theme, or a saved preview choice. */
+  /** The colour to show first: the configured theme, or the one last chosen on this device. */
   initialTheme: ThemeId;
 };
 
@@ -82,7 +80,7 @@ type Props = {
  * Colour, motion, and sound are presentation only; access is always decided
  * by the server.
  */
-export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props) {
+export function CalendarApp({ initialStatus, initialTheme }: Props) {
   const [status, setStatus] = useState(initialStatus);
   const [now, setNow] = useState(() => Date.parse(initialStatus.serverNow));
   const [connection, setConnection] = useState<Connection>("ok");
@@ -371,14 +369,6 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
     return () => window.removeEventListener("keydown", onKey);
   }, [stage, today]);
 
-  const todayDisplay = new Intl.DateTimeFormat(status.calendar.settings.language, {
-    timeZone: tz,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(now));
-
   const saveBanner =
     pending.length > 0 ? (
       <div className={styles.banner} role="alert" data-testid="save-error">
@@ -399,14 +389,12 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
         <header className={styles.status}>
           <div className={styles.heading}>
             <h1 className={styles.title}>{title}</h1>
-            <p className={styles.date}>{todayDisplay}</p>
-          </div>
-          <div className={styles.progress}>
-            <p data-testid="opened-count" className={styles.count}>
-              {fillText(text.openedProgress, { opened, total: status.days.length })}
-            </p>
-            <p data-testid="countdown" className={styles.countdown}>
-              {countdownLine(status, now, text)}
+            <p className={styles.progress}>
+              <span data-testid="opened-count">{fillText(text.openedProgress, { opened, total: status.days.length })}</span>
+              <span aria-hidden="true"> · </span>
+              <span data-testid="countdown" className={styles.countdown}>
+                {countdownLine(status, now, text)}
+              </span>
             </p>
           </div>
           <div className={styles.controls}>
@@ -420,7 +408,6 @@ export function CalendarApp({ initialStatus, themePreview, initialTheme }: Props
               prefs={sound.prefs}
               onChange={sound.change}
               blocked={sound.blocked}
-              themePreview={themePreview}
               theme={theme}
               onTheme={setTheme}
             >

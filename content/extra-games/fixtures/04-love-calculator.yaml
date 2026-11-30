@@ -1,6 +1,6 @@
-# [Fixture] Neutral sample — replace in content/private/extra-games/.
+# Neutral sample — replace in content/private/extra-games/.
 type: love-calculator
-title: "[Fixture] Love calculator"
+title: "Love calculator"
 names: ["Fixture Recipient", "Fixture Creator"]
 score: 101
-verdict: "[Fixture] Off the scale. Literally."
+verdict: "Off the scale. Literally."

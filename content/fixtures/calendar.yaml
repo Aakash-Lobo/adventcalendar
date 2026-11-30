@@ -4,14 +4,14 @@ calendarId: fixture-calendar-2026
 year: 2026
 timezone: Europe/Budapest
 language: en
-title: "[Fixture] Sample Advent Calendar"
+title: "Sample Advent Calendar"
 names:
   recipient: "Fixture Recipient"
   creator: "Fixture Creator"
 appearance:
   theme: forest-gold
   panelLettering:
-    left: "[Fixture] Left panel"
-    right: "[Fixture] Right panel"
+    left: "Left panel"
+    right: "Right panel"
 text:
   openToday: "Open today"

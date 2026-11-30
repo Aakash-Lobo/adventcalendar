@@ -11,8 +11,7 @@ type Props = {
   prefs: ScenePrefs;
   onChange: (patch: Partial<ScenePrefs>) => void;
   blocked: boolean;
-  /** Creator/development colour comparison; visual only. */
-  themePreview: boolean;
+  /** Cabinet colour; visual only. */
   theme: ThemeId;
   onTheme: (theme: ThemeId) => void;
   /** Account actions shown at the end of the panel (sign out). */
@@ -30,8 +29,8 @@ function Switch({ label, checked, onToggle }: { label: string; checked: boolean;
   );
 }
 
-/** Sound & settings: separate music/effects controls, overall mute, the effects toggle, and (preview only) the colour comparison. */
-export function SettingsMenu({ text, prefs, onChange, blocked, themePreview, theme, onTheme, children }: Props) {
+/** Sound & settings: separate music/effects controls, overall mute, the effects toggle, and the cabinet colour. */
+export function SettingsMenu({ text, prefs, onChange, blocked, theme, onTheme, children }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -61,19 +60,17 @@ export function SettingsMenu({ text, prefs, onChange, blocked, themePreview, the
       <button
         ref={buttonRef}
         type="button"
-        className={styles.ghost}
+        className={styles.iconButton}
+        aria-label={text.settings}
+        title={text.settings}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
       >
         <svg viewBox="0 0 24 24" className={styles.icon} aria-hidden="true">
-          {prefs.muted || !(prefs.music || prefs.effects) ? (
-            <path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6" />
-          ) : (
-            <path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
-          )}
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
-        {text.settings}
       </button>
 
       {open && (
@@ -88,18 +85,18 @@ export function SettingsMenu({ text, prefs, onChange, blocked, themePreview, the
             </p>
           )}
 
-          {themePreview && (
-            <fieldset className={styles.themes} data-testid="theme-selector">
-              <legend>Cabinet colour (preview)</legend>
+          <fieldset className={styles.themes} data-testid="theme-selector">
+            <legend>Cabinet colour</legend>
+            <div className={styles.swatches}>
               {THEME_IDS.map((id) => (
-                <label key={id} className={styles.themeOption} data-theme={id}>
+                <label key={id} className={styles.themeOption} data-theme={id} title={THEME_LABELS[id]}>
                   <input type="radio" name="cabinet-theme" value={id} checked={theme === id} onChange={() => onTheme(id)} />
                   <span className={styles.swatch} aria-hidden="true" />
-                  {THEME_LABELS[id]}
+                  <span className={styles.visuallyHidden}>{THEME_LABELS[id]}</span>
                 </label>
               ))}
-            </fieldset>
-          )}
+            </div>
+          </fieldset>
           {children}
         </div>
       )}

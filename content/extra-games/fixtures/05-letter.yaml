@@ -1,10 +1,10 @@
-# [Fixture] Neutral sample — replace in content/private/extra-games/.
+# Neutral sample — replace in content/private/extra-games/.
 type: letter
-title: "[Fixture] A letter"
-greeting: "[Fixture] Dear Recipient,"
+title: "A letter"
+greeting: "Dear Recipient,"
 body: |
-  [Fixture] This is a sample letter paragraph. It is long enough to wrap
+  This is a sample letter paragraph. It is long enough to wrap
   across a few lines on a phone so the sheet's layout can be checked.
 
-  [Fixture] A second paragraph, after a blank line.
-signature: "[Fixture] Creator"
+  A second paragraph, after a blank line.
+signature: "Creator"

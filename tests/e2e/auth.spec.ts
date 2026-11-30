@@ -34,7 +34,7 @@ test("logged-out visitors get nothing protected", async ({ request, page }) => {
     const res = await request.get(path);
     expect(res.status(), path).toBe(401);
     expect(res.headers()["cache-control"]).toContain("no-store");
-    expect(await res.text()).not.toContain("[Fixture]");
+    expect(await res.text()).not.toContain("sample message");
   }
   await page.goto("/calendar");
   await expect(page).toHaveURL(/\/$/);
@@ -73,11 +73,11 @@ test("login via the form shows server-locked days, ignoring the device clock", a
   await page.clock.install({ time: new Date("2026-12-25T12:00:00Z") });
   await page.goto("/");
   await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Open the calendar" }).click();
+  await page.getByRole("button", { name: "Open your surprise" }).click();
   await expect(page).toHaveURL(/\/calendar$/);
   await expect(page.locator("button[data-day]")).toHaveCount(24);
   await expect(page.locator('button[data-day][data-state="locked"]')).toHaveCount(24);
-  expect(await page.content()).not.toContain("[Fixture] Day");
+  expect(await page.content()).not.toContain("Day 1 sample message");
 
   const cookies = await context.cookies();
   const auth = cookies.filter((c) => c.name.startsWith("sb-"));

@@ -7,13 +7,6 @@ import { CalendarApp } from "./CalendarApp";
 
 export const dynamic = "force-dynamic";
 
-/**
- * The creator/development colour comparison. Always on in `next dev`; on a
- * deployed preview only with THEME_PREVIEW=on. Never set it for the
- * recipient's production site. It changes colours only, never access.
- */
-const themePreview = process.env.NODE_ENV === "development" || process.env.THEME_PREVIEW === "on";
-
 // Server-rendered with non-spoiling status only; day content is fetched when
 // a drawer is opened.
 export default async function CalendarPage() {
@@ -22,9 +15,9 @@ export default async function CalendarPage() {
     if (result.status === 401) redirect("/");
     throw new Error("Calendar unavailable");
   }
-  // The recipient always sees the configured colour; a preview may show the last compared one.
+  // The configured colour is the default; a colour chosen on this device replaces it.
   const configured = result.data.calendar.settings.appearance.theme;
   const saved = themeIdSchema.safeParse((await cookies()).get(THEME_COOKIE)?.value);
-  const initialTheme = themePreview && saved.success ? saved.data : configured;
-  return <CalendarApp initialStatus={result.data} themePreview={themePreview} initialTheme={initialTheme} />;
+  const initialTheme = saved.success ? saved.data : configured;
+  return <CalendarApp initialStatus={result.data} initialTheme={initialTheme} />;
 }

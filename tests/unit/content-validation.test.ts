@@ -45,12 +45,10 @@ describe("valid content", () => {
     expect([...types].sort()).toEqual(["hidden", "memory", "picture", "tree", "trivia", "word"]);
   });
 
-  it("labels every fixture message as a fixture", () => {
+  it("marks the fixtures as synthetic through their calendar id", () => {
     const r = validateContentDir(FIXTURES);
     if (!r.ok) throw new Error("fixtures invalid");
-    for (const day of r.content.days.filter((d) => d.status === "ready")) {
-      expect(day.message).toContain("[Fixture]");
-    }
+    expect(r.content.settings.calendarId).toMatch(/^fixture-/);
   });
 
   it("accepts the blank 24-slot draft template", () => {

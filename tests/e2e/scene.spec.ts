@@ -152,18 +152,18 @@ test("sign-in curtain: a wrong password keeps it closed; the right one parts it,
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.locator('[data-curtain="closed"]')).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Advent Calendar" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "For you" })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/curtain-signin-1440.png` });
 
   await page.getByLabel("Password").fill("not-the-password");
-  await page.getByRole("button", { name: "Open the calendar" }).click();
+  await page.getByRole("button", { name: "Open your surprise" }).click();
   await expect(page.locator("#login-error")).toHaveText("That didn't work. Please try again.");
   await expect(page.locator("[data-curtain] [data-shiver]")).toBeAttached();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("button[data-day]")).toHaveCount(0);
 
   await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Open the calendar" }).click();
+  await page.getByRole("button", { name: "Open your surprise" }).click();
   await expect(page).toHaveURL(/\/calendar$/);
   await expect(page.locator('[data-curtain="opening"]')).toBeAttached();
   await page.screenshot({ path: `${SHOTS}/curtain-parting-1440.png` });
@@ -186,7 +186,7 @@ test("sign-in curtain: a wrong password keeps it closed; the right one parts it,
   expect(overflow).toBeLessThanOrEqual(0);
   await phonePage.screenshot({ path: `${SHOTS}/curtain-signin-360.png` });
   await phonePage.getByLabel("Password").fill(PASSWORD);
-  await phonePage.getByRole("button", { name: "Open the calendar" }).click();
+  await phonePage.getByRole("button", { name: "Open your surprise" }).click();
   await expect(phonePage).toHaveURL(/\/calendar$/);
   await expect(phonePage.locator("[data-curtain]")).toHaveCount(0, { timeout: 1500 });
   await expect(phonePage.locator("[data-intro-running]")).toHaveCount(0, { timeout: 1500 });
@@ -232,7 +232,7 @@ test("theme selector changes colour only: states, progress, and the session are 
   await context.close();
 });
 
-test("audio starts muted and a refused playback is reported", async ({ browser, baseURL }) => {
+test("music is on by default, waits for a user action, and a refused playback is reported", async ({ browser, baseURL }) => {
   const context = await signedIn(browser, baseURL!);
   await context.addInitScript(() => {
     const w = window as unknown as { __audioContexts: number; AudioContext: typeof AudioContext };
@@ -249,11 +249,12 @@ test("audio starts muted and a refused playback is reported", async ({ browser, 
     } as typeof AudioContext;
   });
   const page = await calendarPage(context);
-  await drawer(page, 4).click();
-  await page.keyboard.press("Escape");
+  // No audio is created by the page on its own, only after a user action.
   expect(await page.evaluate(() => (window as unknown as { __audioContexts: number }).__audioContexts)).toBe(0);
   await page.getByRole("button", { name: "Sound & settings" }).click();
-  await expect(page.getByRole("switch", { name: "Music" })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("switch", { name: "Music" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("switch", { name: "Sound effects" })).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("switch", { name: "Music" }).click();
   await page.getByRole("switch", { name: "Music" }).click();
   await expect(page.getByText("Your browser kept the sound off. Tap again to try.")).toBeVisible();
   await context.close();

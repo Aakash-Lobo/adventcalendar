@@ -22,17 +22,17 @@ A creator edits a configuration file to personalize a private advent calendar fo
 - Strong password protection without an authenticator app.
 - Future days locked by the server; past and missed days remain accessible.
 - Foreground keepsake cabinet with a softly blurred snowy Christmas village behind it. Compare four cabinet colourways before final selection: original forest green/gold, ivory/champagne/gold, burgundy/gold, and midnight blue/gold.
-- Add a creator/development-preview theme selector for testing the actual calendar. Final colour is not yet approved; keep all other scene and interaction choices consistent between variants.
+- All four themes ship to production with a colour selector in Sound & settings (user decision, 2026-11-30); `appearance.theme` sets the default. Keep all other scene and interaction choices consistent between variants.
 - Explicit romance-at-Christmas theme: the tree has heart-shaped ornaments and a heart-shaped topper instead of a star; an artistic, abstract (not realistic) foreground dove perches on the top of the calendar.
 - Tactile, luxurious materials close to the reference: embossed surfaces, metallic gold, realistic depth, and soft shadows.
-- Login begins behind a full-screen red velvet theatre curtain with an ivory-and-gold sign-in card (2026-11-28; replaces the password field beneath the cabinet). The right password parts the curtain, then the outer panels open: longer on the first-ever login and smooth/quick on subsequent logins.
+- Login begins behind a full-screen red velvet theatre curtain with an ivory-and-gold sign-in card (2026-11-28; replaces the password field beneath the cabinet). The right password parts the curtain, then the outer panels open: longer on the first-ever login and smooth/quick on subsequent logins. The sign-in page never says it is an advent calendar: it reads "For you" / "Open your surprise" (2026-11-30).
 - Selecting a day zooms into that drawer, which becomes the content stage for its message or game.
 - Phone and computer experiences are equally important. The phone layout keeps four columns and six rows, with narrower side panels and vertical scrolling when needed.
 - A visible status area includes today's date, opened-day progress, the next-unlock countdown, and access to today's drawer and sound/settings.
 - Ambient animation is gentle: slow snow, warm-window flicker, occasional sparkles, and subtle depth movement.
 - Dove choice 7A: quietly alive, staying perched with subtle breathing, blinks, head tilts, and a brief look toward opened drawers.
 - Opened-day choice 8A: the drawer closes after returning and gains a small gold heart seal and warm glow; it remains clickable.
-- Sound choice 9A: optional gentle piano, soft drawer sounds, and a reveal chime; audio starts off and requires explicit activation.
+- Sound choice 9A: optional gentle piano, soft drawer sounds, and a reveal chime; music is on by default and starts when she signs in (2026-11-30); effects start off.
 - Claude and Codex share the canonical D: project folder and project instructions.
 
 ## Agreed plan defaults

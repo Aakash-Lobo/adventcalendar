@@ -1,9 +1,9 @@
-# [Fixture] Neutral sample — replace in content/private/extra-games/.
+# Neutral sample — replace in content/private/extra-games/.
 type: cassette
-title: "[Fixture] Cassette"
+title: "Cassette"
 audio:
   file: fixture-tape.wav
-  label: "[Fixture] A short synthesized music-box melody"
-tapeLabel: "[Fixture] Mixtape"
+  label: "A short synthesized music-box melody"
+tapeLabel: "Mixtape"
 side: "Side A"
-note: "[Fixture] An optional note under the player."
+note: "An optional note under the player."

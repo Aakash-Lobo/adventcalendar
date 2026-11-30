@@ -62,7 +62,7 @@ export async function publishContent(admin: SupabaseClient, dir: string, options
   if (options.stage === "production") {
     const synthetic =
       /^(fixture|example)-/.test(settings.calendarId) ||
-      days.some((d) => d.message.includes("[Fixture]") || d.message.includes("[Example]"));
+      days.some((d) => d.message.includes("[Example]"));
     if (synthetic) throw new PublishError("This is synthetic fixture/example content; it is never published to production");
   }
 

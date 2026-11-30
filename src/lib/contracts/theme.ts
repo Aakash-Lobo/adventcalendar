@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Cabinet colourways under comparison. The final choice is made by the user
- * in Phase 7 and stored as `appearance.theme`; none is approved yet.
+ * Cabinet colourways. All four ship to production and can be switched in
+ * Sound & settings; `appearance.theme` is the default before one is chosen.
  */
 export const THEME_IDS = ["forest-gold", "ivory-gold", "burgundy-gold", "midnight-gold"] as const;
 

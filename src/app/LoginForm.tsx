@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { DEFAULT_UI_TEXT } from "@/lib/contracts/ui-text";
+import { sceneAudio } from "./scene/audio";
 import styles from "./page.module.css";
 
 /** How long the card takes to fade before the calendar page takes over the curtain. */
@@ -21,6 +22,8 @@ export function LoginForm({ onFailure, onSuccess }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Unlock audio inside the submit gesture (some browsers require it); music stays held until success.
+    void sceneAudio.unlock();
     const password = String(new FormData(event.currentTarget).get("password") ?? "");
     setBusy(true);
     setError(false);
@@ -31,6 +34,7 @@ export function LoginForm({ onFailure, onSuccess }: Props) {
         body: JSON.stringify({ password }),
       });
       if (res.ok) {
+        sceneAudio.setHeld(false);
         onSuccess?.();
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         setTimeout(() => router.replace("/calendar"), reduced ? 0 : LEAVE_MS);

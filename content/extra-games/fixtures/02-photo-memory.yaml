@@ -1,17 +1,17 @@
-# [Fixture] Neutral sample — replace in content/private/extra-games/.
+# Neutral sample — replace in content/private/extra-games/.
 type: photo-memory
-title: "[Fixture] Photo memory"
+title: "Photo memory"
 pairs:
   - file: fixture-memory-a.png
-    alt: "[Fixture] Gold heart on green"
-    caption: "[Fixture] A caption appears when this pair is found."
+    alt: "Gold heart on green"
+    caption: "A caption appears when this pair is found."
   - file: fixture-memory-b.png
-    alt: "[Fixture] Ivory circle on burgundy"
+    alt: "Ivory circle on burgundy"
   - file: fixture-memory-c.png
-    alt: "[Fixture] Gold diamond on navy"
+    alt: "Gold diamond on navy"
   - file: fixture-memory-d.png
-    alt: "[Fixture] Brown star on ivory"
+    alt: "Brown star on ivory"
   - file: fixture-memory-e.png
-    alt: "[Fixture] Gold stripes"
+    alt: "Gold stripes"
   - file: fixture-memory-f.png
-    alt: "[Fixture] Gold ring on brown"
+    alt: "Gold ring on brown"

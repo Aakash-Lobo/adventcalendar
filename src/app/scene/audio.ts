@@ -6,9 +6,9 @@
  * a velvet curtain swish.
  * Nothing is downloaded or licensed; see ASSETS.md for provenance.
  *
- * Audio starts off. It only plays after an explicit user action has resumed
- * the AudioContext, pauses while the tab is hidden, and never conveys
- * information on its own.
+ * Music is on by default but only plays after a user action has resumed the
+ * AudioContext; on the sign-in page it is held silent until sign-in succeeds.
+ * It pauses while the tab is hidden and never conveys information on its own.
  */
 
 export type SoundEffect = "drawer" | "close" | "chime" | "curtain";
@@ -39,6 +39,7 @@ class SceneAudio {
   private step = 0;
   private lastFx = new Map<SoundEffect, number>();
   private hidden = false;
+  private held = false;
 
   private ensure(): AudioContext | null {
     if (this.ctx) return this.ctx;
@@ -111,6 +112,12 @@ class SceneAudio {
     if (this.ctx) this.apply();
   }
 
+  /** Keep music silent (the sign-in page) until released; the context can still be unlocked meanwhile. */
+  setHeld(held: boolean) {
+    this.held = held;
+    this.apply();
+  }
+
   setHidden(hidden: boolean) {
     this.hidden = hidden;
     const ctx = this.ctx;
@@ -127,7 +134,8 @@ class SceneAudio {
   private apply() {
     const ctx = this.ctx;
     if (!ctx) return;
-    const playMusic = this.settings.music && !this.settings.muted && !this.hidden && ctx.state === "running";
+    const playMusic =
+      this.settings.music && !this.settings.muted && !this.hidden && !this.held && ctx.state === "running";
     const t = ctx.currentTime;
     this.musicBus.gain.cancelScheduledValues(t);
     this.musicBus.gain.setTargetAtTime(playMusic ? 0.55 : 0, t, playMusic ? 0.8 : 0.25);

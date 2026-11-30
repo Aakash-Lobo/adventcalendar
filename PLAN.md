@@ -30,7 +30,7 @@ The recipient gets a sweet message every day, with short mini games on selected 
 
 **Plan file:** `D:\Advent calendar\PLAN.md`.
 
-**Status:** Finalized for phased implementation. All UI interview choices are confirmed, including 7A (quietly alive dove), 8A (closed drawers with gold heart seals), and 9A (optional piano music and effects). The final cabinet colour is intentionally selected later from working previews. Personal messages, photos, game clues, and activity assignments are published day by day just before each reveal, starting in Phase 8. Phases 1–5 are complete; see the phase table in section 5.
+**Status:** Finalized for phased implementation. All UI interview choices are confirmed, including 7A (quietly alive dove), 8A (closed drawers with gold heart seals), and 9A (piano music and effects; music on from sign-in since 2026-11-30). The final cabinet colour is intentionally selected later from working previews. Personal messages, photos, game clues, and activity assignments are published day by day just before each reveal, starting in Phase 8. Phases 1–5 are complete; see the phase table in section 5.
 
 **Timeline decision (2026-11-27):** the full plan is built as specified; launch follows Phase 7 even if that falls after December 1. Days that unlocked before launch remain available as catch-up days. The dove is artistic and abstract rather than realistic.
 
@@ -54,11 +54,13 @@ Behind it sits a snowy village at blue hour: warmly lit windows, evergreen trees
 
 A dove sits on the top of the advent calendar in the foreground. It is artistic and abstract rather than realistic — for example a stylized, simplified silhouette with gold-line or paper-cut detailing — while matching the cabinet's craftsmanship and palette. Anchor its perch to the fixed top frame rather than a moving outer panel. Preserve enough space above the cabinet so the bird is visible on phone and desktop without covering numbers, controls, or the status area. The user chose a quietly alive dove (7A): subtle breathing, occasional blinking and small head tilts, expressed in a way that suits the stylized form. It stays perched, briefly looks toward an opened drawer, and settles back. Keep the movement gentle and restrained; it does not fly in, hop around, speak, or act as a clickable control. Pause idle animation when the tab is hidden and use a still pose for reduced motion.
 
-Use the original forest-green palette (`#153E2E`, `#285740`, antique gold `#D4B16A`, ivory `#F6EBD1`, winter navy `#142235`) as one comparison variant, not the approved final choice. Keep cabinet surface, raised surface, trim, numerals, content surface, text, and glow in shared theme tokens so the selected colour never becomes hard-coded throughout components. Use self-hosted Bodoni Moda for decorative headings and numbers, and Source Sans 3 for readable messages and controls.
+Use the original forest-green palette (`#153E2E`, `#285740`, antique gold `#D4B16A`, ivory `#F6EBD1`, winter navy `#142235`) as one of the four shipped colourways. Keep cabinet surface, raised surface, trim, numerals, content surface, text, and glow in shared theme tokens so the selected colour never becomes hard-coded throughout components. Use self-hosted Bodoni Moda for decorative headings and numbers, and Source Sans 3 for readable messages and controls.
 
-### Calendar colour comparison — final selection deferred
+### Calendar colours — all four ship to production
 
-Build four complete cabinet variants for visual testing:
+**User decision (2026-11-30):** all four colourways stay available in production. The recipient can switch between them in Sound & settings; there is no single final colour to lock. This replaces the earlier plan to pick one colour in Phase 7 and hide the selector in production.
+
+Build four complete cabinet variants:
 
 | Theme ID | Colour direction | Supplied reference |
 |---|---|---|
@@ -67,14 +69,14 @@ Build four complete cabinet variants for visual testing:
 | `burgundy-gold` | Rich burgundy/wine red with warm gold | `references/calendar-burgundy-gold.png` |
 | `midnight-gold` | Deep midnight blue/navy with gold | `references/calendar-midnight-blue-gold.png` |
 
-- Add a creator/development-preview colour selector so all four can be compared on the actual interactive calendar. The current task records this requirement and its assets; it does not implement the selector yet.
+- Show a cabinet-colour selector in Sound & settings in every environment, production included, so all four can be used on the actual interactive calendar.
 - Compare identical geometry, drawer ordering, typography, content fixtures, lighting, and progress states. Preserve each reference's rich material character while avoiding layout changes that would obscure the colour comparison.
 - Apply the chosen tokens consistently to the closed cabinet, outer panels, drawer grid, expanded drawer, numbers, trim, focus/hover/locked/opened states, and related controls. Check contrast separately for each variant, especially gold numerals on ivory.
 - Keep the snowy romantic village, heart ornaments, heart topper, perched dove, gentle ambient motion, and login/drawer transitions in every variant. These new references do not replace the already-confirmed romantic background or interaction design.
 - Treat reference images as art/material guidance, not data: generate each number 1–24 exactly once regardless of duplicated or inconsistent numerals in an image. Do not reproduce screenshot controls or reference-image UI overlays.
-- Preview colour changes are visual only: they must not reset or modify progress, authentication, game state, or unlock dates. The selector grants no access to protected or future content.
-- Compare closed, open, locked, available, opened, and expanded-drawer states on phone and desktop. The user will select the final colour after seeing these comparisons; do not silently finalize a palette in advance.
-- Store the eventual selection in the creator settings as `appearance.theme` using the IDs above. The recipient sees the selected theme; the comparison selector is a creator/development-preview tool.
+- Colour changes are visual only: they must not reset or modify progress, authentication, game state, or unlock dates. The selector grants no access to protected or future content.
+- Check closed, open, locked, available, opened, and expanded-drawer states on phone and desktop in every colourway.
+- `appearance.theme` in the creator settings is the default colour. A colour the recipient picks is remembered on that device (a cookie holding only the theme ID) and also styles the sign-in page.
 
 Create the scene with layered artwork, SVG, and CSS perspective. A full 3D engine is unnecessary for this design.
 
@@ -93,12 +95,12 @@ Create the scene with layered artwork, SVG, and CSS perspective. A full 3D engin
 - **Opened drawers (8A, confirmed):** after returning from a day's contents, close its drawer and show a small gold heart seal with a warm glow. Keep the number readable and the drawer clickable for revisiting. The seal reflects the persisted opened-day state, independent of game completion. It appears on other devices after synchronization. More village windows light up as days are opened.
 - **Gentle atmosphere (confirmed):** slow snowfall, subtle warm-window flicker, occasional light sparkles, and restrained depth movement. Keep ambient motion quiet around the readable status area, heart-decorated tree, and foreground dove. Pause decorative animation when the tab is hidden.
 - Respect reduced-motion preferences and provide an effects toggle.
-- **Audio (9A, confirmed):** optional gentle instrumental piano music, soft drawer movement sounds, and a delicate chime when a day is revealed. Audio starts **off**; neither login nor animation automatically enables it. Provide separate music/effects controls and an overall mute. Save preferences locally, but require a user action before playback in a fresh page session. Pause audio when the tab is hidden and handle blocked playback gracefully.
+- **Audio (9A, confirmed):** optional gentle instrumental piano music, soft drawer movement sounds, and a delicate chime when a day is revealed. **Music is on by default and starts when the recipient signs in** (user decision, 2026-11-30; replaces "audio starts off"): the sign-in click unlocks audio, music stays silent on the sign-in page and fades in once sign-in succeeds. Effects start off. Turning music off is remembered on the device. Provide separate music/effects controls and an overall mute. Save preferences locally, but require a user action before playback in a fresh page session. Pause audio when the tab is hidden and handle blocked playback gracefully.
 - Use original or appropriately licensed bundled audio with documented provenance. Music loops smoothly at a low volume; effects remain quiet and do not stack when controls are used repeatedly. Sound must never convey essential information on its own.
 
 ### Confirmed login opening sequence
 
-- **Theatre curtain (user decision, 2026-11-28; replaces the earlier password-beneath-the-cabinet screen):** the sign-in page is a full-screen red velvet theatre curtain with gold fringe, a valance, and an embroidered gold heart on the seam, with an ivory-and-gold sign-in card on it. One curtain colour for all four cabinet themes. Before login, show generic artwork only, without personal names, messages, or progress; the calendar is not loaded behind the curtain.
+- **Theatre curtain (user decision, 2026-11-28; replaces the earlier password-beneath-the-cabinet screen):** the sign-in page is a full-screen red velvet theatre curtain with gold fringe, a valance, and an embroidered gold heart on the seam, with an ivory-and-gold sign-in card on it. One curtain colour for all four cabinet themes. Before login, show generic artwork only, without personal names, messages, or progress; the calendar is not loaded behind the curtain. The sign-in page and tab title must not reveal that it is an advent calendar (user decision, 2026-11-30): the card says "For you" and the button "Open your surprise".
 - A wrong password gives the curtain a small shiver and a gentle error. With the right password the card fades, and the curtain parts to the sides (the heart splits in two) to reveal the cabinet with its panels still closed. An optional soft velvet swish plays only when sound effects are enabled.
 - On every successful login, after the curtain has parted, open both panels to reveal the 24 drawers. The first-ever login uses a longer cinematic opening; every later login uses a smooth, quick version. Do not remove the animation from returning logins.
 - Initial timing targets: the curtain parts in about 1.4 seconds on the first-ever login and 0.6 seconds on later logins, followed by the panel opening of approximately 2.4 seconds (first) or 0.8 seconds (later); about 3.6 and 1.3 seconds in all. These are tuning defaults for implementation, not changes to the required first-versus-returning behavior.
@@ -287,7 +289,7 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 - For every phase, update the status table and report in chat: implementation delivered, verification commands/results, files or artifacts to review, unresolved blockers, and the next phase. A written implementation is not proof that its exit checks passed.
 - If credentials or an external service are unavailable, finish independent local work and document what remains unverified. Do not weaken authentication or day locks, substitute a production bypass, or mark the blocked phase complete.
 - Use neutral fixtures through Phase 7. Do not ask for or write real daily messages, personal photos, game clues, or answers before Phase 8.
-- Final colour selection is the user's review decision in Phase 7. This does not block building all four variants or completing other independent work.
+- All four colours ship to production (user decision, 2026-11-30); the creator only picks the default `appearance.theme`.
 - Maintain one package manager (npm), one dependency lockfile, and clear developer commands. Add no paid services, public publishing, or external messages merely to bypass a missing prerequisite.
 
 ### Phase overview
@@ -432,18 +434,18 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 
 **Build and review**
 - Run the complete acceptance checklist below against the integrated application using synthetic data.
-- Compare the four actual themes with the same scene, fixtures, state, and device sizes. Present the previews to the user and record their chosen `appearance.theme`; do not silently decide.
+- Check the four themes with the same scene, fixtures, state, and device sizes; all four ship. Record the creator's default `appearance.theme`.
 - Finish responsive, accessibility, motion, audio, performance, and error-state refinements. Lazy-load games/heavy media and prevent unnecessary background animation work.
 - Prepare Vercel and Supabase production configuration, private deployment settings, migrations, account provisioning instructions, and a rollback/recovery checklist. Keep staging fixtures separate from production data.
 - Verify that the production build has no development unlock bypass, exposed configuration, public personal-media path, or secret-bearing logs.
 
 **Exit checks**
 - All applicable acceptance checks pass, with actual results recorded in the phase report and completion reflected in the plan's phase-status table.
-- The selected colour is explicitly recorded after the user's review. If awaiting that choice, continue independent verification but do not mark this phase complete.
+- All four colourways work in the production build; the creator's default `appearance.theme` is recorded.
 - The complete system is ready for personal content, and the creator can follow the customization guide without editing components.
 - No invented personal messages or real secrets were added as shortcuts.
 
-**Phase report (in chat):** test evidence, selected theme, production setup status, and the exact content inputs needed for Phase 8.
+**Phase report (in chat):** test evidence, default theme, production setup status, and the exact content inputs needed for Phase 8.
 
 ### Phase 8 — Launch and day-by-day personal content
 
@@ -454,7 +456,7 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 - Help populate the private settings and Markdown files through the documented workflow. Do not invent memories or write private details into shared agent notes.
 - Validate and preview each day's content across phone and desktop before publishing it, and fix only issues revealed by the real content.
 - Publish the launch-ready days and private media, provision the recipient's strong password, and deploy the production site under the creator's release instruction. Then publish each later day as the creator supplies it, without redeploying the interface or resetting progress.
-- Confirm the real date locks, password protection, selected theme, clean recipient progress, and cross-device behavior. Keep review/testing progress isolated from the recipient's records.
+- Confirm the real date locks, password protection, default theme and theme switching, clean recipient progress, and cross-device behavior. Keep review/testing progress isolated from the recipient's records.
 - Provide the creator with final customization, recovery, and maintenance instructions. Credential delivery remains private and outside source control.
 
 **Exit checks**
@@ -483,11 +485,11 @@ Use one repository, one package manager, one dependency lockfile, and shared bui
 - **Login animation:** the first successful login plays the longer cabinet opening; later successful logins on either device play the shorter opening. Reloads and drawer returns within the same session do not restart it. Reduced motion works without changing authentication or progress.
 - **Drawer reveal:** the chosen drawer expands into the content stage; returning reverses the transition, preserves cabinet position, and restores focus. Text and game controls remain readable and usable on both device sizes.
 - **Dove and opened-day appearance:** the dove stays perched with restrained idle motion and looks toward opened drawers; reduced motion uses a still pose. On return, opened drawers are closed, clickable, and marked with readable gold heart seals/glows synchronized across devices.
-- **Audio:** music/effects start off, require explicit activation, have separate controls, pause in hidden tabs, and recover gracefully from playback restrictions. Effects do not accumulate on repeated input.
-- **Accessibility:** keyboard operation, visible focus, dialog focus management, readable contrast, reduced motion, and no autoplay audio.
+- **Audio:** music is on by default and starts on sign-in, effects start off; nothing plays without a user action, have separate controls, pause in hidden tabs, and recover gracefully from playback restrictions. Effects do not accumulate on repeated input.
+- **Accessibility:** keyboard operation, visible focus, dialog focus management, readable contrast, reduced motion, and no audio before a user action (music begins with the sign-in click).
 - **Responsive quality:** visually inspect 360 px and 390 px phones, tablet, and 1440 px desktop; preserve the four-by-six drawer grid and readable visible progress/countdown, with no horizontal overflow or tiny targets. The dove remains perched visibly above the cabinet without overlapping controls; the tree's heart ornaments and heart topper remain recognizable.
 - **Customization:** a second fictional couple can replace names, messages, language, photos, and game content using only documented settings and Markdown files, without editing components or escaping message paragraphs as JSON. Draft placeholders work during development; publishing a day as ready rejects incomplete content, while unpublished future days stay unrevealed.
-- **Theme comparison:** all four cabinet colourways render the same scene and functionality across closed/open/expanded and locked/available/opened states on phone and desktop. Theme switching preserves progress, game state, sessions, and date locks; text and numbers stay readable. The recipient uses the creator-selected theme.
+- **Theme comparison:** all four cabinet colourways render the same scene and functionality across closed/open/expanded and locked/available/opened states on phone and desktop. Theme switching preserves progress, game state, sessions, and date locks; text and numbers stay readable. All four are available in production; the creator's `appearance.theme` is the default until the recipient picks another.
 - **Publishing:** content updates preserve existing progress; invalid configurations fail before publication.
 - **Production readiness:** type checking, linting, tests, and production build pass; production cannot enable the development unlock bypass.
 

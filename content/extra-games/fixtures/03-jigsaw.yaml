@@ -1,9 +1,9 @@
-# [Fixture] Neutral sample — replace in content/private/extra-games/.
+# Neutral sample — replace in content/private/extra-games/.
 type: jigsaw
-title: "[Fixture] Jigsaw"
+title: "Jigsaw"
 photo:
   file: fixture-puzzle.png
-  alt: "[Fixture] Sample puzzle picture"
+  alt: "Sample puzzle picture"
 cols: 4
 rows: 4
 rotate: true

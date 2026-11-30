@@ -94,7 +94,7 @@ test("first login plays the long opening once; a reload does not replay it", asy
   laptopPage = await laptop.newPage();
   await laptopPage.goto("/");
   await laptopPage.getByLabel("Password").fill(PASSWORD);
-  await laptopPage.getByRole("button", { name: "Open the calendar" }).click();
+  await laptopPage.getByRole("button", { name: "Open your surprise" }).click();
   await expect(laptopPage).toHaveURL(/\/calendar$/);
   await expect(laptopPage.locator('[data-intro-running="first"]')).toBeVisible();
   await expect(laptopPage.locator("[data-intro-running]")).toHaveCount(0, { timeout: 5000 });
