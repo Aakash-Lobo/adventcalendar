@@ -196,8 +196,9 @@ class SceneAudio {
     this.lastFx.set(effect, now);
     const t = ctx.currentTime + 0.01;
     if (effect === "chime") {
-      this.bell(midi(88), t, 0.07);
-      this.bell(midi(95), t + 0.14, 0.05);
+      // E5 then B5: an octave lower than the first version, for a warmer chime.
+      this.bell(midi(76), t, 0.07);
+      this.bell(midi(83), t + 0.14, 0.05);
     } else if (effect === "curtain") {
       this.swish(t);
     } else {
