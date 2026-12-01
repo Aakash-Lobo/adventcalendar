@@ -4,13 +4,13 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { fillText, type UiText } from "@/lib/calendar-view";
 import type { AvailableDay } from "@/lib/contracts/api";
-import type { GameConfig, TreeDecoration } from "@/lib/contracts/games";
+import { isExtraDayGame, type GameConfig, type TreeDecoration } from "@/lib/contracts/games";
 import { GameHost } from "./games/GameHost";
 import { useSignedUrl } from "./media";
 import { MessageBody } from "./MessageBody";
 import styles from "./calendar.module.css";
 
-// The letter shares the extra games' frame; loaded only when a day has one.
+// The letter and loves-me days share the extra games' frame; loaded only when a day has one.
 const ExtraGameHost = dynamic(() => import("./extra-games/ExtraGameHost").then((m) => m.ExtraGameHost));
 const noMedia = () => null;
 
@@ -187,7 +187,7 @@ export function DayStage({
               </div>
             )}
 
-            {stage.phase === "activity" && content?.game?.type === "letter" && (
+            {stage.phase === "activity" && content?.game && isExtraDayGame(content.game) && (
               <ExtraGameHost
                 config={content.game}
                 reduced={reduced}
@@ -198,7 +198,7 @@ export function DayStage({
               />
             )}
 
-            {stage.phase === "activity" && content?.game && content.game.type !== "letter" && (
+            {stage.phase === "activity" && content?.game && !isExtraDayGame(content.game) && (
               <GameHost
                 content={content as AvailableDay & { game: GameConfig }}
                 text={text}

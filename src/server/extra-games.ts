@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { validateExtraGamesDir } from "@/lib/content/extra-games-load";
 import { validateContentDir } from "@/lib/content/load";
-import type { GameConfig } from "@/lib/contracts/games";
+import { isExtraDayGame, type GameConfig } from "@/lib/contracts/games";
 
 /**
  * The extra-games preview is development tooling. It is available in
@@ -50,7 +50,7 @@ export function loadCalendarGames() {
   return EXTRA_SOURCES.filter((source) => existsSync(path.join(CALENDAR_DIRS[source], "calendar.yaml"))).map((source) => {
     const result = validateContentDir(CALENDAR_DIRS[source]);
     const games: CalendarGame[] = (result.content?.days ?? []).flatMap((d) =>
-      d.game && d.game.type !== "letter" ? [{ source, day: d.day, config: d.game }] : [],
+      d.game && !isExtraDayGame(d.game) ? [{ source, day: d.day, config: d.game }] : [],
     );
     return { source, shownDir: path.relative(process.cwd(), CALENDAR_DIRS[source]), games, issues: result.issues };
   });

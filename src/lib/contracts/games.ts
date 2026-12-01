@@ -134,9 +134,29 @@ export const letterDayGameSchema = z.strictObject({
   drawing: letterDrawingSchema.optional(),
 });
 
-/** What a day's `game` may be: one of the six games, or a letter. */
-export const dayGameSchema = z.discriminatedUnion("type", [...gameConfigSchema.options, letterDayGameSchema]);
+/** Loves me / loves me not (from the extra games): pick every petal; the last says "loves me". The day's message follows. */
+export const lovesMeDayGameSchema = z.strictObject({
+  type: z.literal("loves-me"),
+  ...gameCommon,
+  petals: z.int().min(5, "Use at least 5 petals").max(15, "Use at most 15 petals").default(9),
+  lovesMe: z.string().trim().min(1).default("Loves me…"),
+  lovesMeNot: z.string().trim().min(1).default("Loves me not…"),
+  final: z.string().trim().min(1).default("Loves me!"),
+});
+
+/** What a day's `game` may be: one of the six games, a letter, or loves me / loves me not. */
+export const dayGameSchema = z.discriminatedUnion("type", [
+  ...gameConfigSchema.options,
+  letterDayGameSchema,
+  lovesMeDayGameSchema,
+]);
 export type DayGame = z.infer<typeof dayGameSchema>;
+
+/** Day games that play in the extra games' frame rather than the six-game host. */
+export type ExtraDayGame = Extract<DayGame, { type: "letter" | "loves-me" }>;
+export function isExtraDayGame(game: DayGame): game is ExtraDayGame {
+  return game.type === "letter" || game.type === "loves-me";
+}
 
 /** Saved output of the tree game: five ornament positions as fractions of the tree area. */
 export const treeDecorationSchema = z.strictObject({

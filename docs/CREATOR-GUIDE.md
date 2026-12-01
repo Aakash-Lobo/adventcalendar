@@ -200,6 +200,7 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Picture puzzle | `picture.md` | Optional `photo: { file, alt }`; otherwise `illustration` (default `heart-tree`). 3×3 tiles to swap. |
 | Decorate the tree | `tree.md` | No extra fields. Any arrangement of five hearts completes it, and it is saved. |
 | Letter | `letter-game.md` | `body` (plain text; a blank line starts a paragraph), optional `greeting`, `signature`, and `drawing: cow` (a small line drawing under the text). A sealed envelope opens to the letter; the day's message follows. |
+| Loves me / loves me not | `loves-me-game.md` | Optional `petals` (5–15, default 9) and wording `lovesMe`, `lovesMeNot`, `final`. The last petal always says "loves me"; the day's message follows. |
 
 Example:
 

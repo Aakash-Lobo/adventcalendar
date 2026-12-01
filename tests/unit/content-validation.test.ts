@@ -156,6 +156,11 @@ describe("contracts", () => {
     expect(dayGameSchema.safeParse({ type: "letter" }).success).toBe(false);
   });
 
+  it("a day can open with loves me / loves me not", () => {
+    expect(dayGameSchema.parse({ type: "loves-me" })).toMatchObject({ type: "loves-me", petals: 9, final: "Loves me!" });
+    expect(dayGameSchema.safeParse({ type: "loves-me", petals: 3 }).success).toBe(false);
+  });
+
   it("a ready day with a letter validates, and a leftover placeholder in it is rejected", () => {
     const dir = fixtureCopy();
     const letterDay = (body: string) =>
