@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { paragraphs } from "@/lib/games/extra-logic";
 import { heartPath } from "../../scene/heart";
 import shared from "../games/games.module.css";
+import { Drawing } from "./Drawing";
 import type { ExtraGameProps } from "./ExtraGameHost";
 import styles from "./extra-games.module.css";
 
@@ -143,7 +144,7 @@ export function Letter({ config, text, reduced, setHint, onComplete }: ExtraGame
             </p>
           ))}
           {config.signature && <p className={styles.sheetSignature}>{config.signature}</p>}
-          {config.drawing === "cow" && <CowDrawing />}
+          {config.drawing && <Drawing id={config.drawing} className={styles.sheetDrawing} />}
         </article>
       </div>
 
@@ -153,42 +154,5 @@ export function Letter({ config, text, reduced, setHint, onComplete }: ExtraGame
         </button>
       </div>
     </div>
-  );
-}
-
-/** A cute cow, drawn in the letter's ink. Paper-filled shapes hide the lines behind them. */
-function CowDrawing() {
-  return (
-    <svg className={styles.sheetDrawing} viewBox="0 0 140 96" role="img" aria-label="A drawing of a cow" data-testid="letter-drawing">
-      <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        {/* tail */}
-        <path d="M113 46c9 2 11 10 9 19" />
-        <path className={styles.ink} d="M122 64c-3 1-4 5-1 7 3 1 5-2 4-5z" />
-        {/* legs, behind the body */}
-        <rect className={styles.paper} x="52" y="62" width="9" height="22" rx="3.5" />
-        <rect className={styles.paper} x="66" y="62" width="9" height="20" rx="3.5" />
-        <rect className={styles.paper} x="90" y="62" width="9" height="20" rx="3.5" />
-        <rect className={styles.paper} x="103" y="62" width="9" height="22" rx="3.5" />
-        <path d="M52 79h9M66 77h9M90 77h9M103 79h9" />
-        {/* body and spots */}
-        <rect className={styles.paper} x="44" y="36" width="72" height="34" rx="16" />
-        <path className={styles.spot} d="M78 37c-2 6 3 10 9 9 6-1 8-6 6-9" />
-        <path className={styles.spot} d="M98 54c-5-1-9 3-7 8 1 4 6 6 10 4" />
-        <path className={styles.spot} d="M62 56c-4 0-5 5-2 7 3 2 7 0 6-4" />
-        {/* horns and ears, behind the head */}
-        <path d="M31 25c-3-4-2-9 2-11M49 25c3-4 2-9-2-11" />
-        <ellipse className={styles.paper} cx="22" cy="33" rx="8" ry="4.2" transform="rotate(-24 22 33)" />
-        <ellipse className={styles.paper} cx="58" cy="33" rx="8" ry="4.2" transform="rotate(24 58 33)" />
-        {/* head, snout, face */}
-        <ellipse className={styles.paper} cx="40" cy="39" rx="16" ry="15" />
-        <ellipse className={styles.paper} cx="40" cy="51" rx="13" ry="8" />
-        <path className={styles.ink} d="M34.5 50.5a1.6 2 0 1 0 0.1 0zM45.5 50.5a1.6 2 0 1 0 0.1 0z" />
-        <circle className={styles.ink} cx="33.5" cy="37" r="2" />
-        <circle className={styles.ink} cx="46.5" cy="37" r="2" />
-        <path d="M37 56.5q3 2 6 0" />
-        {/* a small heart */}
-        <path className={styles.ink} d="M70 18c-1.2-2-4.2-1.2-4.2 1 0 1.8 2.3 3.2 4.2 4.8 1.9-1.6 4.2-3 4.2-4.8 0-2.2-3-3-4.2-1z" />
-      </g>
-    </svg>
   );
 }

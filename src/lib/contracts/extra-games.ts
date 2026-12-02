@@ -201,6 +201,9 @@ export const cassetteSchema = z.strictObject({
   tapeLabel: line.max(40).default("Mixtape"),
   side: line.max(12).optional(),
   note: line.optional(),
+  drawing: letterDrawingSchema.optional(),
+  /** Play only the first this-many seconds, fading out at the end. */
+  seconds: z.int().min(5).max(3600).optional(),
 });
 
 // The ten later games; their fields and rules are in extra-games-more.ts.

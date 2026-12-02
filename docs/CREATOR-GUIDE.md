@@ -199,7 +199,8 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Hidden objects | `hidden.md` | `scene: winter-village` (the built-in picture; six things to find). |
 | Picture puzzle | `picture.md` | Optional `photo: { file, alt }`; otherwise `illustration` (default `heart-tree`). 3×3 tiles to swap. |
 | Decorate the tree | `tree.md` | No extra fields. Any arrangement of five hearts completes it, and it is saved. |
-| Letter | `letter-game.md` | `body` (plain text; a blank line starts a paragraph), optional `greeting`, `signature`, and `drawing: cow` (a small line drawing under the text). A sealed envelope opens to the letter; the day's message follows. |
+| Letter | `letter-game.md` | `body` (plain text; a blank line starts a paragraph), optional `greeting`, `signature`, and `drawing: cow` or `sweater` (a small line drawing under the text). A sealed envelope opens to the letter; the day's message follows. |
+| Cassette | `cassette-game.md` | `audio: { file, label }` (.mp3, .m4a or .ogg in `media/`), optional `intro` and `tapeLabel` (max 40 characters; `""` hides either), `side` (max 12), `note`, `drawing: sweater` or `cow` (a small line drawing under the tape), and `seconds` (play only the start, fading out). The calendar's music fades out while the tape plays. Play the tape to the end, or skip; the day's message follows. |
 | Loves me / loves me not | `loves-me-game.md` | Optional `petals` (5–15, default 9) and wording `lovesMe`, `lovesMeNot`, `final`. The last petal always says "loves me"; the day's message follows. |
 
 Example:

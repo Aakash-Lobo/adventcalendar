@@ -40,6 +40,7 @@ class SceneAudio {
   private lastFx = new Map<SoundEffect, number>();
   private hidden = false;
   private held = false;
+  private yielded = false;
 
   private ensure(): AudioContext | null {
     if (this.ctx) return this.ctx;
@@ -118,6 +119,12 @@ class SceneAudio {
     this.apply();
   }
 
+  /** Fade the music out while another recording (the cassette) is playing. */
+  setYielded(yielded: boolean) {
+    this.yielded = yielded;
+    this.apply();
+  }
+
   setHidden(hidden: boolean) {
     this.hidden = hidden;
     const ctx = this.ctx;
@@ -135,7 +142,7 @@ class SceneAudio {
     const ctx = this.ctx;
     if (!ctx) return;
     const playMusic =
-      this.settings.music && !this.settings.muted && !this.hidden && !this.held && ctx.state === "running";
+      this.settings.music && !this.settings.muted && !this.hidden && !this.held && !this.yielded && ctx.state === "running";
     const t = ctx.currentTime;
     this.musicBus.gain.cancelScheduledValues(t);
     this.musicBus.gain.setTargetAtTime(playMusic ? 0.55 : 0, t, playMusic ? 0.8 : 0.25);

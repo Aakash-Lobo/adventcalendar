@@ -558,17 +558,20 @@
   color: var(--content-accent);
 }
 
-.sheetDrawing .paper {
+.sheetDrawing .paper,
+.cassetteDrawing .paper {
   /* Same paper as .sheet, so a shape hides the lines behind it. */
   fill: color-mix(in srgb, var(--content-surface), white 50%);
 }
 
-.sheetDrawing .ink {
+.sheetDrawing .ink,
+.cassetteDrawing .ink {
   fill: currentColor;
   stroke: none;
 }
 
-.sheetDrawing .spot {
+.sheetDrawing .spot,
+.cassetteDrawing .spot {
   fill: currentColor;
   fill-opacity: 0.18;
 }
@@ -806,6 +809,12 @@
 .key:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+.cassetteDrawing {
+  width: min(100%, 120px);
+  height: auto;
+  color: var(--content-accent);
 }
 
 .cassetteNote {

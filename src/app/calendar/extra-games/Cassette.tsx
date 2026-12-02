@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatTime, reelRadii } from "@/lib/games/extra-logic";
+import { sceneAudio } from "../../scene/audio";
+import { Drawing } from "./Drawing";
 import type { ExtraGameProps } from "./ExtraGameHost";
 import styles from "./extra-games.module.css";
 
@@ -9,6 +11,8 @@ type Status = "stopped" | "playing" | "paused" | "ended";
 
 const REEL_MAX = 28;
 const SPOKES = [0, 60, 120, 180, 240, 300];
+/** Seconds of fade-out before a shortened tape stops. */
+const FADE = 4;
 
 /** Cassette: a retro tape player for one recording. Sound only starts when Play is pressed. */
 export function Cassette({ config, text, media, setHint, onComplete }: ExtraGameProps<"cassette">) {
@@ -17,6 +21,9 @@ export function Cassette({ config, text, media, setHint, onComplete }: ExtraGame
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const url = media(config.audio.file);
+  const limit = config.seconds;
+  // Set when a shortened tape reaches its end, so that pause is not shown as "Paused".
+  const cutRef = useRef(false);
 
   useEffect(() => setHint(null), [setHint]);
   // The length may already be known before React listens for it; never keep
@@ -27,13 +34,20 @@ export function Cassette({ config, text, media, setHint, onComplete }: ExtraGame
     return () => audio?.pause();
   }, []);
 
-  const progress = duration > 0 ? time / duration : 0;
+  // The calendar's background music fades out while the tape plays.
+  useEffect(() => sceneAudio.setYielded(status === "playing"), [status]);
+  useEffect(() => () => sceneAudio.setYielded(false), []);
+
+  const length = limit && duration > 0 ? Math.min(limit, duration) : duration;
+  const progress = length > 0 ? Math.min(1, time / length) : 0;
   const reels = reelRadii(progress);
 
   async function play() {
     const audio = audioRef.current;
     if (!audio) return;
     if (status === "ended") audio.currentTime = 0;
+    cutRef.current = false;
+    audio.volume = 1;
     try {
       await audio.play();
     } catch {
@@ -77,15 +91,25 @@ export function Cassette({ config, text, media, setHint, onComplete }: ExtraGame
         aria-label={config.audio.label}
         onPlay={() => setStatus("playing")}
         onPause={(e) => {
-          if (!e.currentTarget.ended) setStatus((s) => (s === "stopped" ? s : "paused"));
+          if (!e.currentTarget.ended && !cutRef.current) setStatus((s) => (s === "stopped" ? s : "paused"));
         }}
         onEnded={() => {
           setStatus("ended");
           onComplete();
         }}
         onTimeUpdate={(e) => {
-          setTime(e.currentTarget.currentTime);
-          if (Number.isFinite(e.currentTarget.duration)) setDuration(e.currentTarget.duration);
+          const audio = e.currentTarget;
+          setTime(audio.currentTime);
+          if (Number.isFinite(audio.duration)) setDuration(audio.duration);
+          if (!limit || cutRef.current) return;
+          audio.volume = Math.min(1, Math.max(0, (limit - audio.currentTime) / FADE));
+          if (audio.currentTime >= limit) {
+            cutRef.current = true;
+            audio.pause();
+            setTime(limit);
+            setStatus("ended");
+            onComplete();
+          }
         }}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onDurationChange={(e) => setDuration(e.currentTarget.duration)}
@@ -122,7 +146,7 @@ export function Cassette({ config, text, media, setHint, onComplete }: ExtraGame
             {label}
           </span>
           <span>
-            {formatTime(time)} / {formatTime(duration)}
+            {formatTime(Math.min(time, length || time))} / {formatTime(length)}
           </span>
         </div>
         <div className={styles.tapeProgress} aria-hidden="true">
@@ -160,6 +184,7 @@ export function Cassette({ config, text, media, setHint, onComplete }: ExtraGame
         </div>
       </div>
 
+      {config.drawing && <Drawing id={config.drawing} className={styles.cassetteDrawing} />}
       {config.note && <p className={styles.cassetteNote}>{config.note}</p>}
     </div>
   );

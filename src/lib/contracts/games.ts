@@ -120,9 +120,10 @@ export const gameConfigSchema = z.discriminatedUnion("type", [
 ]);
 export type GameConfig = z.infer<typeof gameConfigSchema>;
 
-/** Built-in line drawings a letter can carry beneath its text. */
-export const LETTER_DRAWINGS = ["cow"] as const;
+/** Built-in line drawings a letter or cassette can carry. */
+export const LETTER_DRAWINGS = ["cow", "sweater"] as const;
 export const letterDrawingSchema = z.enum(LETTER_DRAWINGS);
+export type LetterDrawing = (typeof LETTER_DRAWINGS)[number];
 
 /** Letter (from the extra games): a sealed envelope opens to one letter; the day's message follows. */
 export const letterDayGameSchema = z.strictObject({
@@ -144,18 +145,38 @@ export const lovesMeDayGameSchema = z.strictObject({
   final: z.string().trim().min(1).default("Loves me!"),
 });
 
-/** What a day's `game` may be: one of the six games, a letter, or loves me / loves me not. */
+/** Cassette (from the extra games): a retro tape player for one recording; the day's message follows. */
+export const cassetteDayGameSchema = z.strictObject({
+  type: z.literal("cassette"),
+  ...gameCommon,
+  /** "" shows no instructions above the tape. */
+  intro: z.string().trim().optional(),
+  audio: z.strictObject({
+    file: audioFileSchema,
+    label: z.string().trim().min(1, "Describe the recording for screen readers"),
+  }),
+  /** "" leaves the label blank. */
+  tapeLabel: z.string().trim().max(40).default("Mixtape"),
+  side: z.string().trim().min(1).max(12).optional(),
+  note: z.string().trim().min(1).optional(),
+  drawing: letterDrawingSchema.optional(),
+  /** Play only the first this-many seconds, fading out at the end. */
+  seconds: z.int().min(5, "Play at least 5 seconds").max(3600).optional(),
+});
+
+/** What a day's `game` may be: one of the six games, a letter, loves me / loves me not, or a cassette. */
 export const dayGameSchema = z.discriminatedUnion("type", [
   ...gameConfigSchema.options,
   letterDayGameSchema,
   lovesMeDayGameSchema,
+  cassetteDayGameSchema,
 ]);
 export type DayGame = z.infer<typeof dayGameSchema>;
 
 /** Day games that play in the extra games' frame rather than the six-game host. */
-export type ExtraDayGame = Extract<DayGame, { type: "letter" | "loves-me" }>;
+export type ExtraDayGame = Extract<DayGame, { type: "letter" | "loves-me" | "cassette" }>;
 export function isExtraDayGame(game: DayGame): game is ExtraDayGame {
-  return game.type === "letter" || game.type === "loves-me";
+  return game.type === "letter" || game.type === "loves-me" || game.type === "cassette";
 }
 
 /** Saved output of the tree game: five ornament positions as fractions of the tree area. */

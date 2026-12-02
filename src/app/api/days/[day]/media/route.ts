@@ -14,6 +14,7 @@ function referencedFiles(day: AvailableDay): Set<string> {
   const game = day.game;
   if (game?.type === "memory") for (const card of game.cards) if ("file" in card) files.add(card.file);
   if (game?.type === "picture" && game.photo) files.add(game.photo.file);
+  if (game?.type === "cassette") files.add(game.audio.file);
   return files;
 }
 

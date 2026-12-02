@@ -23,6 +23,7 @@ blank file for that day), then:
 | `picture.md` | A 3×3 sliding-swap picture puzzle (photo or illustration) |
 | `tree.md` | Decorate a tree with five heart ornaments |
 | `letter-game.md` | A sealed envelope that opens to a short letter (optional cow drawing), then the message |
+| `cassette-game.md` | A retro tape player for one recording (optional sweater drawing), then the message |
 | `loves-me-game.md` | Pick daisy petals; the last always says "loves me", then the message |
 
 Games are always followed by the day's message, and can be skipped. See

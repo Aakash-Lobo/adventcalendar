@@ -118,7 +118,7 @@ export function ExtraGameHost({ config, reduced, media, onComplete, onSkip, onRe
       data-testid="extra-game"
     >
       {config.title && <h3 className={shared.gameTitle}>{config.title}</h3>}
-      <p className={shared.gameIntro}>{config.intro ?? text[INTRO[config.type]]}</p>
+      {(config.intro ?? text[INTRO[config.type]]) && <p className={shared.gameIntro}>{config.intro ?? text[INTRO[config.type]]}</p>}
 
       <div className={shared.board} inert={done && !STAYS_USABLE.has(config.type)}>
         <Engine

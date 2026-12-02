@@ -161,6 +161,25 @@ describe("contracts", () => {
     expect(dayGameSchema.safeParse({ type: "loves-me", petals: 3 }).success).toBe(false);
   });
 
+  it("a day can open with a cassette, optionally with a drawing", () => {
+    const audio = { file: "song.mp3", label: "A song" };
+    expect(dayGameSchema.parse({ type: "cassette", audio, drawing: "sweater" })).toMatchObject({ type: "cassette", tapeLabel: "Mixtape", drawing: "sweater" });
+    expect(dayGameSchema.parse({ type: "cassette", audio, seconds: 60 })).toMatchObject({ seconds: 60 });
+    expect(dayGameSchema.parse({ type: "cassette", audio, intro: "", tapeLabel: "" })).toMatchObject({ intro: "", tapeLabel: "" });
+    expect(dayGameSchema.safeParse({ type: "cassette", audio, seconds: 2 }).success).toBe(false);
+    expect(dayGameSchema.safeParse({ type: "cassette" }).success).toBe(false);
+    expect(dayGameSchema.safeParse({ type: "cassette", audio: { file: "song.exe", label: "x" } }).success).toBe(false);
+  });
+
+  it("a ready cassette day needs its recording in media/", () => {
+    const dir = fixtureCopy();
+    writeFileSync(
+      path.join(dir, "days/02.md"),
+      ["---", "day: 2", "id: day-02", "status: ready", "game:", "  type: cassette", "  audio: { file: gone.mp3, label: A song }", "---", "A note.", ""].join("\n"),
+    );
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 2, field: "game.audio.file" }));
+  });
+
   it("a ready day with a letter validates, and a leftover placeholder in it is rejected", () => {
     const dir = fixtureCopy();
     const letterDay = (body: string) =>
