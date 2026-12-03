@@ -183,7 +183,7 @@ media:
 
 ## 6. Games
 
-Every game is optional and can be skipped; the message always follows. There
+Every game is optional and can be skipped (except trivia with `skippable: false`); the message always follows. There
 are no timers, lives, or failures. Each game also accepts an optional `title`
 and `intro` (instructions; leave it out for the default wording).
 
@@ -194,7 +194,7 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Type | Template | Fields |
 |---|---|---|
 | Memory matching | `memory.md` | `cards`: exactly 4, each `{ file, alt }` (a photo) or `{ illustration }`. Each card appears twice. |
-| Trivia | `trivia.md` | `questions`: exactly 3, each with `question`, 2–4 `options`, `answer` (position of the right option, **counting from 0**), optional `hint`. |
+| Trivia | `trivia.md` | `questions`: exactly 3, each with `question`, 2–4 `options`, `answer` (position of the right option, **counting from 0**), optional `hint`. Wrong answers fade and can be tried again. `skippable: false` hides Skip to message, so the message opens only once all three are right. |
 | Word puzzle | `word.md` | `phrase`: 3–10 words, shuffled for your partner to rebuild. Optional `hint`. |
 | Hidden objects | `hidden.md` | `scene: winter-village` (the built-in picture; six things to find). |
 | Picture puzzle | `picture.md` | Optional `photo: { file, alt }`; otherwise `illustration` (default `heart-tree`). 3×3 tiles to swap. |

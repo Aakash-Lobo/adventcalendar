@@ -117,6 +117,12 @@ describe("game content contract", () => {
     expect(parsed).toMatchObject({ type: "picture", illustration: "heart-tree" });
   });
 
+  it("trivia is skippable unless skippable: false", () => {
+    const questions = [1, 2, 3].map((n) => ({ question: `Q${n}`, options: ["a", "b"], answer: 0 }));
+    expect(gameConfigSchema.parse({ type: "trivia", questions })).toMatchObject({ skippable: true });
+    expect(gameConfigSchema.parse({ type: "trivia", questions, skippable: false })).toMatchObject({ skippable: false });
+  });
+
   it("rejects incomplete game content", () => {
     expect(gameConfigSchema.safeParse({ type: "memory", cards: [{ illustration: "bell" }] }).success).toBe(false);
     expect(gameConfigSchema.safeParse({ type: "word", phrase: "too short" }).success).toBe(false);

@@ -29,6 +29,12 @@ const PHOTO_A = { file: "fixture-photo-a.png", alt: "[E2E] Synthetic gradient im
 const PHOTO_B = { file: "fixture-photo-b.png", alt: "[E2E] Synthetic gradient image B" };
 const PHRASE = "this is a sample fixture phrase";
 
+const TRIVIA_QUESTIONS = [
+  { question: "[E2E] Which colour is the sample trim?", options: ["Gold", "Silver", "Copper"], answer: 0, hint: "[E2E] It matches the numbers." },
+  { question: "[E2E] How many drawers are there?", options: ["12", "24", "31", "48"], answer: 1 },
+  { question: "[E2E] What shape is the topper?", options: ["Star", "Heart"], answer: 1, hint: "[E2E] Think romance." },
+];
+
 /** Synthetic game content for each day, exactly as the content contract defines it. */
 const GAMES: Record<number, unknown> = {
   1: {
@@ -36,21 +42,14 @@ const GAMES: Record<number, unknown> = {
     title: "[E2E] Memory",
     cards: [{ illustration: "heart-ornament" }, { illustration: "candle" }, { illustration: "gift" }, { illustration: "bell" }],
   },
-  2: {
-    type: "trivia",
-    title: "[E2E] Trivia",
-    questions: [
-      { question: "[E2E] Which colour is the sample trim?", options: ["Gold", "Silver", "Copper"], answer: 0, hint: "[E2E] It matches the numbers." },
-      { question: "[E2E] How many drawers are there?", options: ["12", "24", "31", "48"], answer: 1 },
-      { question: "[E2E] What shape is the topper?", options: ["Star", "Heart"], answer: 1, hint: "[E2E] Think romance." },
-    ],
-  },
+  2: { type: "trivia", title: "[E2E] Trivia", questions: TRIVIA_QUESTIONS },
   3: { type: "word", title: "[E2E] Word puzzle", phrase: PHRASE, hint: "[E2E] It starts with 'this'." },
   4: { type: "hidden", title: "[E2E] Hidden objects", scene: "winter-village" },
   5: { type: "picture", title: "[E2E] Picture puzzle", photo: PHOTO_A, illustration: "heart-tree" },
   6: { type: "tree", title: "[E2E] Decorate the tree" },
   7: { type: "picture", title: "[E2E] Picture (illustration)", illustration: "heart-tree" },
   8: { type: "memory", title: "[E2E] Memory (photos)", cards: [PHOTO_A, PHOTO_B, { illustration: "dove" }, { illustration: "mistletoe" }] },
+  9: { type: "trivia", title: "[E2E] Trivia (no skip)", questions: TRIVIA_QUESTIONS, skippable: false },
 };
 
 async function adminRpc(fn: string, args: Record<string, unknown>) {
@@ -273,6 +272,23 @@ for (const day of [1, 2, 3, 4, 5, 6, 7, 8]) {
     await expect(page.locator(`button[data-day="${day}"]`)).toHaveAttribute("data-state", "opened");
   });
 }
+
+test("trivia with skippable: false has no Skip; the message opens only after three right answers", async () => {
+  page ??= await calendarPage(desktop);
+  await openDay(page, 9);
+  await expect(game(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Skip to message" })).toHaveCount(0);
+  // A wrong answer does not move on.
+  await page.getByTestId("trivia-options").locator("button:not([data-answer])").first().click();
+  await expect(page.getByRole("button", { name: "Next question" })).toHaveCount(0);
+  await expect(page.getByTestId("day-message")).toHaveCount(0);
+  await solveTrivia(page);
+  await expectDone(page);
+  await expect.poll(async () => (await progress(page, 9)).activityStatus).toBe("completed");
+  await page.getByRole("button", { name: "Read your message" }).click();
+  await expect(page.getByTestId("day-message")).toContainText("[E2E] Day 9 message.");
+  await backToCalendar(page);
+});
 
 // ───────── Hints and gentle feedback ─────────
 

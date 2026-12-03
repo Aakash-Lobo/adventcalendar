@@ -9,6 +9,7 @@ game:
   # Exactly three questions, each with 2–4 options. `answer` is the position
   # of the right option, counting from 0 (0 = first, 1 = second, ...).
   # `hint` is optional.
+  # skippable: false   # hide Skip to message; the message opens only when all three are right
   questions:
     - question: "[[First question?]]"
       options: ["[[Option A]]", "[[Option B]]", "[[Option C]]"]

@@ -73,6 +73,8 @@ export const triviaGameSchema = z.strictObject({
   type: z.literal("trivia"),
   ...gameCommon,
   questions: z.array(triviaQuestionSchema).length(3, "Trivia needs exactly 3 questions"),
+  /** false hides Skip to message: the message opens only once every answer is right. */
+  skippable: z.boolean().default(true),
 });
 
 /** Word puzzle: arrange the shuffled words of a short phrase (tap or drag). */

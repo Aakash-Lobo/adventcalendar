@@ -133,9 +133,11 @@ export function GameHost({ content, text, reduced, onComplete, onSkip, onReadMes
               {text.hint}
             </button>
           )}
-          <button type="button" className={styles.secondary} onClick={onSkip}>
-            {text.skipToMessage}
-          </button>
+          {!(game.type === "trivia" && game.skippable === false) && (
+            <button type="button" className={styles.secondary} onClick={onSkip}>
+              {text.skipToMessage}
+            </button>
+          )}
         </div>
       )}
     </section>
