@@ -180,6 +180,24 @@ describe("contracts", () => {
     expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 2, field: "game.audio.file" }));
   });
 
+  it("a day can open with a jigsaw of a photo", () => {
+    const photo = { file: "us.jpg", alt: "Us" };
+    expect(dayGameSchema.parse({ type: "jigsaw", photo })).toMatchObject({ type: "jigsaw", cols: 4, rows: 4, rotate: true });
+    expect(dayGameSchema.parse({ type: "jigsaw", photo, cols: 3, rows: 5, rotate: false })).toMatchObject({ cols: 3, rows: 5, rotate: false });
+    expect(dayGameSchema.safeParse({ type: "jigsaw", photo, cols: 7 }).success).toBe(false);
+    expect(dayGameSchema.safeParse({ type: "jigsaw" }).success).toBe(false);
+    expect(dayGameSchema.safeParse({ type: "jigsaw", photo: { file: "us.gif", alt: "Us" } }).success).toBe(false);
+  });
+
+  it("a ready jigsaw day needs its photo in media/", () => {
+    const dir = fixtureCopy();
+    writeFileSync(
+      path.join(dir, "days/02.md"),
+      ["---", "day: 2", "id: day-02", "status: ready", "game:", "  type: jigsaw", "  photo: { file: gone.jpg, alt: Us }", "---", "A note.", ""].join("\n"),
+    );
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 2, field: "game.photo.file" }));
+  });
+
   it("a ready day with a letter validates, and a leftover placeholder in it is rejected", () => {
     const dir = fixtureCopy();
     const letterDay = (body: string) =>

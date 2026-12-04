@@ -166,19 +166,30 @@ export const cassetteDayGameSchema = z.strictObject({
   seconds: z.int().min(5, "Play at least 5 seconds").max(3600).optional(),
 });
 
-/** What a day's `game` may be: one of the six games, a letter, loves me / loves me not, or a cassette. */
+/** Jigsaw (from the extra games): a photo cut into cols × rows pieces to put back together; the day's message follows. */
+export const jigsawDayGameSchema = z.strictObject({
+  type: z.literal("jigsaw"),
+  ...gameCommon,
+  photo: photoRefSchema,
+  cols: z.int().min(2).max(6).default(4),
+  rows: z.int().min(2).max(6).default(4),
+  rotate: z.boolean().default(true),
+});
+
+/** What a day's `game` may be: one of the six games, a letter, loves me / loves me not, a cassette, or a jigsaw. */
 export const dayGameSchema = z.discriminatedUnion("type", [
   ...gameConfigSchema.options,
   letterDayGameSchema,
   lovesMeDayGameSchema,
   cassetteDayGameSchema,
+  jigsawDayGameSchema,
 ]);
 export type DayGame = z.infer<typeof dayGameSchema>;
 
 /** Day games that play in the extra games' frame rather than the six-game host. */
-export type ExtraDayGame = Extract<DayGame, { type: "letter" | "loves-me" | "cassette" }>;
+export type ExtraDayGame = Extract<DayGame, { type: "letter" | "loves-me" | "cassette" | "jigsaw" }>;
 export function isExtraDayGame(game: DayGame): game is ExtraDayGame {
-  return game.type === "letter" || game.type === "loves-me" || game.type === "cassette";
+  return game.type === "letter" || game.type === "loves-me" || game.type === "cassette" || game.type === "jigsaw";
 }
 
 /** Saved output of the tree game: five ornament positions as fractions of the tree area. */

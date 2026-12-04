@@ -77,6 +77,7 @@ export function mediaReferences(day: Pick<DayFrontmatter, "media" | "game">): { 
   }
   if (game?.type === "picture" && game.photo) refs.push({ field: "game.photo.file", file: game.photo.file });
   if (game?.type === "cassette") refs.push({ field: "game.audio.file", file: game.audio.file });
+  if (game?.type === "jigsaw") refs.push({ field: "game.photo.file", file: game.photo.file });
   return refs;
 }
 

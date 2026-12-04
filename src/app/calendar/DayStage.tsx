@@ -10,14 +10,14 @@ import { useSignedUrl } from "./media";
 import { MessageBody } from "./MessageBody";
 import styles from "./calendar.module.css";
 
-// The letter, loves-me and cassette days share the extra games' frame; loaded only when a day has one.
+// The letter, loves-me, cassette and jigsaw days share the extra games' frame; loaded only when a day has one.
 const ExtraGameHost = dynamic(() => import("./extra-games/ExtraGameHost").then((m) => m.ExtraGameHost));
 
 /**
- * The cassette's recording, downloaded whole: its signed link lasts only two
- * minutes, which a paused or replayed song would outlive.
+ * The cassette's recording or the jigsaw's photo, downloaded whole: its signed
+ * link lasts only two minutes, which a paused song or a long puzzle would outlive.
  */
-function useTapeUrl(day: number, file: string | undefined) {
+function useWholeFileUrl(day: number, file: string | undefined) {
   const signed = useSignedUrl(day, file);
   const [tape, setTape] = useState<{ from: string; url: string } | null>(null);
   useEffect(() => {
@@ -165,8 +165,9 @@ export function DayStage({
   }, [ready, stage.phase]);
 
   const content = "content" in stage ? stage.content : null;
-  const tapeFile = content?.game?.type === "cassette" ? content.game.audio.file : undefined;
-  const tapeUrl = useTapeUrl(day, tapeFile);
+  const game = content?.game;
+  const wholeFile = game?.type === "cassette" ? game.audio.file : game?.type === "jigsaw" ? game.photo.file : undefined;
+  const wholeUrl = useWholeFileUrl(day, wholeFile);
 
   return (
     <dialog
@@ -219,7 +220,7 @@ export function DayStage({
               <ExtraGameHost
                 config={content.game}
                 reduced={reduced}
-                media={(file) => (file === tapeFile ? tapeUrl : null)}
+                media={(file) => (file === wholeFile ? wholeUrl : null)}
                 onComplete={onGameComplete}
                 onSkip={onSkipToMessage}
                 onReadMessage={onReadMessage}
