@@ -198,6 +198,26 @@ describe("contracts", () => {
     expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 2, field: "game.photo.file" }));
   });
 
+  it("a day can open with photo memory of 4–8 photos", () => {
+    const pairs = (n: number) => Array.from({ length: n }, (_, i) => ({ file: `p${i}.jpg`, alt: `Photo ${i}` }));
+    expect(dayGameSchema.parse({ type: "photo-memory", pairs: pairs(6) })).toMatchObject({ type: "photo-memory" });
+    expect(dayGameSchema.parse({ type: "photo-memory", pairs: [{ file: "a.jpg", alt: "A", caption: "Found!" }, ...pairs(3)] }).type).toBe("photo-memory");
+    expect(dayGameSchema.safeParse({ type: "photo-memory", pairs: pairs(3) }).success).toBe(false);
+    expect(dayGameSchema.safeParse({ type: "photo-memory", pairs: pairs(9) }).success).toBe(false);
+    expect(dayGameSchema.safeParse({ type: "photo-memory", pairs: [...pairs(4), { file: "p0.jpg", alt: "Again" }] }).success).toBe(false);
+    expect(dayGameSchema.safeParse({ type: "photo-memory", pairs: [{ file: "a.jpg" }, ...pairs(3)] }).success).toBe(false);
+  });
+
+  it("a ready photo memory day needs every photo in media/", () => {
+    const dir = fixtureCopy();
+    const pairs = ["gone-0.jpg", "gone-1.jpg", "gone-2.jpg", "gone-3.jpg"].map((f) => `    - { file: ${f}, alt: Us }`);
+    writeFileSync(
+      path.join(dir, "days/02.md"),
+      ["---", "day: 2", "id: day-02", "status: ready", "game:", "  type: photo-memory", "  pairs:", ...pairs, "---", "A note.", ""].join("\n"),
+    );
+    expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 2, field: "game.pairs.3.file" }));
+  });
+
   it("a ready day with a letter validates, and a leftover placeholder in it is rejected", () => {
     const dir = fixtureCopy();
     const letterDay = (body: string) =>

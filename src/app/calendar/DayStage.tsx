@@ -1,43 +1,50 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { fillText, type UiText } from "@/lib/calendar-view";
 import type { AvailableDay } from "@/lib/contracts/api";
 import { isExtraDayGame, type GameConfig, type TreeDecoration } from "@/lib/contracts/games";
 import { GameHost } from "./games/GameHost";
-import { useSignedUrl } from "./media";
+import { fetchMediaUrl } from "./api-client";
+import { PreviewMediaContext, useSignedUrl } from "./media";
 import { MessageBody } from "./MessageBody";
 import styles from "./calendar.module.css";
 
-// The letter, loves-me, cassette and jigsaw days share the extra games' frame; loaded only when a day has one.
+// The letter, loves-me, cassette, jigsaw and photo memory days share the extra games' frame; loaded only when a day has one.
 const ExtraGameHost = dynamic(() => import("./extra-games/ExtraGameHost").then((m) => m.ExtraGameHost));
 
 /**
- * The cassette's recording or the jigsaw's photo, downloaded whole: its signed
- * link lasts only two minutes, which a paused song or a long puzzle would outlive.
+ * The cassette's recording, the jigsaw's photo or photo memory's photos, downloaded
+ * whole: a signed link lasts only two minutes, which a paused song or a long game would outlive.
  */
-function useWholeFileUrl(day: number, file: string | undefined) {
-  const signed = useSignedUrl(day, file);
-  const [tape, setTape] = useState<{ from: string; url: string } | null>(null);
+function useWholeFileUrls(day: number, files: readonly string[]): (file: string) => string | null {
+  const preview = useContext(PreviewMediaContext);
+  const key = files.join("\n");
+  const [loaded, setLoaded] = useState<{ key: string; urls: Record<string, string> }>({ key: "", urls: {} });
   useEffect(() => {
-    if (!signed) return;
+    if (!key || preview) return;
     let live = true;
-    let made: string | null = null;
-    void fetch(signed)
-      .then((r) => (r.ok ? r.blob() : null))
-      .then((blob) => {
-        if (!blob || !live) return;
-        made = URL.createObjectURL(blob);
-        setTape({ from: signed, url: made });
-      })
-      .catch(() => {});
+    const made: string[] = [];
+    for (const file of key.split("\n")) {
+      void fetchMediaUrl(day, file)
+        .then((r) => (r.kind === "ok" ? fetch(r.data.url) : null))
+        .then((res) => (res?.ok ? res.blob() : null))
+        .then((blob) => {
+          if (!blob || !live) return;
+          const url = URL.createObjectURL(blob);
+          made.push(url);
+          setLoaded((prev) => ({ key, urls: { ...(prev.key === key ? prev.urls : {}), [file]: url } }));
+        })
+        .catch(() => {});
+    }
     return () => {
       live = false;
-      if (made) URL.revokeObjectURL(made);
+      made.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [signed]);
-  return tape && tape.from === signed ? tape.url : null;
+  }, [day, key, preview]);
+  if (preview) return (file) => (files.includes(file) ? preview(day, file) : null);
+  return (file) => (loaded.key === key ? (loaded.urls[file] ?? null) : null);
 }
 
 export type Stage =
@@ -166,8 +173,15 @@ export function DayStage({
 
   const content = "content" in stage ? stage.content : null;
   const game = content?.game;
-  const wholeFile = game?.type === "cassette" ? game.audio.file : game?.type === "jigsaw" ? game.photo.file : undefined;
-  const wholeUrl = useWholeFileUrl(day, wholeFile);
+  const wholeFiles =
+    game?.type === "cassette"
+      ? [game.audio.file]
+      : game?.type === "jigsaw"
+        ? [game.photo.file]
+        : game?.type === "photo-memory"
+          ? game.pairs.map((pair) => pair.file)
+          : [];
+  const wholeUrl = useWholeFileUrls(day, wholeFiles);
 
   return (
     <dialog
@@ -220,7 +234,7 @@ export function DayStage({
               <ExtraGameHost
                 config={content.game}
                 reduced={reduced}
-                media={(file) => (file === wholeFile ? wholeUrl : null)}
+                media={wholeUrl}
                 onComplete={onGameComplete}
                 onSkip={onSkipToMessage}
                 onReadMessage={onReadMessage}

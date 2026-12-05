@@ -176,20 +176,44 @@ export const jigsawDayGameSchema = z.strictObject({
   rotate: z.boolean().default(true),
 });
 
-/** What a day's `game` may be: one of the six games, a letter, loves me / loves me not, a cassette, or a jigsaw. */
+/** Photo memory (from the extra games): 4–8 pairs of your own photos, an optional caption as each pair is found; the day's message follows. */
+export const photoMemoryDayGameSchema = z.strictObject({
+  type: z.literal("photo-memory"),
+  ...gameCommon,
+  pairs: z
+    .array(
+      z.strictObject({
+        file: photoFileSchema,
+        alt: z.string().trim().min(1, "Describe the photo for screen readers"),
+        caption: z.string().trim().min(1).optional(),
+      }),
+    )
+    .min(4, "Use at least 4 pairs")
+    .max(8, "Use at most 8 pairs")
+    .refine((pairs) => new Set(pairs.map((p) => p.file)).size === pairs.length, "Each photo may appear only once"),
+});
+
+/** What a day's `game` may be: one of the six games, a letter, loves me / loves me not, a cassette, a jigsaw, or photo memory. */
 export const dayGameSchema = z.discriminatedUnion("type", [
   ...gameConfigSchema.options,
   letterDayGameSchema,
   lovesMeDayGameSchema,
   cassetteDayGameSchema,
   jigsawDayGameSchema,
+  photoMemoryDayGameSchema,
 ]);
 export type DayGame = z.infer<typeof dayGameSchema>;
 
 /** Day games that play in the extra games' frame rather than the six-game host. */
-export type ExtraDayGame = Extract<DayGame, { type: "letter" | "loves-me" | "cassette" | "jigsaw" }>;
+export type ExtraDayGame = Extract<DayGame, { type: "letter" | "loves-me" | "cassette" | "jigsaw" | "photo-memory" }>;
 export function isExtraDayGame(game: DayGame): game is ExtraDayGame {
-  return game.type === "letter" || game.type === "loves-me" || game.type === "cassette" || game.type === "jigsaw";
+  return (
+    game.type === "letter" ||
+    game.type === "loves-me" ||
+    game.type === "cassette" ||
+    game.type === "jigsaw" ||
+    game.type === "photo-memory"
+  );
 }
 
 /** Saved output of the tree game: five ornament positions as fractions of the tree area. */
