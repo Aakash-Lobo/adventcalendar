@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { layoutCrossword } from "@/lib/games/extra-logic-more";
-import { photoFileSchema } from "./games";
+import { photoFileSchema } from "./media-files";
 
 /**
  * The ten later extra games: field rules and default wording. extra-games.ts

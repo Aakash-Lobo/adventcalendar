@@ -1,4 +1,18 @@
 import { z } from "zod";
+import {
+  bouquetFields,
+  checkCrossword,
+  crosswordFields,
+  escapeRoomFields,
+  fortuneCookiesFields,
+  loveQuizFields,
+  newspaperFields,
+  passwordVaultFields,
+  spinWheelFields,
+  tarotFields,
+  whackAMoleFields,
+} from "./extra-games-more";
+import { audioFileSchema, photoFileSchema, photoRefSchema } from "./media-files";
 
 /** The six reusable activity types. A day without `game` is message-only. */
 export const GAME_TYPES = ["memory", "trivia", "word", "hidden", "picture", "tree"] as const;
@@ -18,28 +32,7 @@ export const ILLUSTRATION_IDS = [
 ] as const;
 export const illustrationIdSchema = z.enum(ILLUSTRATION_IDS);
 
-/** A media file name relative to the content folder's `media/` directory. */
-export const PHOTO_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".avif"] as const;
-export const AUDIO_EXTENSIONS = [".mp3", ".m4a", ".ogg"] as const;
-
-const mediaFileSchema = (extensions: readonly string[]) =>
-  z
-    .string()
-    .min(1)
-    .regex(/^[A-Za-z0-9][A-Za-z0-9._\-/]*$/, "Use letters, numbers, dots, dashes, underscores, and folders only")
-    .refine((name) => !name.split("/").includes(".."), "Must stay inside the media folder")
-    .refine(
-      (name) => extensions.some((ext) => name.toLowerCase().endsWith(ext)),
-      `Must end with one of: ${extensions.join(", ")}`,
-    );
-
-export const photoFileSchema = mediaFileSchema(PHOTO_EXTENSIONS);
-export const audioFileSchema = mediaFileSchema(AUDIO_EXTENSIONS);
-
-export const photoRefSchema = z.strictObject({
-  file: photoFileSchema,
-  alt: z.string().trim().min(1, "Describe the photo for screen readers"),
-});
+export { AUDIO_EXTENSIONS, PHOTO_EXTENSIONS, audioFileSchema, photoFileSchema, photoRefSchema } from "./media-files";
 
 const gameCommon = {
   title: z.string().trim().min(1).optional(),
@@ -193,7 +186,41 @@ export const photoMemoryDayGameSchema = z.strictObject({
     .refine((pairs) => new Set(pairs.map((p) => p.file)).size === pairs.length, "Each photo may appear only once"),
 });
 
-/** What a day's `game` may be: one of the six games, a letter, loves me / loves me not, a cassette, a jigsaw, or photo memory. */
+/** Love calculator (from the extra games): a very scientific process that always lands on `score`; the day's message follows. */
+export const loveCalculatorDayGameSchema = z.strictObject({
+  type: z.literal("love-calculator"),
+  ...gameCommon,
+  names: z.tuple([z.string().trim().min(1), z.string().trim().min(1)]).optional(),
+  score: z.int().min(0).max(999).default(100),
+  steps: z
+    .array(z.string().trim().min(1))
+    .min(1)
+    .max(8)
+    .default([
+      "Counting shared snacks…",
+      "Consulting the mistletoe…",
+      "Measuring hug duration…",
+      "Recalibrating the heart-o-meter…",
+    ]),
+  verdict: z.string().trim().min(1).default("Certified. Officially. Scientifically."),
+});
+
+// The ten later extra games, with the same field rules as their previews (extra-games-more.ts).
+const dayGame = <T extends string, F extends z.core.$ZodLooseShape>(type: T, fields: F) =>
+  z.strictObject({ type: z.literal(type), ...gameCommon, ...fields });
+
+export const spinWheelDayGameSchema = dayGame("spin-wheel", spinWheelFields);
+export const loveQuizDayGameSchema = dayGame("love-quiz", loveQuizFields);
+export const newspaperDayGameSchema = dayGame("newspaper", newspaperFields);
+export const escapeRoomDayGameSchema = dayGame("escape-room", escapeRoomFields);
+export const tarotDayGameSchema = dayGame("tarot", tarotFields);
+export const bouquetDayGameSchema = dayGame("bouquet", bouquetFields);
+export const crosswordDayGameSchema = dayGame("crossword", crosswordFields).superRefine(checkCrossword);
+export const fortuneCookiesDayGameSchema = dayGame("fortune-cookies", fortuneCookiesFields);
+export const whackAMoleDayGameSchema = dayGame("whack-a-mole", whackAMoleFields);
+export const passwordVaultDayGameSchema = dayGame("password-vault", passwordVaultFields);
+
+/** What a day's `game` may be: one of the six games, or any of the sixteen extra games. */
 export const dayGameSchema = z.discriminatedUnion("type", [
   ...gameConfigSchema.options,
   letterDayGameSchema,
@@ -201,19 +228,25 @@ export const dayGameSchema = z.discriminatedUnion("type", [
   cassetteDayGameSchema,
   jigsawDayGameSchema,
   photoMemoryDayGameSchema,
+  loveCalculatorDayGameSchema,
+  spinWheelDayGameSchema,
+  loveQuizDayGameSchema,
+  newspaperDayGameSchema,
+  escapeRoomDayGameSchema,
+  tarotDayGameSchema,
+  bouquetDayGameSchema,
+  crosswordDayGameSchema,
+  fortuneCookiesDayGameSchema,
+  whackAMoleDayGameSchema,
+  passwordVaultDayGameSchema,
 ]);
 export type DayGame = z.infer<typeof dayGameSchema>;
 
 /** Day games that play in the extra games' frame rather than the six-game host. */
-export type ExtraDayGame = Extract<DayGame, { type: "letter" | "loves-me" | "cassette" | "jigsaw" | "photo-memory" }>;
+export type ExtraDayGame = Exclude<DayGame, GameConfig>;
+const SIX_GAME_TYPES: ReadonlySet<string> = new Set(GAME_TYPES);
 export function isExtraDayGame(game: DayGame): game is ExtraDayGame {
-  return (
-    game.type === "letter" ||
-    game.type === "loves-me" ||
-    game.type === "cassette" ||
-    game.type === "jigsaw" ||
-    game.type === "photo-memory"
-  );
+  return !SIX_GAME_TYPES.has(game.type);
 }
 
 /** Saved output of the tree game: five ornament positions as fractions of the tree area. */

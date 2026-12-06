@@ -11,12 +11,13 @@ import { PreviewMediaContext, useSignedUrl } from "./media";
 import { MessageBody } from "./MessageBody";
 import styles from "./calendar.module.css";
 
-// The letter, loves-me, cassette, jigsaw and photo memory days share the extra games' frame; loaded only when a day has one.
+// Days with one of the sixteen extra games share their frame; loaded only when a day has one.
 const ExtraGameHost = dynamic(() => import("./extra-games/ExtraGameHost").then((m) => m.ExtraGameHost));
 
 /**
- * The cassette's recording, the jigsaw's photo or photo memory's photos, downloaded
- * whole: a signed link lasts only two minutes, which a paused song or a long game would outlive.
+ * The extra games' media (the cassette's recording; the jigsaw's, photo memory's,
+ * newspaper's and whack-a-mole's photos), downloaded whole: a signed link lasts
+ * only two minutes, which a paused song or a long game would outlive.
  */
 function useWholeFileUrls(day: number, files: readonly string[]): (file: string) => string | null {
   const preview = useContext(PreviewMediaContext);
@@ -180,7 +181,11 @@ export function DayStage({
         ? [game.photo.file]
         : game?.type === "photo-memory"
           ? game.pairs.map((pair) => pair.file)
-          : [];
+          : game?.type === "newspaper" && game.photo
+            ? [game.photo.file]
+            : game?.type === "whack-a-mole"
+              ? game.photos.map((photo) => photo.file)
+              : [];
   const wholeUrl = useWholeFileUrls(day, wholeFiles);
 
   return (

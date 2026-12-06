@@ -109,7 +109,12 @@ describe("activity templates", () => {
 
   it("cover every game type and the message variants", () => {
     expect(templates.sort()).toEqual(
-      ["cassette-game", "hidden", "jigsaw-game", "letter-game", "letter", "loves-me-game", "memory", "message-audio", "message-photo", "message", "photo-memory-game", "picture", "tree", "trivia", "word"]
+      [
+        "bouquet-game", "cassette-game", "crossword-game", "escape-room-game", "fortune-cookies-game", "hidden",
+        "jigsaw-game", "letter-game", "letter", "love-calculator-game", "love-quiz-game", "loves-me-game", "memory",
+        "message-audio", "message-photo", "message", "newspaper-game", "password-vault-game", "photo-memory-game",
+        "picture", "spin-wheel-game", "tarot-game", "tree", "trivia", "whack-a-mole-game", "word",
+      ]
         .map((n) => `${n}.md`)
         .sort(),
     );

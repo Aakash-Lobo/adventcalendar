@@ -23,6 +23,10 @@ Sixteen extra activities, built separately from the six original games, which ar
 
 Every game has Skip to message and Play again, and no timers, lives or ways to fail. The letter, cassette, newspaper, bouquet and crossword stay usable after they are done, so they can be re-read or replayed.
 
+## On a calendar day
+
+Every one of these can be a day's game. Copy its day template from `content/templates/activities/` (for example `newspaper-game.md`) over a day file; the fields are the same as here, without `text:`. See `docs/GAMES-AND-MEDIA-GUIDE.md`. The rest of this page is about the separate preview.
+
 ## Customise
 
 1. Copy a file from `templates/` into **`content/private/extra-games/`**. That folder is gitignored, so personal content never reaches Git. Name the file like `01-letter.yaml`: lowercase letters, numbers and dashes.

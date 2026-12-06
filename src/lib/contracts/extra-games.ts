@@ -17,9 +17,9 @@ import { letterDrawingSchema, photoFileSchema, photoRefSchema } from "./games";
 import { DEFAULT_UI_TEXT } from "./ui-text";
 
 /**
- * Sixteen extra activities, built apart from the six original games. They are
- * not yet registered in GAME_TYPES, so days cannot assign them until they are
- * wired in (see content/extra-games/README.md).
+ * Sixteen extra activities, built apart from the six original games. These are
+ * the preview configs (content/extra-games/); a day file uses the matching day
+ * schemas in games.ts, which share these field rules without `text:` overrides.
  */
 export const EXTRA_GAME_TYPES = [
   "loves-me",

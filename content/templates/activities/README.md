@@ -27,6 +27,17 @@ blank file for that day), then:
 | `jigsaw-game.md` | A photo cut into jigsaw pieces to put back together, then the message |
 | `photo-memory-game.md` | Memory matching with 4–8 of your photos (8–16 cards), then the message |
 | `loves-me-game.md` | Pick daisy petals; the last always says "loves me", then the message |
+| `love-calculator-game.md` | Two names and some very serious "science" that lands on your score, then the message |
+| `spin-wheel-game.md` | A "random" wheel that lands on your slices in order, then the message |
+| `love-quiz-game.md` | Funny and romantic questions where "No" can't be chosen, then the message |
+| `newspaper-game.md` | A special-edition newspaper with a stop-press note inside (optional photo), then the message |
+| `escape-room-game.md` | A cozy room of riddles; each answer gives part of the door code, then the message |
+| `tarot-game.md` | A fortune-teller whose cards always come out in your order, then the message |
+| `bouquet-game.md` | A bouquet where each flower's tag has your message, then the day's message |
+| `crossword-game.md` | A crossword built from your answers, which make a sentence, then the message |
+| `fortune-cookies-game.md` | A jar of cookies with your fortunes in order, the last one golden, then the message |
+| `whack-a-mole-game.md` | Your photos pop up; bop each one for its message, then the day's message |
+| `password-vault-game.md` | Answer each lock and a password to open a vault, then the message |
 
 Games are always followed by the day's message, and can be skipped. See
 `docs/CREATOR-GUIDE.md` for every field.

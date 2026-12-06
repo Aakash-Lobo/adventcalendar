@@ -4,6 +4,15 @@ How to personalize the advent calendar for your partner. Everything is done
 with one settings file, 24 Markdown files, and a folder of photos. You never
 edit application code, and you can publish one day at a time.
 
+Two companion guides go into more detail, step by step:
+
+- [`SETUP-GUIDE.md`](SETUP-GUIDE.md): setting up your own copy, database, password, and website from scratch.
+- [`GAMES-AND-MEDIA-GUIDE.md`](GAMES-AND-MEDIA-GUIDE.md): every game and media setting, with examples, and how to change published days.
+
+**PowerShell note.** Commands below that pass options after `--` (for example
+`npm run content:publish -- --dry-run`) can lose the `--` in PowerShell. Type
+it with quotes, `'--'`, as in `npm run content:publish '--' --dry-run`.
+
 - [1. Folders](#1-folders)
 - [2. Start a new calendar](#2-start-a-new-calendar)
 - [3. Settings: calendar.yaml](#3-settings-calendaryaml)
@@ -38,9 +47,8 @@ content/private/
 
 ## 2. Start a new calendar
 
-1. Follow "Public template and private deployment repository" in `PLAN.md`
-   to make your own **private** copy of the project, and the setup steps in
-   `README.md` for Supabase and `.env.local`.
+1. Follow [`SETUP-GUIDE.md`](SETUP-GUIDE.md) Steps 0–3 to get your own copy
+   of the project, a Supabase project, and `.env.local`.
 2. Copy the templates into your private folder:
    ```sh
    cp -r content/templates content/private
@@ -174,7 +182,17 @@ media:
     label: "A little voice note"
 ```
 
+- Write the path from inside `media/`: `content/private/media/trip/beach.jpg`
+  is `file: trip/beach.jpg`.
+- File names may use letters, numbers, dots, dashes, underscores, and `/` for
+  folders, and must start with a letter or number. **No spaces**: rename
+  `Beach Day.jpg` to `beach-day.jpg`.
+- iPhone `.heic` photos and `.wav` audio aren't accepted; convert them to an
+  allowed type first.
 - Keep photos reasonably small (around 2000 px on the long side is plenty).
+  Supabase's free plan refuses single files over 50 MB.
+- To replace a photo or recording, save the new file under the same name and
+  publish again; it is uploaded over the old one.
 - Leave out `media`, `photo`, `audio`, or `caption` and nothing empty is shown.
 - A missing file is reported with the day and field. On a draft it is a
   warning; a ready day with a missing file cannot be published.
@@ -204,6 +222,17 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Jigsaw | `jigsaw-game.md` | `photo: { file, alt }` (in `media/`), optional `cols` and `rows` (2–6 each, default 4) and `rotate` (default `true`: pieces start turned; tapping a picked-up piece again turns it). Put every piece in its place the right way up, or skip; the day's message follows. |
 | Photo memory | `photo-memory-game.md` | `pairs`: 4–8 photos, each `{ file, alt }` (in `media/`) with an optional `caption` shown when that pair is found. Each photo appears twice, so 6 photos make 12 cards. Turns are counted, with no limit. Find every pair, or skip; the day's message follows. |
 | Loves me / loves me not | `loves-me-game.md` | Optional `petals` (5–15, default 9) and wording `lovesMe`, `lovesMeNot`, `final`. The last petal always says "loves me"; the day's message follows. |
+| Love calculator | `love-calculator-game.md` | Optional `names` (two, to prefill the boxes), `score` (0–999, default 100; above 100 breaks the scale), `steps` (1–8 funny "calculation" lines), `verdict`. |
+| Spin the wheel | `spin-wheel-game.md` | `slices`: 3–10, each `{ label, result }` (label up to 24 characters); they land in the order listed, one per spin. Optional `decoys` (up to 6 labels that fill the wheel but never win). |
+| Love quiz | `love-quiz-game.md` | `questions`: 3–12, each `kind: choice` (`question`, 2–4 `options` of `{ label, reply? }`, optional `correct` counting from 0) or `kind: yes-no` (`question`, `no: run \| plead \| shrink \| same`, optional `pleas`, `yesReply`). `final: { title, message }`. |
+| Newspaper | `newspaper-game.md` | `headline` (up to 80), 1–3 `articles` of `{ headline, body }`, `stopPress: { title?, message }`. Optional `masthead`, `edition`, `price`, `date`, `subhead`, and `photo: { file, alt, caption? }` (in `media/`). |
+| Escape room | `escape-room-game.md` | `locks`: 2–6, each `{ object, prompt, answers, clue, reward }`; `object` is `tree`, `fireplace`, `gift`, `clock`, `stocking`, `window` or `bookshelf` (each once); `reward` is one letter or digit of the door code. `door: { title?, message }`. |
+| Tarot | `tarot-game.md` | `cards`: 1–5, each `{ position, name, symbol, reading }`; `symbol` is `heart`, `moon`, `sun`, `star`, `key`, `dove`, `candle`, `rose`, `ring` or `snowflake`. Optional `reader`, `greeting`, `closing`. |
+| Bouquet | `bouquet-game.md` | `flowers`: 3–9, each `{ flower, colour?, meaning?, message }`; `flower` is `rose`, `tulip`, `sunflower`, `lily`, `daisy`, `peony`, `carnation`, `lavender` or `forget-me-not`; `colour` is `red`, `pink`, `white`, `yellow`, `purple`, `blue` or `peach`. Optional `note`. |
+| Crossword | `crossword-game.md` | `words`: 4–12, each `{ answer, clue }` (answers 2–12 letters, no spaces). Optional `sentence` using `{1}`…`{n}` once each, and `afterword`. Validation checks that the words fit one grid. |
+| Fortune cookies | `fortune-cookies-game.md` | `fortunes`: 3–12, each `{ text, lucky? }`, revealed in order (the last is the golden cookie). Optional `jarLabel`. |
+| Whack-a-mole | `whack-a-mole-game.md` | `photos`: 3–9, each `{ file, alt, message }` (in `media/`, each photo once). Optional `speed`: `gentle` (default), `normal` or `lively`. Misses don't count. |
+| Password vault | `password-vault-game.md` | `layers`: 1–6, each `{ question, answers, clue }`; `password: { clue, answers }`; `message: { title?, body }`. Answers ignore case, spaces and punctuation; list every answer you'd accept (up to 8). |
 
 Example:
 
@@ -222,6 +251,15 @@ game:
       options: ["…", "…", "…"]
       answer: 1
 ```
+
+Full examples of every game, and what each setting does, are in
+[`GAMES-AND-MEDIA-GUIDE.md`](GAMES-AND-MEDIA-GUIDE.md).
+
+**Changing a published game.** Edit the day file (keep `day`, `id`, and
+`status: ready`) and publish again. Progress is kept: if your partner already
+finished the game, it stays finished, and they see the new version when they
+press **Play again**. To remove a game, delete the whole `game:` block; the day
+becomes message-only.
 
 ## 7. Check your work
 
@@ -273,8 +311,14 @@ npm run content:publish -- --dry-run    # check what would happen; writes nothin
 npm run content:publish
 ```
 
-Publishing goes to the Supabase project in your environment (`.env.local`,
-or the production values when you publish to production). It:
+Publishing goes to the Supabase project named by `SUPABASE_URL` in
+`.env.local` in the folder you run it from. The `prod:` variants
+(`npm run prod:content:publish`) read `.env.prod.local` instead, for a setup
+with separate test and live databases (see
+[`SETUP-GUIDE.md`](SETUP-GUIDE.md), "Which database does my content go to?").
+The last line names the calendar and database it wrote to, so check it on a
+`--dry-run` first. The first publish also creates the calendar, which must
+exist before the recipient account (section 10). It:
 
 1. validates the whole folder — **any error publishes nothing**;
 2. publishes every `ready` day with its photos and audio;
@@ -296,7 +340,8 @@ calendars when `DEPLOYMENT_STAGE=production`.
 ## 10. The recipient's account and password recovery
 
 There is one recipient account per site, and public sign-up is disabled. After
-the first publish, create it (or reset it) with:
+the first publish, create it (or reset it) with the `calendarId` from your
+`calendar.yaml` (in PowerShell, type the `--` as `'--'`):
 
 ```sh
 npm run admin:recipient-password -- --calendar <calendarId>
@@ -306,19 +351,25 @@ This prints a new random 24-character password **once** and signs out every
 device. Give it to your partner privately (in person, or a private message
 you delete afterwards). Never commit it, store it in notes, or paste it into a
 chat with an assistant. If it is forgotten or leaked, run the same command
-again.
+again. With separate test and live databases, use
+`npm run prod:admin:recipient-password -- --calendar <calendarId>` for the live
+one.
 
 ## 11. Reuse for another couple
 
-Each couple gets its own private repository, Supabase project, and Vercel
-site. Nothing is shared between deployments.
+Each couple gets its own copy of the code (a fork, or a private repository),
+Supabase project, and Vercel site. Nothing is shared between deployments.
+[`SETUP-GUIDE.md`](SETUP-GUIDE.md) walks through all of it; in short:
 
-1. Create a new private repository from the public template (see `PLAN.md`).
-2. Create a new Supabase project, apply the migrations (`npm run db:push`), and
-   set the new project's values in `.env.local` and in Vercel.
+1. Fork the repository, or create a private copy (needed only to back up
+   `content/private/` in Git).
+2. Create a new Supabase project with sign-ups turned off, fill in
+   `.env.local`, and apply the migrations (`npm run db:push`).
 3. Copy `content/templates/` to `content/private/`, choose a new
    `calendarId`, and fill in the settings and days.
-4. Validate, preview, publish, and create the recipient account.
+4. Validate, publish, and create the recipient account.
+5. Deploy on Vercel with all six environment variables set before the first
+   build, including `APP_ORIGIN` as the site's full `https://` address.
 
 `content/examples/second-couple/` is a complete worked example: different
 names, timezone, language, theme, panel lettering, interface wording, photos,
@@ -340,3 +391,8 @@ the development database with
 | `Unknown interface text key` | Check the key against `src/lib/contracts/ui-text.ts`. |
 | `already published; status: draft would hide it` | Set it back to `ready`, or add `--allow-unpublish` if you really mean to hide it. |
 | `Keep the original id` | Put back the id the day was first published with. |
+| `Use letters, numbers, dots, dashes, underscores, and folders only` | Rename the media file without spaces or special characters, and update the day file. |
+| `Error: Pass --calendar <calendarId>` | PowerShell dropped the `--`. Type it as `'--'`, or run `npx tsx scripts/recipient-password.ts --calendar <calendarId>`. |
+| `violates foreign key constraint "recipients_calendar_id_fkey"` | Publish first (the calendar doesn't exist yet), and check the `--calendar` name matches `calendarId`. |
+| `This endpoint requires a valid Bearer token` | `SUPABASE_SECRET_KEY` is wrong: copy the secret key again with Supabase's copy button. |
+| Vercel build: `Missing or invalid server environment variables` | Add the named variable in Vercel for Production (`APP_ORIGIN` must be a full `https://` address), then redeploy. |

@@ -1,13 +1,15 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import { validateContentDir, type ValidationIssue } from "@/lib/content/load";
 import { dayGameSchema, gameConfigSchema } from "@/lib/contracts/games";
 import { mergeActivityStatus } from "@/lib/contracts/progress";
 
 const FIXTURES = path.resolve("content/fixtures");
 const TEMPLATES = path.resolve("content/templates");
+const EXTRA_FIXTURES = path.resolve("content/extra-games/fixtures");
 
 let tmp: string | undefined;
 afterEach(() => {
@@ -61,7 +63,7 @@ describe("valid content", () => {
 describe("malformed content is reported with file, day, and field", () => {
   it("unknown game type", () => {
     const dir = fixtureCopy();
-    editFile(dir, "days/04.md", (s) => s.replace("type: memory", "type: crossword"));
+    editFile(dir, "days/04.md", (s) => s.replace("type: memory", "type: karaoke"));
     expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ file: "days/04.md", day: 4, field: "game.type" }));
   });
 
@@ -216,6 +218,38 @@ describe("contracts", () => {
       ["---", "day: 2", "id: day-02", "status: ready", "game:", "  type: photo-memory", "  pairs:", ...pairs, "---", "A note.", ""].join("\n"),
     );
     expect(issuesOf(dir)).toContainEqual(expect.objectContaining({ day: 2, field: "game.pairs.3.file" }));
+  });
+
+  // The preview cassette plays a .wav, which day recordings don't accept; day cassettes are tested above.
+  const extraFixtures = readdirSync(EXTRA_FIXTURES).filter((f) => f.endsWith(".yaml") && f !== "06-cassette.yaml");
+  it.each(extraFixtures)("the extra game %s can be a day's game", (name) => {
+    // Day games take no `text:` overrides.
+    const config = parse(readFileSync(path.join(EXTRA_FIXTURES, name), "utf8"));
+    delete config.text;
+    const result = dayGameSchema.safeParse(config);
+    expect(result.error?.issues ?? []).toEqual([]);
+  });
+
+  it("a ready newspaper or whack-a-mole day needs its photos in media/", () => {
+    const dir = fixtureCopy();
+    writeFileSync(
+      path.join(dir, "days/02.md"),
+      [
+        "---", "day: 2", "id: day-02", "status: ready", "game:", "  type: newspaper", "  headline: Big news",
+        "  articles: [{ headline: Snow, body: It snowed. }]", "  photo: { file: gone.jpg, alt: Us }",
+        "  stopPress: { message: Hello }", "---", "A note.", "",
+      ].join("\n"),
+    );
+    writeFileSync(
+      path.join(dir, "days/03.md"),
+      [
+        "---", "day: 3", "id: day-03", "status: ready", "game:", "  type: whack-a-mole", "  photos:",
+        ...["a", "b", "c"].map((f) => `    - { file: ${f}.jpg, alt: Us, message: Hi }`), "---", "A note.", "",
+      ].join("\n"),
+    );
+    const issues = issuesOf(dir);
+    expect(issues).toContainEqual(expect.objectContaining({ day: 2, field: "game.photo.file" }));
+    expect(issues).toContainEqual(expect.objectContaining({ day: 3, field: "game.photos.2.file" }));
   });
 
   it("a ready day with a letter validates, and a leftover placeholder in it is rejected", () => {
