@@ -28,7 +28,7 @@ export const MORE_TEXT = {
   newsCloseInsert: "Fold the note away",
   newsPhoto: "Photo",
 
-  escapeRoomIntro: "A room full of us. Solve what you can, pocket what you find, and use it. Wrong answers cost a heart.",
+  escapeRoomIntro: "A room full of us. Solve what you can, pocket what you find, and use it.",
   escapeAnswer: "Your answer",
   escapeCheck: "Check",
   escapeClue: "Clue",
@@ -287,7 +287,6 @@ export const escapeRoomFields = {
     title: line.max(60).optional(),
     message: line.max(2000),
   }),
-  lives: livesField(5),
 };
 
 type EscapeShape = {

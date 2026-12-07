@@ -34,7 +34,7 @@ const HIT = 25;
  * Connect our stars: draw lines from star to star (tap two, or drag from one
  * to the other) to trace each built-in constellation, one at a time, among
  * loose filler stars. When every line is drawn, it glows and its message is
- * revealed. A line that doesn't belong costs a heart.
+ * revealed. A line that doesn't belong gets a funny line.
  */
 export function Constellations({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"constellations">) {
   const list = config.constellations;

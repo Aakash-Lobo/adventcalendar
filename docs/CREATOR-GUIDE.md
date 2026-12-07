@@ -203,7 +203,7 @@ media:
 
 Every game is optional and can be skipped (except trivia with `skippable: false`); the message always follows. The
 first fifteen games have no timers, lives, or failures. The escape room, tarot, whack-a-mole, password vault and the
-eight newest games show Skip only after 5 minutes of play, and most of them have hearts (`lives`): a mistake costs
+eight newest games show Skip only after 3 minutes of play. Whack-a-mole and the vault have hearts (`lives`): a mistake costs
 one, and with none left, Try again restarts the game. Each game also accepts an optional `title`
 and `intro` (instructions; leave it out for the default wording).
 
@@ -228,21 +228,21 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Spin the wheel | `spin-wheel-game.md` | `slices`: 3–10, each `{ label, result }` (label up to 24 characters); they land in the order listed, one per spin. Optional `decoys` (up to 6 labels that fill the wheel but never win). |
 | Love quiz | `love-quiz-game.md` | `questions`: 3–12, each `kind: choice` (`question`, 2–4 `options` of `{ label, reply? }`, optional `correct` counting from 0) or `kind: yes-no` (`question`, `no: run \| plead \| shrink \| same`, optional `pleas`, `yesReply`). `final: { title, message }`. |
 | Newspaper | `newspaper-game.md` | `headline` (up to 80), 1–3 `articles` of `{ headline, body }`, `stopPress: { title?, message }`. Optional `masthead`, `edition`, `price`, `date`, `subhead`, and `photo: { file, alt, caption? }` (in `media/`). |
-| Escape room | `escape-room-game.md` | `locks`: 2–9, each `{ object, kind, prompt, clue }` with optional `reward` (one character of the door code), `gives` and `needs` (items `key`, `tiny-key`, `record`, `love-note`, `gem`). `kind` is `answer` (`answers`), `dial` (`code`, 3–4 digits), `order` (`steps`, 3–6) or `choice` (`options`, `correct` from 0). `object` is `record-player`, `music-box`, `photo-frame`, `ring-box`, `perfume`, `diary`, `roses`, `letters` or `teddy` (each once). `door: { needs?, title?, message }`. Optional `lives` (5). |
+| Escape room | `escape-room-game.md` | `locks`: 2–9, each `{ object, kind, prompt, clue }` with optional `reward` (one character of the door code), `gives` and `needs` (items `key`, `tiny-key`, `record`, `love-note`, `gem`). `kind` is `answer` (`answers`), `dial` (`code`, 3–4 digits), `order` (`steps`, 3–6) or `choice` (`options`, `correct` from 0). `object` is `record-player`, `music-box`, `photo-frame`, `ring-box`, `perfume`, `diary`, `roses`, `letters` or `teddy` (each once). `door: { needs?, title?, message }`. |
 | Tarot | `tarot-game.md` | All optional: `positions` (1–5, default Past, Present, Future), `endings` per theme (`passion`, `comfort`, `mischief`, `destiny`), `deck` (6–30 cards `{ name, symbol, theme, readings }` instead of the 24 built in), `reader`, `greeting`, `closing`. Random each time. |
 | Bouquet | `bouquet-game.md` | `flowers`: 3–9, each `{ flower, colour?, meaning?, message }`; `flower` is `rose`, `tulip`, `sunflower`, `lily`, `daisy`, `peony`, `carnation`, `lavender` or `forget-me-not`; `colour` is `red`, `pink`, `white`, `yellow`, `purple`, `blue` or `peach`. Optional `note`. |
 | Crossword | `crossword-game.md` | `words`: 4–12, each `{ answer, clue }` (answers 2–12 letters, no spaces). Optional `sentence` using `{1}`…`{n}` once each, and `afterword`. Validation checks that the words fit one grid. |
 | Fortune cookies | `fortune-cookies-game.md` | `fortunes`: 3–12, each `{ text, lucky? }`, revealed in order (the last is the golden cookie). Optional `jarLabel`. |
 | Whack-a-mole | `whack-a-mole-game.md` | `photos`: 3–9, each `{ file, alt, message }` (in `media/`). Optional `speed`: `gentle` (default), `normal` or `lively`; `rounds` 1–5 (3); `decoys` (true: lumps of coal); `lives` (5). Escapes and coal cost a heart. |
 | Password vault | `password-vault-game.md` | `layers`: 1–6, each `{ question, answers, clue }`; `password: { clue, answers }`; `message: { title?, body }`. Answers ignore case, spaces and punctuation; list every answer you'd accept (up to 8). A wrong answer costs a heart and adds a `penalties` question (five built in; `[]` for none). Optional `lives` (3). |
-| Guess my word | `guess-word-game.md` | `word` (4–7 letters), `clue`, `reveal`. Optional `lives` (6, one row each). |
-| Word search | `word-search-game.md` | `words`: 4–10 of `{ word, line? }` (3–10 letters), `secret` (spelled by the leftover letters). Optional `size` (8–12), `lives` (5). |
-| Decode my thoughts | `decode-thoughts-game.md` | `thoughts`: 3–14, each a `word` that is plain, `scramble: true`, or `picture:` 1–3 sound-alike pictures; optional `also`, `wrong`. `reveal`. Optional `lives` (3). |
-| Make a wish | `wish-stars-game.md` | `wishes` (3–12), `ending`. Optional `fakes` (0–4, default 3), `lives` (3). |
-| Connect our stars | `constellations-game.md` | `constellations`: 1–4 of `{ shape, name?, message }`; `shape` is `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house` or `arrow`. Optional `fillers` (0–6), `lives` (5). |
-| Find your way to me | `maze-game.md` | `gates`: 1–4 of `{ object, line?, effect? }`; `effect` is `shuffle`, `flip` or `fog`. `ending`. Optional `size` (`small`, `medium`, `large`), `traps` (0–4), `lives` (3). |
+| Guess my word | `guess-word-game.md` | `word` (4–7 letters), `clue`, `reveal`. Guesses are unlimited. |
+| Word search | `word-search-game.md` | `words`: 4–10 of `{ word, line? }` (3–10 letters), `secret` (spelled by the leftover letters). Optional `size` (8–12). |
+| Decode my thoughts | `decode-thoughts-game.md` | `thoughts`: 3–14, each a `word` that is plain, `scramble: true`, or `picture:` 1–3 sound-alike pictures; optional `also`, `wrong`. `reveal`. |
+| Make a wish | `wish-stars-game.md` | `wishes` (3–12), `ending`. Optional `fakes` (0–4, default 3). |
+| Connect our stars | `constellations-game.md` | `constellations`: 1–4 of `{ shape, name?, message }`; `shape` is `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house` or `arrow`. Optional `fillers` (0–6). |
+| Find your way to me | `maze-game.md` | `gates`: 1–4 of `{ object, line?, effect? }`; `effect` is `shuffle`, `flip` or `fog`. `ending`. Optional `size` (`small`, `medium`, `large`), `traps` (0–4). |
 | Flip book | `flip-book-game.md` | `cover: { title, subtitle? }`, `pages`: 2–16 of `{ file, alt, caption?, date? }` (in `media/`), `seal: { title?, message }`. |
-| Find it in the bedroom | `find-it-game.md` | `items`: 4–8 of `{ item, line? }`. Optional `lives` (5). |
+| Find it in the bedroom | `find-it-game.md` | `items`: 4–8 of `{ item, line? }`. |
 
 Example:
 

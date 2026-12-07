@@ -22,7 +22,7 @@ const MISREAD = [
 /**
  * Decode my thoughts: a thought bubble full of nonsense. Each scrambled word
  * is tapped back into order; each picture clue is read aloud and typed.
- * Decoded words drop into the sentence below. Wrong decodes cost a heart.
+ * Decoded words drop into the sentence below. Wrong decodes get a funny line.
  */
 export function DecodeThoughts({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"decode-thoughts">) {
   const thoughts = config.thoughts;

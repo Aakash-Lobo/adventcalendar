@@ -280,7 +280,7 @@ function Puzzle({ lock, text, onSolve, onWrong }: { lock: Lock; text: Text; onSo
  * answers, dial codes, things to put in order, and the right choice. Solving
  * one may reveal a character of the door code or put something in your
  * pocket; some objects stay locked until you use the right thing on them.
- * Wrong answers and wrong items cost a heart.
+ * Wrong answers and wrong items get a funny line.
  */
 export function EscapeRoom({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"escape-room">) {
   const locks = config.locks;

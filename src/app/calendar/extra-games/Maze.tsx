@@ -90,7 +90,7 @@ const OBJECT_ART: Record<MazeObject, ReactNode> = {
  * Find your way to me: a maze in zones joined by single gates. An object
  * stands in each gate, so it can't be avoided; it says something and changes
  * the rest of the maze (reshuffles, flips, or turns the lights off). Dead
- * ends hide traps that cost a heart.
+ * ends hide traps with funny lines.
  */
 export function Maze({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"maze">) {
   const cols = MAZE_SIZES[config.size];

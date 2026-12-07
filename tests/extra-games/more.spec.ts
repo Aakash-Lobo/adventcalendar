@@ -24,7 +24,7 @@ const GAMES = [
   "find-it",
 ] as const;
 type Game = (typeof GAMES)[number];
-/** Games whose Skip to message appears only after five minutes of play. */
+/** Games whose Skip to message appears only after three minutes of play. */
 const SKIP_LATE: readonly Game[] = [
   "escape-room",
   "tarot",
@@ -74,6 +74,11 @@ async function open(page: Page, game: Game, query = "") {
 const done = (page: Page) => page.getByTestId("extra-game-done");
 
 const hearts = async (page: Page) => Number(await page.getByTestId("lives").getAttribute("data-left"));
+/** A game without hearts: a mistake gets a funny line and costs nothing. */
+const onlyALine = async (page: Page) => {
+  await expect(page.getByTestId("ouch")).not.toBeEmpty();
+  await expect(page.getByTestId("lives")).toHaveCount(0);
+};
 
 /** Taps a spot in the find-it bedroom, in room units (400 Ã— 300). */
 async function tapRoom(page: Page, x: number, y: number) {
@@ -365,11 +370,11 @@ for (const game of GAMES) {
 
     test("can be skipped straight to the message", async ({ page }) => {
       if (SKIP_LATE.includes(game)) {
-        // Skip appears only after five minutes of play.
+        // Skip appears only after three minutes of play.
         await page.clock.install();
         await open(page, game, "&reduced=1");
         await expect(page.getByRole("button", { name: "Skip to message" })).toHaveCount(0);
-        await page.clock.runFor(4 * 60 * 1000);
+        await page.clock.runFor(2 * 60 * 1000);
         await expect(page.getByRole("button", { name: "Skip to message" })).toHaveCount(0);
         await page.clock.runFor(60 * 1000 + 500);
       } else {
@@ -444,14 +449,14 @@ test.describe("details", () => {
     await expect(page.getByTestId("game-progress")).toHaveText("Question 5 of 6");
   });
 
-  test("the escape room costs a heart for a wrong answer or a wrong item, and keeps locked things locked", async ({ page }) => {
+  test("the escape room answers a wrong answer or a wrong item with a line, and keeps locked things locked", async ({ page }) => {
     await open(page, "escape-room");
     await page.locator('[data-object="ring-box"]').press("Enter");
     await expect(page.getByTestId("escape-locked")).toBeVisible();
     await page.locator('[data-object="photo-frame"]').press("Enter");
     await page.getByTestId("escape-answer-input").fill("teapot");
     await page.getByTestId("escape-answer-submit").click();
-    expect(await hearts(page)).toBe(4);
+    await onlyALine(page);
     await page.getByRole("button", { name: "Clue" }).click();
     await expect(page.getByTestId("escape-answer-clue")).toContainText("Look at the wall.");
     await page.getByTestId("escape-answer-input").fill("clock");
@@ -459,7 +464,7 @@ test.describe("details", () => {
     // The tiny key doesn't open the door.
     await page.locator('[data-item="tiny-key"]').click();
     await page.locator('[data-object="door"]').click();
-    expect(await hearts(page)).toBe(3);
+    await expect(page.getByTestId("ouch")).toContainText("doesn't go there");
     await expect(page.getByTestId("escape-panel")).toContainText("needs something first");
     await page.getByTestId("escape-back").click();
     await expect(page.locator('[data-object="door"]')).toBeFocused();
@@ -530,49 +535,48 @@ test.describe("details", () => {
     await expect(page.getByTestId("news-insert")).toBeFocused();
   });
 
-  test("a wrong guess costs a heart; out of hearts, the game starts again", async ({ page }) => {
+  test("wrong guesses get a line and never run out; the board grows past six rows", async ({ page }) => {
     await open(page, "guess-word", "&reduced=1");
     await page.getByTestId("guess-input").fill("cradle");
     await page.getByTestId("guess-submit").click();
-    expect(await hearts(page)).toBe(5);
+    await onlyALine(page);
     await expect(page.getByTestId("guess-row").first().locator("[data-mark=right]")).toHaveCount(4);
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       await page.getByTestId("guess-input").fill("zzzzzz");
       await page.getByTestId("guess-submit").click();
     }
-    await expect(page.getByTestId("out-of-hearts")).toBeVisible();
-    await expect(page.getByTestId("try-again")).toBeFocused();
-    await page.getByTestId("try-again").click();
-    expect(await hearts(page)).toBe(6);
-    await expect(page.getByTestId("guess-row").first().locator("[data-mark]")).toHaveCount(0);
+    await expect(page.getByTestId("out-of-hearts")).toHaveCount(0);
+    await expect(page.getByTestId("guess-row")).toHaveCount(8);
+    await page.getByTestId("guess-input").fill("candle");
+    await page.getByTestId("guess-submit").click();
+    await expect(page.getByTestId("guess-reveal")).toBeVisible();
   });
 
-  test("the word search costs a heart for a line that isn't a word", async ({ page }) => {
+  test("the word search answers a line that isn't a word with a funny line", async ({ page }) => {
     await open(page, "word-search", "&reduced=1");
     await page.locator('[data-cell="0"]').click();
     await page.locator('[data-cell="1"]').click();
     // Two letters side by side are never one of the fixture's words.
-    expect(await hearts(page)).toBe(4);
+    await onlyALine(page);
   });
 
-  test("a fake star costs a heart and a real one leaves its wish", async ({ page }) => {
+  test("a fake star gets a line and a real one leaves its wish", async ({ page }) => {
     await open(page, "wish-stars", "&reduced=1");
     await page.locator("[data-testid=wish-spot]:not([data-kind=star])").first().dispatchEvent("click");
-    expect(await hearts(page)).toBe(2);
+    await onlyALine(page);
     await page.locator('[data-testid=wish-spot][data-kind="star"]').first().dispatchEvent("click");
     await expect(page.getByTestId("wish-text")).toContainText("A sample wish");
     await expect(page.getByTestId("game-progress")).toHaveText("1 of 4 wishes");
   });
 
-  test("a wrong decode costs a heart", async ({ page }) => {
+  test("a wrong decode gets a funny line", async ({ page }) => {
     await open(page, "decode-thoughts", "&reduced=1");
     await page.getByTestId("decode-answer-input").fill("you");
     await page.getByTestId("decode-answer-submit").click();
-    expect(await hearts(page)).toBe(2);
-    await expect(page.getByTestId("ouch")).not.toBeEmpty();
+    await onlyALine(page);
   });
 
-  test("a line between stars that don't belong together costs a heart", async ({ page }) => {
+  test("a line between stars that don't belong together gets a funny line", async ({ page }) => {
     await open(page, "constellations", "&reduced=1");
     await page.getByRole("button", { name: "Hint" }).click();
     const linked = await page.locator("[data-peek]").evaluateAll((els) =>
@@ -585,15 +589,14 @@ test.describe("details", () => {
     const other = filler === 0 ? 1 : 0;
     await page.locator(`[data-star="${other}"]`).click();
     await page.locator(`[data-star="${filler}"]`).click();
-    expect(await hearts(page)).toBe(4);
+    await onlyALine(page);
   });
 
-  test("find-it: a look-alike costs a heart, furniture doesn't, and Hint gives a clue without highlighting", async ({ page }) => {
+  test("find-it: a look-alike gets a funny line, furniture answers back, and Hint gives a clue without highlighting", async ({ page }) => {
     await open(page, "find-it", "&reduced=1");
     await tapRoom(page, 75, 161); // the plain mug
-    expect(await hearts(page)).toBe(4);
+    await onlyALine(page);
     await tapRoom(page, 349, 190); // the dresser
-    expect(await hearts(page)).toBe(4);
     await expect(page.getByTestId("find-line")).toContainText("dresser");
     await page.getByRole("button", { name: "Hint" }).click();
     await expect(page.getByTestId("find-clue")).not.toBeEmpty();

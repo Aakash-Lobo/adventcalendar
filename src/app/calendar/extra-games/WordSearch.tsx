@@ -19,7 +19,7 @@ const FOUND = "Found it!";
 /**
  * Word search: mark a word by dragging from its first letter to its last, or
  * tapping both. Words run in any of eight directions. A marked line that
- * isn't a word costs a heart. When every word is found, the leftover
+ * isn't a word gets a funny line. When every word is found, the leftover
  * letters spell a secret.
  */
 export function WordSearch({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"word-search">) {

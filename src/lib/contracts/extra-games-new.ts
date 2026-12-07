@@ -4,7 +4,7 @@ import { photoFileSchema } from "./media-files";
 
 /**
  * The eight newest extra games, and the hearts (lives) that the staked games
- * share. Field rules and default wording; extra-games.ts composes these into
+ * (whack-a-mole and the vault) share. Field rules and default wording; extra-games.ts composes these into
  * full schemas (adding `type`, `title`, `intro`, `text`).
  */
 
@@ -14,7 +14,7 @@ export const NEW_TEXT = {
   outOfHearts: "Out of hearts",
   tryAgain: "Try again",
 
-  guessWordIntro: "Guess my word. Every wrong guess costs a heart.",
+  guessWordIntro: "Guess my word. Gold is the right spot, rose is in the word.",
   guessLabel: "Your guess",
   guessSubmit: "Guess",
   guessLength: "It has {n} letters.",
@@ -24,7 +24,7 @@ export const NEW_TEXT = {
   guessNear: "in the word",
   guessOut: "not in the word",
 
-  wordSearchIntro: "Find every word. Mark a word from its first letter to its last. A wrong mark costs a heart.",
+  wordSearchIntro: "Find every word. Mark a word from its first letter to its last.",
   searchProgress: "{found} of {total} words",
   searchGrid: "Letter grid. Arrow keys move, Enter or Space marks the first and last letter.",
   searchSecret: "The leftover letters say",
@@ -46,7 +46,7 @@ export const NEW_TEXT = {
   wishSky: "The night sky",
   wishMade: "Wishes made",
 
-  starsIntro: "Join the stars, two at a time, to draw each constellation. A wrong line costs a heart.",
+  starsIntro: "Join the stars, two at a time, to draw each constellation.",
   starsProgress: "Constellation {n} of {total}",
   starsStar: "Star {n}",
   starsSelected: "selected",
@@ -68,7 +68,7 @@ export const NEW_TEXT = {
   flipOpenSeal: "Break the seal",
   flipCover: "Open the book",
 
-  findIntro: "Find everything on the list. The room is a bit of a mess. Wrong taps cost a heart.",
+  findIntro: "Find everything on the list. The room is a bit of a mess.",
   findProgress: "{found} of {total} found",
   findList: "Things to find",
   findZoomIn: "Zoom in",
@@ -91,7 +91,6 @@ export const guessWordFields = {
     .regex(/^[A-Za-z]{4,7}$/, "The word is 4–7 letters, no spaces or punctuation"),
   clue: line.max(200).optional(),
   reveal: line.max(400).optional(),
-  lives: livesField(6),
 };
 
 // ───────── Word search ─────────
@@ -119,7 +118,6 @@ export const wordSearchFields = {
     .trim()
     .regex(/^[A-Za-z ]{1,40}$/, "The secret is up to 40 letters and spaces")
     .optional(),
-  lives: livesField(5),
 };
 
 /** The words (and secret) must fit the grid: checked with a fixed layout, which the game falls back to. */
@@ -181,7 +179,6 @@ export const decodeThoughtsFields = {
     .max(14, "Use at most 14 thoughts")
     .refine((ts) => ts.some((t) => t.scramble || t.picture), "Scramble or picture at least one thought"),
   reveal: line.max(400).optional(),
-  lives: livesField(3),
 };
 
 // ───────── Make a wish ─────────
@@ -190,7 +187,6 @@ export const wishStarsFields = {
   wishes: z.array(line.max(200)).min(3, "Use at least 3 wishes").max(12, "Use at most 12 wishes"),
   fakes: z.int().min(0).max(4).default(3),
   ending: line.max(400).optional(),
-  lives: livesField(3),
 };
 
 // ───────── Connect our stars ─────────
@@ -210,7 +206,6 @@ export const constellationsFields = {
     .min(1, "Use at least 1 constellation")
     .max(4, "Use at most 4 constellations"),
   fillers: z.int().min(0).max(6).default(4),
-  lives: livesField(5),
 };
 
 // ───────── Find your way to me ─────────
@@ -235,7 +230,6 @@ export const mazeFields = {
   size: z.enum(["small", "medium", "large"]).default("medium"),
   traps: z.int().min(0).max(4).default(2),
   ending: line.max(400).optional(),
-  lives: livesField(3),
 };
 
 // ───────── Flip book ─────────
@@ -287,5 +281,4 @@ export const findItFields = {
     .min(4, "Find at least 4 things")
     .max(8, "Find at most 8 things")
     .refine((items) => new Set(items.map((i) => i.item)).size === items.length, "Each thing may be listed only once"),
-  lives: livesField(5),
 };

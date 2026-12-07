@@ -9,10 +9,9 @@ game:
   # Kinds: answer (answers), dial (code: 3–4 digits), order (steps, in the right order), choice (options, correct from 0).
   # reward: one character of the door code (rewards in order make the code). Optional.
   # gives / needs: key, tiny-key, record, love-note, gem. A puzzle that `needs` something stays locked until
-  # that thing is used on it. The door may need something too. Wrong answers and wrong items cost a heart.
+  # that thing is used on it. The door may need something too. Wrong answers and wrong items get a funny line.
   type: escape-room
   title: "Escape the room"
-  lives: 5
   locks:
     - object: photo-frame
       kind: answer

@@ -16,8 +16,8 @@ const NEAR = 7;
 /**
  * Find it in the bedroom: a busy, love-themed room and a list of things to
  * find. Nothing is highlighted; Hint gives a riddle-ish clue. Tapping a
- * look-alike decoy, or something not on the list, costs a heart; furniture
- * just answers back. Zoom doubles the room inside a scrolling frame.
+ * look-alike decoy, or something not on the list, gets a funny line;
+ * furniture just answers back. Zoom doubles the room inside a scrolling frame.
  */
 export function FindIt({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"find-it">) {
   const wanted = useMemo(() => config.items.map((i) => i.item), [config.items]);

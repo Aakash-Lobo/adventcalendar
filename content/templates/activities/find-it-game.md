@@ -7,10 +7,9 @@ game:
   # Find it in the bedroom — 4 to 8 things to find in a busy, love-themed bedroom.
   # Things: love-letter, ring-box, heart-mug, teddy, rose, perfume, polaroid, heart-sock,
   # lipstick, chocolates, key, earring, headphones, cat. Each may have its own `line` when found.
-  # Nothing is highlighted; Hint gives a clue. Tapping a look-alike costs a heart.
+  # Nothing is highlighted; Hint gives a clue. Tapping a look-alike gets a funny line.
   type: find-it
   title: "Find it in the bedroom"
-  lives: 5
   items:
     - item: love-letter
       line: "[[Optional line when found]]"

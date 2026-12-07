@@ -8,10 +8,9 @@ game:
   # A thought is a plain word (shown), `scramble: true` (3–10 letters, tapped back into order),
   # or `picture:` 1–3 pictures that sound like the word (picture sums: [bee, leaf] = "believe").
   # Pictures: eye, ewe, bee, tea, sea, pear, knot, deer, heart, leaf, can, log, moon, ring, sun, rose.
-  # `also` lists other accepted answers; `wrong` is a funny line for a wrong decode. Wrong decodes cost a heart.
+  # `also` lists other accepted answers; `wrong` is a funny line for a wrong decode. Wrong decodes get a funny line.
   type: decode-thoughts
   title: "Decode my thoughts"
-  lives: 3
   thoughts:
     - word: "I"
       picture: [eye]

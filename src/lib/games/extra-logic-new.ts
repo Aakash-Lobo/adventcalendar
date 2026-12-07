@@ -613,12 +613,12 @@ export const MAZE_OBJECT_INFO: Record<MazeObject, { name: string; line: string; 
   },
 };
 
-/** The traps waiting in dead ends; each costs a heart. */
+/** The traps waiting in dead ends, each with a funny line. */
 export const MAZE_TRAPS = [
-  { name: "A plastic brick", line: "You stepped on a plastic brick. In socks. A heart, gone." },
-  { name: "A wet sock", line: "A wet sock. Squelch. You lose a heart, and your dignity." },
-  { name: "An alarm clock", line: "An alarm clock goes off. It's 6 am. You lose a heart and the will to live." },
-  { name: "A puddle", line: "A puddle, right where the floor should be. One soggy heart lost." },
+  { name: "A plastic brick", line: "You stepped on a plastic brick. In socks. I heard that from here." },
+  { name: "A wet sock", line: "A wet sock. Squelch. There goes your dignity." },
+  { name: "An alarm clock", line: "An alarm clock goes off. It's 6 am. You lose the will to live." },
+  { name: "A puddle", line: "A puddle, right where the floor should be. Soggy, but still coming." },
 ] as const;
 
 // ───────── Whack-a-mole ─────────

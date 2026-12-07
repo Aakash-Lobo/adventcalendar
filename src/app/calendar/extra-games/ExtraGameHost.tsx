@@ -27,7 +27,7 @@ export type ExtraGameProps<T extends ExtraGameType> = {
   media: (file: string) => string | null;
   /** Register the Hint action, or null when no hint applies right now. */
   setHint: (hint: (() => void) | null) => void;
-  /** A mistake in a staked game: costs a heart, with a funny line (or a built-in one). */
+  /** A mistake: shows a funny line (or a built-in one), and costs a heart in a game with hearts. */
   mistake: (line?: string) => void;
   onComplete: () => void;
 };
@@ -90,7 +90,7 @@ const INTRO: Record<ExtraGameType, ExtraTextKey> = {
   "find-it": "findIntro",
 };
 
-/** Games where Skip to message appears only after five minutes of play. */
+/** Games where Skip to message appears only after three minutes of play. */
 const SKIP_LATE: ReadonlySet<ExtraGameType> = new Set([
   "guess-word",
   "word-search",
@@ -105,7 +105,7 @@ const SKIP_LATE: ReadonlySet<ExtraGameType> = new Set([
   "password-vault",
   "whack-a-mole",
 ]);
-export const SKIP_AFTER_MS = 5 * 60 * 1000;
+export const SKIP_AFTER_MS = 3 * 60 * 1000;
 
 const MISTAKE_LINES = [
   "Ouch. That one stung.",
@@ -150,6 +150,18 @@ function Hearts({ left, total, label }: { left: number; total: number; label: st
 }
 
 /** Keepsakes stay usable once done: the letter can be folded back and re-read, the tape replayed, the paper, flowers and grid re-read. */
+/** Games without hearts whose mistakes still get a funny line. */
+const TALKS_BACK: ReadonlySet<ExtraGameType> = new Set([
+  "escape-room",
+  "guess-word",
+  "word-search",
+  "decode-thoughts",
+  "wish-stars",
+  "constellations",
+  "maze",
+  "find-it",
+]);
+
 const STAYS_USABLE: ReadonlySet<ExtraGameType> = new Set(["letter", "cassette", "newspaper", "bouquet", "crossword", "flip-book"]);
 
 type Props = {
@@ -201,14 +213,17 @@ export function ExtraGameHost({ config, reduced, media, onComplete, onSkip, onRe
   const leftRef = useRef(left);
   const mistake = useCallback(
     (line?: string) => {
-      if (totalLives === null || doneRef.current || leftRef.current <= 0) return;
-      leftRef.current -= 1;
-      setLeft(leftRef.current);
+      if (doneRef.current) return;
+      if (totalLives !== null) {
+        if (leftRef.current <= 0) return;
+        leftRef.current -= 1;
+        setLeft(leftRef.current);
+      }
       setOuch((o) => {
         const n = (o?.n ?? -1) + 1;
         return { line: line ?? MISTAKE_LINES[n % MISTAKE_LINES.length]!, n };
       });
-      if (leftRef.current === 0) {
+      if (totalLives !== null && leftRef.current === 0) {
         setHintState(null);
         setOutLine(OUT_LINES[Math.floor(Math.random() * OUT_LINES.length)]!);
       }
@@ -239,9 +254,11 @@ export function ExtraGameHost({ config, reduced, media, onComplete, onSkip, onRe
       {config.title && <h3 className={shared.gameTitle}>{config.title}</h3>}
       {(config.intro ?? text[INTRO[config.type]]) && <p className={shared.gameIntro}>{config.intro ?? text[INTRO[config.type]]}</p>}
 
-      {totalLives !== null && (
+      {(totalLives !== null || TALKS_BACK.has(config.type)) && (
         <div className={styles.status}>
-          <Hearts left={left} total={totalLives} label={fillText(text.livesLeft, { left, total: totalLives })} />
+          {totalLives !== null && (
+            <Hearts left={left} total={totalLives} label={fillText(text.livesLeft, { left, total: totalLives })} />
+          )}
           <p key={ouch?.n} className={styles.ouch} aria-live="polite" data-testid="ouch">
             {ouch && !outLine ? ouch.line : null}
           </p>

@@ -29,7 +29,7 @@ Twenty-four extra activities, built separately from the six original games, whic
 | `flip-book` | A memory book of photo pages and captions with a sealed last page | The seal is opened |
 | `find-it` | Find the listed things in a busy love-themed bedroom; nothing is highlighted | Everything is found |
 
-Every game has Play again. The first fifteen have Skip to message at once, and no timers, lives or ways to fail. The twelve newer or reworked games (escape room, tarot, whack-a-mole, vault and the eight newest) show Skip only after 5 minutes of play, and all of them but tarot and the flip book have hearts (`lives`, 1–9): a mistake costs one, and with none left, Try again restarts the game. The letter, cassette, newspaper, bouquet, crossword and flip book stay usable after they are done, so they can be re-read or replayed.
+Every game has Play again. The first fifteen have Skip to message at once, and no timers, lives or ways to fail. The twelve newer or reworked games (escape room, tarot, whack-a-mole, vault and the eight newest) show Skip only after 3 minutes of play. Whack-a-mole and the vault have hearts (`lives`, 1–9): a mistake costs one, and with none left, Try again restarts the game. The others answer a mistake with a funny line and nothing more. The letter, cassette, newspaper, bouquet, crossword and flip book stay usable after they are done, so they can be re-read or replayed.
 
 ## On a calendar day
 
@@ -65,21 +65,21 @@ Every game accepts `title`, `intro` and `text` (overrides for any button or labe
 | `spin-wheel` | `slices`: 3–10 of `{ label, result }`, labels up to 24 characters, in landing order · `decoys`: up to 6 labels that never win ([]) |
 | `love-quiz` | `questions`: 3–12, each either `{ kind: choice, question, options: 2–4 of { label, reply? }, correct? }` or `{ kind: yes-no, question, no, pleas, yesReply? }` · `final { title, message }`. `no` is `run`, `plead`, `shrink` or `same` (run); `pleas` is 1–8 lines (five built in); `correct` counts from 0 |
 | `newspaper` | `masthead` (The Daily Mistletoe) · `edition` (Special Christmas edition) · `price` (Priceless) · `date` · `headline` · `subhead` · `articles`: 1–3 of `{ headline, body }` · `photo { file, alt, caption? }` · `stopPress { title (Stop press), message }` |
-| `escape-room` | `locks`: 2–9 of `{ object, kind, prompt, clue, reward?, gives?, needs? }` plus `answers` (kind `answer`), `code` 3–4 digits (`dial`), `steps` 3–6 (`order`) or `options` + `correct` (`choice`) · `door { needs?, title?, message }` · `lives` (5). `object` is one of `record-player`, `music-box`, `photo-frame`, `ring-box`, `perfume`, `diary`, `roses`, `letters`, `teddy`, each once; items are `key`, `tiny-key`, `record`, `love-note`, `gem`, each given once; the room must be finishable |
+| `escape-room` | `locks`: 2–9 of `{ object, kind, prompt, clue, reward?, gives?, needs? }` plus `answers` (kind `answer`), `code` 3–4 digits (`dial`), `steps` 3–6 (`order`) or `options` + `correct` (`choice`) · `door { needs?, title?, message }`. `object` is one of `record-player`, `music-box`, `photo-frame`, `ring-box`, `perfume`, `diary`, `roses`, `letters`, `teddy`, each once; items are `key`, `tiny-key`, `record`, `love-note`, `gem`, each given once; the room must be finishable |
 | `tarot` | `reader` (Madame Mistletoe) · `greeting` · `positions` 1–5 (Past, Present, Future) · `endings` per theme (`passion`, `comfort`, `mischief`, `destiny`) · `deck`: 6–30 of `{ name, symbol, theme, readings 1–5 }` (24 built in) · `closing`. `symbol` is one of `heart`, `moon`, `sun`, `star`, `key`, `dove`, `candle`, `rose`, `ring`, `snowflake` |
 | `bouquet` | `flowers`: 3–9 of `{ flower, colour?, meaning?, message }` · `note` (shown once every tag is read). `flower` is one of `rose`, `tulip`, `sunflower`, `lily`, `daisy`, `peony`, `carnation`, `lavender`, `forget-me-not`, each with a built-in meaning that `meaning` replaces; `colour` is `red`, `pink`, `white`, `yellow`, `purple`, `blue` or `peach` |
 | `crossword` | `words`: 4–12 of `{ answer, clue }` in sentence order; answers are 2–12 letters, letters only · `sentence` (optional template using `{1}`…`{n}`) · `afterword` |
 | `fortune-cookies` | `fortunes`: 3–12 of `{ text, lucky? }` in order · `jarLabel` (Fortunes) |
 | `whack-a-mole` | `photos`: 3–9 of `{ file, alt, message }` · `speed`: `gentle`, `normal` or `lively` (gentle) · `rounds` 1–5 (3) · `decoys` (true) · `lives` (5) |
 | `password-vault` | `layers`: 1–6 of `{ question, answers, clue }` · `password { clue, answers }` · `penalties` of `{ question, answers }` (five built in; `[]` for none) · `message { title (Unlocked), body }` · `lives` (3) |
-| `guess-word` | `word` 4–7 letters · `clue` · `reveal` · `lives` (6, one row each) |
-| `word-search` | `words`: 4–10 of `{ word (3–10 letters), line? }` · `secret` (fills the spare squares) · `size` 8–12 (smallest that fits) · `lives` (5) |
-| `decode-thoughts` | `thoughts`: 3–14 of `{ word, scramble?, picture? (1–3), also?, wrong? }` · `reveal` · `lives` (3). Pictures: `eye`, `ewe`, `bee`, `tea`, `sea`, `pear`, `knot`, `deer`, `heart`, `leaf`, `can`, `log`, `moon`, `ring`, `sun`, `rose` |
-| `wish-stars` | `wishes` 3–12 · `fakes` 0–4 (3) · `ending` · `lives` (3) |
-| `constellations` | `constellations`: 1–4 of `{ shape, name?, message }` · `fillers` 0–6 (4) · `lives` (5). Shapes: `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house`, `arrow` |
-| `maze` | `gates`: 1–4 of `{ object, line?, effect? }` · `size` `small`/`medium`/`large` (medium) · `traps` 0–4 (2) · `ending` · `lives` (3). Objects: `cat`, `snowman`, `laundry`, `puppy`, `reindeer`, `mistletoe`, `cake`, `gift`; effects `shuffle`, `flip`, `fog` |
+| `guess-word` | `word` 4–7 letters · `clue` · `reveal` (unlimited guesses) |
+| `word-search` | `words`: 4–10 of `{ word (3–10 letters), line? }` · `secret` (fills the spare squares) · `size` 8–12 (smallest that fits) |
+| `decode-thoughts` | `thoughts`: 3–14 of `{ word, scramble?, picture? (1–3), also?, wrong? }` · `reveal`. Pictures: `eye`, `ewe`, `bee`, `tea`, `sea`, `pear`, `knot`, `deer`, `heart`, `leaf`, `can`, `log`, `moon`, `ring`, `sun`, `rose` |
+| `wish-stars` | `wishes` 3–12 · `fakes` 0–4 (3) · `ending` |
+| `constellations` | `constellations`: 1–4 of `{ shape, name?, message }` · `fillers` 0–6 (4). Shapes: `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house`, `arrow` |
+| `maze` | `gates`: 1–4 of `{ object, line?, effect? }` · `size` `small`/`medium`/`large` (medium) · `traps` 0–4 (2) · `ending`. Objects: `cat`, `snowman`, `laundry`, `puppy`, `reindeer`, `mistletoe`, `cake`, `gift`; effects `shuffle`, `flip`, `fog` |
 | `flip-book` | `cover { title, subtitle? }` · `pages`: 2–16 of `{ file, alt, caption?, date? }` · `seal { title (Sealed until now), message }` |
-| `find-it` | `items`: 4–8 of `{ item, line? }` · `lives` (5). Items: `love-letter`, `ring-box`, `heart-mug`, `teddy`, `rose`, `perfume`, `polaroid`, `heart-sock`, `lipstick`, `chocolates`, `key`, `earring`, `headphones`, `cat` |
+| `find-it` | `items`: 4–8 of `{ item, line? }`. Items: `love-letter`, `ring-box`, `heart-mug`, `teddy`, `rose`, `perfume`, `polaroid`, `heart-sock`, `lipstick`, `chocolates`, `key`, `earring`, `headphones`, `cat` |
 
 Photos: .jpg .jpeg .png .webp .avif. The jigsaw crops photos to fill the board, as `object-fit: cover` does; so do the newspaper photo, the whack-a-mole frames and the flip-book pages.
 
@@ -112,7 +112,7 @@ The browser tests start the built app on port 3200 with `EXTRA_GAMES_PREVIEW=on`
 - all four themes and reduced motion, with no sideways scrolling, 44 px targets and readable text;
 - that the audio really plays;
 - that the preview media route serves only referenced files;
-- for the later games (`tests/extra-games/more.spec.ts`): the wheel's landing order and decoys, the quiz's "No" never counting, wrong answers and door codes, the vault's lamps, the crossword's checking and sentence, and whack-a-mole rounds and coal, the vault's penalties, hearts and Try again, the 5-minute Skip, and a full solve of every newer game.
+- for the later games (`tests/extra-games/more.spec.ts`): the wheel's landing order and decoys, the quiz's "No" never counting, wrong answers and door codes, the vault's lamps, the crossword's checking and sentence, and whack-a-mole rounds and coal, the vault's penalties, hearts and Try again, funny lines without hearts, the 3-minute Skip, and a full solve of every newer game.
 
 `npm run check` already covers the unit tests, typecheck and lint for these files.
 

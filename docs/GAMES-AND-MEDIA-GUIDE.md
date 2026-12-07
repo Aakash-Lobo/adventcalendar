@@ -675,7 +675,7 @@ game:
 
 ### Hearts and Skip in the newer games
 
-The escape room, whack-a-mole, password vault, guess my word, word search, decode my thoughts, make a wish, connect our stars and the maze come with **hearts** (`lives:`, 1 to 9). A wrong answer or wrong tap costs one heart, with a funny line. With no hearts left, **Try again** restarts that game; nothing is lost from the calendar. In these games, and in tarot, find it and the flip book, **Skip to message** appears only after 5 minutes of play, so the game gets a fair go first.
+Whack-a-mole and the password vault come with **hearts** (`lives:`, 1 to 9). A mistake costs one heart, with a funny line. With no hearts left, **Try again** restarts that game; nothing is lost from the calendar. The other newer games have no hearts: a mistake just gets a funny line. In all twelve newer or reworked games (the escape room, tarot, whack-a-mole, the password vault and the eight below them), **Skip to message** appears only after 3 minutes of play, so the game gets a fair go first.
 
 ### Escape room (`escape-room`)
 
@@ -685,7 +685,6 @@ One love-themed room. Each puzzle sits on an object. Some give a reward (one cha
 game:
   type: escape-room
   title: "Escape the room"
-  lives: 5
   locks:
     - object: photo-frame
       kind: answer
@@ -729,7 +728,6 @@ game:
 | `reward` | Optional. **One** letter or digit. The rewards, in the order the locks are listed, make the door code. |
 | `gives`, `needs` | Optional items: `key`, `tiny-key`, `record`, `love-note` or `gem`. A lock that `needs` an item stays padlocked until that item is used on it. Each item can be given only once, and the validator checks the room can be finished. |
 | `door` | **Required.** `message`, optional `title`, and an optional `needs` item. |
-| `lives` | Optional, default 5. Wrong answers and wrong items cost a heart. |
 
 ---
 
@@ -914,7 +912,7 @@ game:
 
 ### Guess my word (`guess-word`)
 
-Guess a romantic word of 4 to 7 letters. Gold tiles are in the right spot, rose tiles are in the word but elsewhere. There's one row per heart.
+Guess a romantic word of 4 to 7 letters. Gold tiles are in the right spot, rose tiles are in the word but elsewhere. Guesses are unlimited.
 
 ```yaml
 game:
@@ -922,7 +920,6 @@ game:
   word: "CANDLE"
   clue: "It glows on our table."
   reveal: "Like you, it makes every evening warmer."
-  lives: 6
 ```
 
 | Setting | Rules |
@@ -930,18 +927,16 @@ game:
 | `word` | **Required.** 4 to 7 letters. |
 | `clue` | **Required.** Shown by Hint. |
 | `reveal` | **Required.** What you say once it's guessed. |
-| `lives` | Optional, default 6 (one row each). |
 
 ---
 
 ### Word search (`word-search`)
 
-Your words hidden in a letter grid, in any direction. Each found word can show a funny line, and the leftover letters spell a secret sentence. Marking a line that isn't a word costs a heart.
+Your words hidden in a letter grid, in any direction. Each found word can show a funny line, and the leftover letters spell a secret sentence. Marking a line that isn't a word gets a funny line.
 
 ```yaml
 game:
   type: word-search
-  lives: 5
   words:
     - word: "MISTLETOE"
       line: "You owe me one under this."
@@ -956,18 +951,16 @@ game:
 | `words` | **Required.** 4 to 10, each a `word` of 3 to 10 letters with an optional `line`. |
 | `secret` | **Required.** Its letters fill the spare squares, in reading order. The validator says if it's too long for the grid. |
 | `size` | Optional, 8 to 12. Left out, the smallest grid that fits is used. |
-| `lives` | Optional, default 5. |
 
 ---
 
 ### Decode my thoughts (`decode-thoughts`)
 
-A sentence, revealed one thought at a time. A thought is a plain word, a scrambled word to tap back into order, or 1 to 3 pictures that sound like the word ("picture sums": bee + leaf = believe). A wrong decode costs a heart.
+A sentence, revealed one thought at a time. A thought is a plain word, a scrambled word to tap back into order, or 1 to 3 pictures that sound like the word ("picture sums": bee + leaf = believe). A wrong decode gets a funny line.
 
 ```yaml
 game:
   type: decode-thoughts
-  lives: 3
   thoughts:
     - word: "I"
       picture: [eye]
@@ -988,19 +981,17 @@ game:
 | `also` | Optional other answers you'd accept. |
 | `wrong` | Optional funny line for a wrong decode. |
 | `reveal` | **Required.** What you say once it's decoded. |
-| `lives` | Optional, default 3. |
 
 ---
 
 ### Make a wish (`wish-stars`)
 
-A night sky. Each real star holds a wish or compliment, revealed as it shoots away. Planes, satellites and fireflies are mixed in, and tapping one costs a heart.
+A night sky. Each real star holds a wish or compliment, revealed as it shoots away. Planes, satellites and fireflies are mixed in, and tapping one gets a funny line.
 
 ```yaml
 game:
   type: wish-stars
   fakes: 3
-  lives: 3
   wishes:
     - "That you never stop laughing at my jokes."
     - "That your coffee is always the right temperature."
@@ -1013,19 +1004,17 @@ game:
 | `wishes` | **Required.** 3 to 12. |
 | `fakes` | Optional, 0 to 4 (default 3). |
 | `ending` | **Required.** What you say when every wish is made. |
-| `lives` | Optional, default 3. |
 
 ---
 
 ### Connect our stars (`constellations`)
 
-Join the stars to draw a built-in shape; once it's drawn, its message appears. Loose stars are mixed in, and a line that doesn't belong costs a heart.
+Join the stars to draw a built-in shape; once it's drawn, its message appears. Loose stars are mixed in, and a line that doesn't belong gets a funny line.
 
 ```yaml
 game:
   type: constellations
   fillers: 4
-  lives: 5
   constellations:
     - shape: heart
       message: "This one has been there since we met."
@@ -1039,20 +1028,18 @@ game:
 | `constellations` | **Required.** 1 to 4, one after another, each a `shape` and a `message`, with an optional `name`. |
 | `shape` | `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house` or `arrow`. |
 | `fillers` | Optional, 0 to 6 loose stars (default 4). |
-| `lives` | Optional, default 5. |
 
 ---
 
 ### Find your way to me (`maze`)
 
-A maze to walk through to you. Objects stand in its gates and can't be avoided; each one says something funny and changes the maze: `shuffle` rearranges the rest, `flip` mirrors it, `fog` puts the lights out. Hidden traps in dead ends cost a heart.
+A maze to walk through to you. Objects stand in its gates and can't be avoided; each one says something funny and changes the maze: `shuffle` rearranges the rest, `flip` mirrors it, `fog` puts the lights out. Hidden traps in dead ends have funny lines of their own.
 
 ```yaml
 game:
   type: maze
   size: medium
   traps: 2
-  lives: 3
   gates:
     - object: cat
     - object: mistletoe
@@ -1068,7 +1055,6 @@ game:
 | `size` | Optional: `small`, `medium` (default) or `large`. |
 | `traps` | Optional, 0 to 4 per section (default 2). |
 | `ending` | **Required.** What you say when they reach you. |
-| `lives` | Optional, default 3. |
 
 ---
 
@@ -1105,12 +1091,11 @@ game:
 
 ### Find it in the bedroom (`find-it`)
 
-A busy, love-themed bedroom full of things. Your partner finds the ones on the list; nothing is highlighted, and Hint gives a clue. Tapping a look-alike costs a heart.
+A busy, love-themed bedroom full of things. Your partner finds the ones on the list; nothing is highlighted, and Hint gives a clue. Tapping a look-alike gets a funny line.
 
 ```yaml
 game:
   type: find-it
-  lives: 5
   items:
     - item: love-letter
       line: "You found it. Yes, I rewrote it four times."
@@ -1123,7 +1108,6 @@ game:
 |---|---|
 | `items` | **Required.** 4 to 8, each an `item` with an optional `line` shown when it's found. |
 | `item` | `love-letter`, `ring-box`, `heart-mug`, `teddy`, `rose`, `perfume`, `polaroid`, `heart-sock`, `lipstick`, `chocolates`, `key`, `earring`, `headphones` or `cat`. |
-| `lives` | Optional, default 5. |
 
 ---
 

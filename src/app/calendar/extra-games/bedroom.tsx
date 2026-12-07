@@ -10,8 +10,8 @@ import { heartPath } from "../../scene/heart";
  * and a dresser full of small things, and clutter on the floor.
  *
  * Every tappable thing has an id; `find` marks the ones that can be put on
- * the list. Furniture answers a tap without costing a heart; small decoys
- * that look like the real thing do cost one.
+ * the list. Furniture and small decoys that look like the real thing
+ * answer a tap with a line.
  */
 
 export const ROOM_W = 400;
@@ -666,7 +666,7 @@ export const THINGS: Thing[] = [
     id: "heart-pillow",
     x: 175,
     y: 166,
-    line: "A heart-shaped pillow. Cute! But not on the list. Heart lost, ironically.",
+    line: "A heart-shaped pillow. Cute! But not on the list. Ironic, I know.",
     art: <path d={heartPath(175, 167, 20)} fill="#d8505f" stroke="#a83a48" strokeWidth="0.8" />,
   },
   {

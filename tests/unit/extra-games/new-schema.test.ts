@@ -10,14 +10,14 @@ const fieldsOf = (input: unknown) => {
 const page = (file: string) => ({ file, alt: "x" });
 
 describe("newest extra-game schemas", () => {
-  it("fill in hearts and other defaults", () => {
-    expect(extraGameConfigSchema.parse({ type: "guess-word", word: "heart" })).toMatchObject({ lives: 6 });
+  it("fill in hearts (whack-a-mole and the vault only) and other defaults", () => {
+    expect(extraGameConfigSchema.parse({ type: "guess-word", word: "heart" })).not.toHaveProperty("lives");
     expect(
       extraGameConfigSchema.parse({ type: "wish-stars", wishes: ["a", "b", "c"] }),
-    ).toMatchObject({ lives: 3, fakes: 3 });
+    ).toMatchObject({ fakes: 3 });
     expect(
       extraGameConfigSchema.parse({ type: "maze", gates: [{ object: "cat" }] }),
-    ).toMatchObject({ size: "medium", traps: 2, lives: 3 });
+    ).toMatchObject({ size: "medium", traps: 2 });
     expect(
       extraGameConfigSchema.parse({
         type: "password-vault",
@@ -35,7 +35,8 @@ describe("newest extra-game schemas", () => {
   it("reject bad values with the field path", () => {
     expect(fieldsOf({ type: "guess-word", word: "hi" })).toEqual(["word"]);
     expect(fieldsOf({ type: "guess-word", word: "sweet heart" })).toEqual(["word"]);
-    expect(fieldsOf({ type: "guess-word", word: "heart", lives: 0 })).toEqual(["lives"]);
+    // Only whack-a-mole and the vault take hearts.
+    expect(fieldsOf({ type: "guess-word", word: "heart", lives: 3 })).toEqual([""]);
     expect(fieldsOf({ type: "word-search", words: [{ word: "one" }, { word: "two" }, { word: "six" }] })).toEqual(["words"]);
     expect(fieldsOf({ type: "word-search", words: ["aa", "bbb", "ccc", "ddd"].map((word) => ({ word })) })).toEqual(["words.0.word"]);
     expect(fieldsOf({ type: "word-search", words: ["one", "one", "two", "six"].map((word) => ({ word })) })).toEqual(["words"]);

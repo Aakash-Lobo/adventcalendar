@@ -20,12 +20,11 @@ const WRONG = [
 
 /**
  * Guess my word: type a guess of the right length; each letter is marked
- * gold (right spot), rose (in the word) or plain (not in it). Every wrong
- * guess costs a heart; the rows are the hearts.
+ * gold (right spot), rose (in the word) or plain (not in it). Guesses are
+ * unlimited: the board starts with six rows and grows as needed.
  */
 export function GuessWord({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"guess-word">) {
   const word = config.word.toUpperCase();
-  const rows = config.lives;
   const id = useId();
   const [guesses, setGuesses] = useState<string[]>([]);
   const [value, setValue] = useState("");
@@ -33,6 +32,7 @@ export function GuessWord({ config, text, reduced, setHint, mistake, onComplete 
   const [clueShown, setClueShown] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const solved = guesses.at(-1) === word;
+  const rows = Math.max(6, guesses.length + (solved ? 0 : 1));
 
   useEffect(() => inputRef.current?.focus({ preventScroll: true }), []);
   useEffect(() => {

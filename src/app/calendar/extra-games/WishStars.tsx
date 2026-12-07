@@ -42,7 +42,7 @@ const star = (r: number) =>
 /**
  * Make a wish: a sky of stars, each holding a wish (a compliment). Tap one
  * and it streaks away as a shooting star, leaving its wish behind. Some
- * things that twinkle aren't stars; tapping those costs a heart.
+ * things that twinkle aren't stars; tapping those gets a funny line.
  */
 export function WishStars({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"wish-stars">) {
   const [spots] = useState<Spot[]>(() => {

@@ -1,13 +1,12 @@
 # Find your way to me — 1 to 4 objects stand in the maze's gates; you can't avoid them.
 # Objects: cat, snowman, laundry, puppy, reindeer, mistletoe, cake, gift.
 # effect: shuffle (the rest of the maze rearranges), flip (it mirrors), fog (the lights go out).
-# Leave out `line` and `effect` for the built-in ones. Hidden traps in dead ends cost a heart.
+# Leave out `line` and `effect` for the built-in ones. Hidden traps in dead ends have funny lines.
 # size: small, medium or large. traps: 0–4 per section.
 type: maze
 title: "Find your way to me"
 size: medium
 traps: 2
-lives: 3
 gates:
   - object: cat
   - object: mistletoe
