@@ -72,10 +72,10 @@ function SweaterDrawing({ className }: { className?: string }) {
   );
 }
 
-/** A round little capybara with a banana on its head, drooling a bit. Drawn from the creator's own doodle, so it keeps the doodle's dark outline and colours instead of the letter's ink. */
+/** A round little capybara, fast asleep and drooling, with a banana sliding off its head. Drawn from the creator's own doodle, so it keeps the doodle's dark outline and colours instead of the letter's ink. */
 function CapybaraDrawing({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 84 98" role="img" aria-label="A drawing of a capybara with a banana on its head" data-testid="drawing-capybara">
+    <svg className={className} viewBox="0 0 84 98" role="img" aria-label="A drawing of a sleepy capybara with a banana on its head" data-testid="drawing-capybara">
       <g stroke="#2b1d14" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         {/* body, arms and feet, behind the head */}
         <path fill="#c4844a" d="M25 68 20 75q-2.5 5 2 6.5l3.5-1L26.5 91q.5 3 4 3h23q3.5 0 4-3l1-10.5 3.5 1q4.5-1.5 2-6.5L59 68z" />
@@ -89,17 +89,16 @@ function CapybaraDrawing({ className }: { className?: string }) {
         {/* head and the big muzzle */}
         <path fill="#c4844a" d="M42 21C24 21 10 32 10 48c0 15 12 24 32 24s32-9 32-24c0-16-14-27-32-27z" />
         <path fill="#94471c" stroke="none" d="M41 30c-9 0-15 9-15 20 0 12 6 20 15 20s15-8 15-20c0-11-6-20-15-20z" />
-        {/* swirly eyes */}
-        <circle fill="none" cx="14.5" cy="45" r="2.4" />
-        <circle fill="#2b1d14" stroke="none" cx="14.7" cy="45.2" r="0.9" />
-        <circle fill="none" cx="69" cy="45" r="2.4" />
-        <circle fill="#2b1d14" stroke="none" cx="69.2" cy="45.2" r="0.9" />
+        {/* sleepy closed eyes */}
+        <path fill="none" d="M11.5 45q3 2.5 6 0M66 45q3 2.5 6 0" />
         {/* nose, mouth and a little drool */}
         <path fill="#2b1d14" d="M38.5 68.5q2-1.2 4 0-2 1.6-4 0z" />
         <path fill="none" d="M29 70.5q12 1.2 24-.3" />
-        <path fill="#d6ecf5" strokeWidth="1.2" d="M46 71q2.5-.6 5-.4.5 3-1 4.5-1-1.5-1.5-.2-1.4 1-2.5-1z" />
-        {/* the banana */}
-        <path fill="#f9d34a" d="M23 19c0-4.5 5.5-6.5 13-6.5 7 0 12.5.8 16.5-1 2-1 2.3-3 2.2-5-.2-3 3-4.2 6.3-3.6 4.2.8 6.8 3.6 5.8 6.8-1 3-4.2 4.6-9.3 6.2-7 2.3-14.5 4.1-22.5 4.1-6.5 0-12-.5-12-1z" />
+        <path fill="#d6ecf5" strokeWidth="1.2" d="M45 71q3-.6 6.5-.3.8 5-1.2 7.5-1.3-2.5-2-.6-2 1.5-3.3-1.6z" />
+        {/* the banana, sliding off */}
+        <path fill="#f9d34a" transform="translate(0 2.5) rotate(-9 44 13)" d="M23 19c0-4.5 5.5-6.5 13-6.5 7 0 12.5.8 16.5-1 2-1 2.3-3 2.2-5-.2-3 3-4.2 6.3-3.6 4.2.8 6.8 3.6 5.8 6.8-1 3-4.2 4.6-9.3 6.2-7 2.3-14.5 4.1-22.5 4.1-6.5 0-12-.5-12-1z" />
+        {/* zzz */}
+        <path fill="none" strokeWidth="1.4" d="M74 26h5l-5 5h5M78 17h3.5l-3.5 3.5h3.5" />
       </g>
     </svg>
   );
