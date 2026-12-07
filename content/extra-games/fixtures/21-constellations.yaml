@@ -1,0 +1,11 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Shapes: heart, ring, key, dove, crown, cup, house, arrow. 1–4 constellations.
+type: constellations
+title: "Connect our stars"
+fillers: 3
+constellations:
+  - shape: house
+    message: "A sample message for the house."
+  - shape: heart
+    name: "The Sample Heart"
+    message: "A sample message for the heart."

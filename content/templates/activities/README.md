@@ -31,13 +31,21 @@ blank file for that day), then:
 | `spin-wheel-game.md` | A "random" wheel that lands on your slices in order, then the message |
 | `love-quiz-game.md` | Funny and romantic questions where "No" can't be chosen, then the message |
 | `newspaper-game.md` | A special-edition newspaper with a stop-press note inside (optional photo), then the message |
-| `escape-room-game.md` | A cozy room of riddles; each answer gives part of the door code, then the message |
-| `tarot-game.md` | A fortune-teller whose cards always come out in your order, then the message |
+| `escape-room-game.md` | A love-themed room of puzzles (answers, dials, orders, choices) with things to pocket and use; hearts at stake; then the message |
+| `tarot-game.md` | A fortune-teller who draws a random flirty reading from a built-in deck, then the message |
 | `bouquet-game.md` | A bouquet where each flower's tag has your message, then the day's message |
 | `crossword-game.md` | A crossword built from your answers, which make a sentence, then the message |
 | `fortune-cookies-game.md` | A jar of cookies with your fortunes in order, the last one golden, then the message |
-| `whack-a-mole-game.md` | Your photos pop up; bop each one for its message, then the day's message |
-| `password-vault-game.md` | Answer each lock and a password to open a vault, then the message |
+| `whack-a-mole-game.md` | Your photos pop up, round after round, faster each time; points, coal decoys and hearts; then the day's message |
+| `password-vault-game.md` | Answer each lock and a password to open a vault; wrong answers add penalty locks and cost hearts; then the message |
+| `guess-word-game.md` | Guess a 4–7 letter word; one row per heart, then the message |
+| `word-search-game.md` | Find your words in a letter grid; the leftover letters spell a secret, then the message |
+| `decode-thoughts-game.md` | A thought bubble of scrambled words and picture clues that decode into a sentence, then the message |
+| `wish-stars-game.md` | Tap stars to send them shooting, each with a wish; planes and satellites cost a heart; then the message |
+| `constellations-game.md` | Join the stars into built-in constellations, each revealing a message, then the day's message |
+| `maze-game.md` | A maze to reach you, with unavoidable objects that change it and hidden traps, then the message |
+| `flip-book-game.md` | A memory book of your photos with captions and a sealed last page, then the message |
+| `find-it-game.md` | Find things in a busy love-themed bedroom; look-alikes cost a heart; then the message |
 
 Games are always followed by the day's message, and can be skipped. See
 `docs/CREATOR-GUIDE.md` for every field.

@@ -1,0 +1,20 @@
+# Neutral sample — replace in content/private/extra-games/.
+# 2–16 pages, each a photo with an optional caption and date; the last page is sealed.
+type: flip-book
+title: "Flip book"
+cover:
+  title: "A sample book"
+  subtitle: "Neutral fixture"
+pages:
+  - file: fixture-memory-a.png
+    alt: "Gold heart"
+    caption: "A sample caption."
+    date: "1 January"
+  - file: fixture-memory-b.png
+    alt: "Ivory circle"
+    caption: "Another sample caption."
+  - file: fixture-memory-c.png
+    alt: "Gold diamond"
+    date: "2 February"
+seal:
+  message: "The sealed sample message."

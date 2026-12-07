@@ -1,0 +1,11 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Things: love-letter, ring-box, heart-mug, teddy, rose, perfume, polaroid, heart-sock,
+# lipstick, chocolates, key, earring, headphones, cat. 4–8 of them.
+type: find-it
+title: "Find it in the bedroom"
+items:
+  - item: heart-mug
+  - item: teddy
+    line: "A sample line for the teddy."
+  - item: rose
+  - item: love-letter

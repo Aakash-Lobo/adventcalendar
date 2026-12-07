@@ -275,19 +275,3 @@ export function sentenceParts(template: string | undefined, count: number): ({ t
       return m ? { word: Number(m[1]) - 1 } : { text: part };
     });
 }
-
-// ───────── Whack-a-mole ─────────
-
-export type PopState = { hit: readonly boolean[]; lastHole: number | null };
-
-/**
- * The next pop: a photo not yet found, in a hole other than the last one.
- * Only unfound photos pop, so the game always finishes. Null when all are found.
- */
-export function nextPop(state: PopState, holes: number, rand: Rand = Math.random): { hole: number; photo: number } | null {
-  const left = state.hit.flatMap((h, i) => (h ? [] : [i]));
-  if (!left.length) return null;
-  const photo = left[Math.floor(rand() * left.length)] ?? left[0] ?? 0;
-  const free = Array.from({ length: holes }, (_, i) => i).filter((h) => h !== state.lastHole);
-  return { hole: free[Math.floor(rand() * free.length)] ?? 0, photo };
-}

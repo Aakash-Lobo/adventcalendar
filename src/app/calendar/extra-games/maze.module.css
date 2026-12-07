@@ -1,0 +1,165 @@
+/* Find your way to me: gold hedge walls on a cabinet-green floor, a heart for you, a little figure for me. */
+
+.maze {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.board {
+  display: block;
+  width: min(100%, 400px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgb(20 12 4 / 0.28);
+}
+
+.board:focus-visible {
+  outline: 3px solid var(--content-accent);
+  outline-offset: 3px;
+}
+
+.floor {
+  fill: var(--cabinet-deep);
+  stroke: var(--trim);
+  stroke-width: 2;
+}
+
+.walls {
+  fill: none;
+  stroke: var(--trim-highlight);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.crumb {
+  fill: var(--trim-highlight);
+  opacity: 0.35;
+}
+
+.sprung {
+  stroke: #e07a8a;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.object {
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% { translate: 0 -1.5px; }
+}
+
+.dark { fill: #2a2220; }
+.eye { fill: #1a1210; }
+.object .dark ~ .eye { fill: #f2e26a; }
+.stroke { fill: none; stroke: #f6ead0; stroke-width: 1.4; stroke-linecap: round; }
+.snow { fill: #fbfdff; stroke: #c8d4de; stroke-width: 0.8; }
+.carrot { stroke: #f08a2a; stroke-width: 1.8; stroke-linecap: round; }
+.cloth { fill: #c9a6d8; stroke: #8a6aa0; stroke-width: 0.8; }
+.tan { fill: #d9a36a; stroke: #8a5a2a; stroke-width: 0.8; }
+.ear { fill: #8a5a2a; stroke: #5a3a1a; stroke-width: 0.8; }
+.leaf { fill: #4f9a5a; }
+.berry { fill: #fff; stroke: #c8d4de; stroke-width: 0.5; }
+.icing { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.giftBox { fill: #b8323f; }
+.ribbon { fill: none; stroke: var(--trim-highlight); stroke-width: 1.8; }
+
+.me {
+  animation: wave 1.8s ease-in-out infinite;
+}
+
+@keyframes wave {
+  50% { rotate: -6deg; }
+}
+
+.meHead { fill: #f2d6b9; stroke: var(--trim); stroke-width: 0.8; }
+.meBody { fill: var(--cabinet-surface); stroke: var(--trim); stroke-width: 0.8; }
+.meHeart { fill: #d8505f; animation: beat 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes beat {
+  50% { scale: 1.25; }
+}
+
+.you {
+  transition: transform 140ms ease-out;
+}
+
+.youHeart {
+  fill: #d8505f;
+  stroke: #fff6d6;
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+
+.fog {
+  fill: #07050a;
+  opacity: 0.92;
+}
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 4px;
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+}
+
+.pad > button {
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.up { grid-area: up; }
+.left { grid-area: left; }
+.right { grid-area: right; }
+.down { grid-area: down; }
+
+.news {
+  min-height: 3em;
+  max-width: 40ch;
+  margin: 0;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--content-accent);
+}
+
+.news span {
+  display: inline-block;
+  animation: rise 420ms ease-out both;
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 6px; }
+}
+
+[data-reduced] .object,
+[data-reduced] .me,
+[data-reduced] .meHeart,
+[data-reduced] .news span {
+  animation: none;
+}
+
+[data-reduced] .you {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .object,
+  .me,
+  .meHeart,
+  .news span {
+    animation: none;
+  }
+
+  .you {
+    transition: none;
+  }
+}

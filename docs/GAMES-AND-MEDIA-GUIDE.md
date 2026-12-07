@@ -230,7 +230,7 @@ Old files stay in storage after you stop using them, but your partner can't see 
 
 | Setting | Meaning |
 |---|---|
-| `type` | **Required.** Which game it is: `memory`, `trivia`, `word`, `hidden`, `picture`, `tree`, `letter`, `cassette`, `jigsaw`, `photo-memory`, `loves-me`, `love-calculator`, `spin-wheel`, `love-quiz`, `newspaper`, `escape-room`, `tarot`, `bouquet`, `crossword`, `fortune-cookies`, `whack-a-mole` or `password-vault`. |
+| `type` | **Required.** Which game it is: `memory`, `trivia`, `word`, `hidden`, `picture`, `tree`, `letter`, `cassette`, `jigsaw`, `photo-memory`, `loves-me`, `love-calculator`, `spin-wheel`, `love-quiz`, `newspaper`, `escape-room`, `tarot`, `bouquet`, `crossword`, `fortune-cookies`, `whack-a-mole`, `password-vault`, `guess-word`, `word-search`, `decode-thoughts`, `wish-stars`, `constellations`, `maze`, `flip-book` or `find-it`. |
 | `title` | Optional heading for the game, e.g. `"How well do you know us?"`. |
 | `intro` | Optional instructions shown above the game. Leave it out for the default wording. |
 
@@ -260,6 +260,14 @@ Old files stay in storage after you stop using them, but your partner can't see 
 | Fortune cookies | `fortune-cookies` | `fortune-cookies-game.md` | None |
 | Whack-a-mole | `whack-a-mole` | `whack-a-mole-game.md` | 3 to 9 photos |
 | Password vault | `password-vault` | `password-vault-game.md` | None |
+| Guess my word | `guess-word` | `guess-word-game.md` | None |
+| Word search | `word-search` | `word-search-game.md` | None |
+| Decode my thoughts | `decode-thoughts` | `decode-thoughts-game.md` | None |
+| Make a wish | `wish-stars` | `wish-stars-game.md` | None |
+| Connect our stars | `constellations` | `constellations-game.md` | None |
+| Find your way to me | `maze` | `maze-game.md` | None |
+| Flip book | `flip-book` | `flip-book-game.md` | 2 to 16 photos |
+| Find it in the bedroom | `find-it` | `find-it-game.md` | None |
 
 **Built-in pictures** (no files needed), for memory and picture puzzle:
 `heart-ornament`, `candle`, `gift`, `snowflake`, `dove`, `heart-tree`, `bell`, `mistletoe`, `winter-village`.
@@ -665,72 +673,88 @@ game:
 
 ---
 
+### Hearts and Skip in the newer games
+
+The escape room, whack-a-mole, password vault, guess my word, word search, decode my thoughts, make a wish, connect our stars and the maze come with **hearts** (`lives:`, 1 to 9). A wrong answer or wrong tap costs one heart, with a funny line. With no hearts left, **Try again** restarts that game; nothing is lost from the calendar. In these games, and in tarot, find it and the flip book, **Skip to message** appears only after 5 minutes of play, so the game gets a fair go first.
+
 ### Escape room (`escape-room`)
 
-A cozy living room. Riddles hide in objects. Each riddle solved gives one character of the door code, and the door opens on your message.
+One love-themed room. Each puzzle sits on an object. Some give a reward (one character of the door code) or an item for the pocket; some stay padlocked until the right item is used on them. The door opens on your message.
 
 ```yaml
 game:
   type: escape-room
   title: "Escape the room"
+  lives: 5
   locks:
-    - object: tree
+    - object: photo-frame
+      kind: answer
       prompt: "Where did we have our first date?"
       answers: ["Luigi's", "luigis"]
       clue: "Pizza was involved."
       reward: "2"
-    - object: clock
-      prompt: "What time do you always wake me up?"
-      answers: ["7", "seven"]
-      clue: "Too early."
+      gives: tiny-key
+    - object: ring-box
+      kind: dial
+      needs: tiny-key
+      prompt: "The day we met, as day and month."
+      code: "1402"
+      clue: "Mid-February."
+      reward: "1"
+    - object: record-player
+      kind: order
+      prompt: "Put our firsts in order."
+      steps: ["First text", "First date", "First kiss"]
+      clue: "Phones come before lips."
       reward: "4"
+    - object: roses
+      kind: choice
+      prompt: "Which flower did I bring you first?"
+      options: ["Red roses", "A cactus", "A sad dandelion"]
+      correct: 0
+      clue: "Classic."
+      gives: key
   door:
+    needs: key
     title: "You escaped!"
     message: "The code was our anniversary. Happy December."
 ```
 
 | Setting | Rules |
 |---|---|
-| `locks` | **Required.** 2 to 6. Each lock is on a different object. |
-| `object` | `tree`, `fireplace`, `gift`, `clock`, `stocking`, `window` or `bookshelf`. |
-| `prompt` | The riddle or question. |
-| `answers` | Every answer you'd accept, 1 to 8. Capitals, spaces and punctuation are ignored. |
-| `clue` | A hint your partner can ask for. |
-| `reward` | **One** letter or digit. The rewards, in order, make the door code. |
-| `door` | **Required.** `message`, and an optional `title`. |
+| `locks` | **Required.** 2 to 9 puzzles, each on a different object. |
+| `object` | `record-player`, `music-box`, `photo-frame`, `ring-box`, `perfume`, `diary`, `roses`, `letters` or `teddy`. |
+| `kind` | `answer` (typed; give `answers`, 1 to 8), `dial` (give `code`, 3 or 4 digits), `order` (give `steps`, 3 to 6, in the right order; they're shown shuffled) or `choice` (give `options` and `correct`, counting from 0). |
+| `prompt`, `clue` | The puzzle, and a hint your partner can ask for. |
+| `reward` | Optional. **One** letter or digit. The rewards, in the order the locks are listed, make the door code. |
+| `gives`, `needs` | Optional items: `key`, `tiny-key`, `record`, `love-note` or `gem`. A lock that `needs` an item stays padlocked until that item is used on it. Each item can be given only once, and the validator checks the room can be finished. |
+| `door` | **Required.** `message`, optional `title`, and an optional `needs` item. |
+| `lives` | Optional, default 5. Wrong answers and wrong items cost a heart. |
 
 ---
 
 ### Tarot (`tarot`)
 
-A candlelit fortune-teller. Whichever card your partner draws, your cards come out **in the order you list them**, each with its reading.
+A candlelit fortune-teller deals one card per position from a built-in deck of 24 flirty cards, at random, sometimes reversed. The cards' leading theme (passion, comfort, mischief or destiny), or a special pair, decides the ending. Play again deals a new reading. Every setting is optional.
 
 ```yaml
 game:
   type: tarot
   reader: "Madame Mistletoe"
-  cards:
-    - position: "Past"
-      name: "The Lost Glove"
-      symbol: moon
-      reading: "You once lost a glove and blamed me. I remember."
-    - position: "Present"
-      name: "The Warm Hands"
-      symbol: candle
-      reading: "You'll never need that glove again."
-    - position: "Future"
-      name: "The Two Hearts"
-      symbol: heart
-      reading: "Many more Decembers. Together."
+  greeting: "Sit, darling. The cards are already blushing."
+  positions: ["Past", "Present", "Future"]
+  endings:
+    destiny: "The cards agree with me: it was always you."
   closing: "The cards have spoken."
 ```
 
 | Setting | Rules |
 |---|---|
-| `cards` | **Required.** 1 to 5. Each has a `position` (e.g. "Past", up to 16 characters), a `name` (up to 28), a `symbol`, and a `reading`. |
+| `positions` | 1 to 5 names for the spread (up to 16 characters each). Default Past, Present, Future. |
+| `endings` | Your own ending for a reading led by `passion`, `comfort`, `mischief` or `destiny`. Leave any out for the built-in ones. |
+| `deck` | Your own deck instead of the built-in one: 6 to 30 cards, each with a `name`, a `symbol`, a `theme` and 1 to 5 `readings` (one is picked at random). |
 | `symbol` | `heart`, `moon`, `sun`, `star`, `key`, `dove`, `candle`, `rose`, `ring` or `snowflake`. |
-| `reader` | Optional. The fortune-teller's name. Default "Madame Mistletoe". |
-| `greeting`, `closing` | Optional. What the reader says first and last. |
+| `reader`, `greeting`, `closing` | The fortune-teller's name (default "Madame Mistletoe") and what she says first and last. |
 
 ---
 
@@ -819,12 +843,15 @@ game:
 
 ### Whack-a-mole (`whack-a-mole`)
 
-Your photos pop up from snowy burrows. Bop each one once to collect its message. Misses don't count, and there's no timer.
+Your photos pop up from snowy burrows, round after round, each round faster. Bop each photo once a round to collect its message. Streaks multiply the points, a golden photo is worth extra, and bopping a lump of coal or letting a photo escape costs a heart.
 
 ```yaml
 game:
   type: whack-a-mole
   speed: gentle
+  rounds: 3
+  decoys: true
+  lives: 5
   photos:
     - file: "whack-1.jpg"
       alt: "You in a reindeer jumper"
@@ -839,19 +866,23 @@ game:
 
 | Setting | Rules |
 |---|---|
-| `photos` | **Required.** 3 to 9, each photo used once. Each has `file`, `alt` and a `message` (up to 160 characters). |
-| `speed` | Optional: `gentle` (the default), `normal` or `lively`. |
+| `photos` | **Required.** 3 to 9. Each has `file`, `alt` and a `message` (up to 160 characters). |
+| `speed` | Optional: `gentle` (the default), `normal` or `lively`. Each round is quicker than the last. |
+| `rounds` | Optional, 1 to 5 (default 3). |
+| `decoys` | Optional, default `true`: lumps of coal pop up too. `false` leaves them out. |
+| `lives` | Optional, default 5. |
 
 ---
 
 ### Password vault (`password-vault`)
 
-A vault door with a lock for each question, then a final password. It swings open on a glowing heart and your message.
+A vault door with a lock for each question, then a final password. Every wrong answer costs a heart **and** bolts on an extra penalty question. It swings open on a glowing heart and your message.
 
 ```yaml
 game:
   type: password-vault
   title: "The vault"
+  lives: 3
   layers:
     - question: "What's my middle name?"
       answers: ["James"]
@@ -862,6 +893,9 @@ game:
   password:
     clue: "What you call me when you want something."
     answers: ["sweetheart", "sweet heart"]
+  penalties:
+    - question: "Penalty: who is the best cook in this house?"
+      answers: ["you", "me"]
   message:
     title: "Unlocked"
     body: "Everything in here is yours. So am I."
@@ -872,7 +906,224 @@ game:
 | `layers` | **Required.** 1 to 6 questions, each with a `question`, its `answers` and a `clue`. |
 | `password` | **Required.** A `clue` and its `answers`. |
 | `answers` | Every answer you'd accept, 1 to 8. Capitals, spaces and punctuation are ignored. |
+| `penalties` | Optional. Questions added one per wrong answer, each used once. Leave it out for five built-in funny ones, or write `penalties: []` for none. |
 | `message` | **Required.** `body`, and an optional `title` (default "Unlocked"). |
+| `lives` | Optional, default 3. |
+
+---
+
+### Guess my word (`guess-word`)
+
+Guess a romantic word of 4 to 7 letters. Gold tiles are in the right spot, rose tiles are in the word but elsewhere. There's one row per heart.
+
+```yaml
+game:
+  type: guess-word
+  word: "CANDLE"
+  clue: "It glows on our table."
+  reveal: "Like you, it makes every evening warmer."
+  lives: 6
+```
+
+| Setting | Rules |
+|---|---|
+| `word` | **Required.** 4 to 7 letters. |
+| `clue` | **Required.** Shown by Hint. |
+| `reveal` | **Required.** What you say once it's guessed. |
+| `lives` | Optional, default 6 (one row each). |
+
+---
+
+### Word search (`word-search`)
+
+Your words hidden in a letter grid, in any direction. Each found word can show a funny line, and the leftover letters spell a secret sentence. Marking a line that isn't a word costs a heart.
+
+```yaml
+game:
+  type: word-search
+  lives: 5
+  words:
+    - word: "MISTLETOE"
+      line: "You owe me one under this."
+    - word: "COCOA"
+    - word: "SNOW"
+    - word: "KISS"
+  secret: "You are my favourite"
+```
+
+| Setting | Rules |
+|---|---|
+| `words` | **Required.** 4 to 10, each a `word` of 3 to 10 letters with an optional `line`. |
+| `secret` | **Required.** Its letters fill the spare squares, in reading order. The validator says if it's too long for the grid. |
+| `size` | Optional, 8 to 12. Left out, the smallest grid that fits is used. |
+| `lives` | Optional, default 5. |
+
+---
+
+### Decode my thoughts (`decode-thoughts`)
+
+A sentence, revealed one thought at a time. A thought is a plain word, a scrambled word to tap back into order, or 1 to 3 pictures that sound like the word ("picture sums": bee + leaf = believe). A wrong decode costs a heart.
+
+```yaml
+game:
+  type: decode-thoughts
+  lives: 3
+  thoughts:
+    - word: "I"
+      picture: [eye]
+    - word: "adore"
+      scramble: true
+    - word: "you"
+      picture: [ewe]
+      also: ["u"]
+      wrong: "That's a sheep. Try again."
+  reveal: "Decoded. It's been true since day one."
+```
+
+| Setting | Rules |
+|---|---|
+| `thoughts` | **Required.** 3 to 14, in sentence order. |
+| `scramble` | `true` to shuffle the word's letters (3 to 10 letters). |
+| `picture` | 1 to 3 of `eye`, `ewe`, `bee`, `tea`, `sea`, `pear`, `knot`, `deer`, `heart`, `leaf`, `can`, `log`, `moon`, `ring`, `sun`, `rose`. |
+| `also` | Optional other answers you'd accept. |
+| `wrong` | Optional funny line for a wrong decode. |
+| `reveal` | **Required.** What you say once it's decoded. |
+| `lives` | Optional, default 3. |
+
+---
+
+### Make a wish (`wish-stars`)
+
+A night sky. Each real star holds a wish or compliment, revealed as it shoots away. Planes, satellites and fireflies are mixed in, and tapping one costs a heart.
+
+```yaml
+game:
+  type: wish-stars
+  fakes: 3
+  lives: 3
+  wishes:
+    - "That you never stop laughing at my jokes."
+    - "That your coffee is always the right temperature."
+    - "That every December is ours."
+  ending: "Every wish was about you anyway."
+```
+
+| Setting | Rules |
+|---|---|
+| `wishes` | **Required.** 3 to 12. |
+| `fakes` | Optional, 0 to 4 (default 3). |
+| `ending` | **Required.** What you say when every wish is made. |
+| `lives` | Optional, default 3. |
+
+---
+
+### Connect our stars (`constellations`)
+
+Join the stars to draw a built-in shape; once it's drawn, its message appears. Loose stars are mixed in, and a line that doesn't belong costs a heart.
+
+```yaml
+game:
+  type: constellations
+  fillers: 4
+  lives: 5
+  constellations:
+    - shape: heart
+      message: "This one has been there since we met."
+    - shape: house
+      name: "Our Someday"
+      message: "One day, ours."
+```
+
+| Setting | Rules |
+|---|---|
+| `constellations` | **Required.** 1 to 4, one after another, each a `shape` and a `message`, with an optional `name`. |
+| `shape` | `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house` or `arrow`. |
+| `fillers` | Optional, 0 to 6 loose stars (default 4). |
+| `lives` | Optional, default 5. |
+
+---
+
+### Find your way to me (`maze`)
+
+A maze to walk through to you. Objects stand in its gates and can't be avoided; each one says something funny and changes the maze: `shuffle` rearranges the rest, `flip` mirrors it, `fog` puts the lights out. Hidden traps in dead ends cost a heart.
+
+```yaml
+game:
+  type: maze
+  size: medium
+  traps: 2
+  lives: 3
+  gates:
+    - object: cat
+    - object: mistletoe
+      line: "Mistletoe. You know the rules. I'll collect later."
+    - object: snowman
+      effect: flip
+  ending: "You found me. You always do."
+```
+
+| Setting | Rules |
+|---|---|
+| `gates` | **Required.** 1 to 4 objects: `cat`, `snowman`, `laundry`, `puppy`, `reindeer`, `mistletoe`, `cake` or `gift`. Each has a built-in `line` and `effect`; give your own to replace them. |
+| `size` | Optional: `small`, `medium` (default) or `large`. |
+| `traps` | Optional, 0 to 4 per section (default 2). |
+| `ending` | **Required.** What you say when they reach you. |
+| `lives` | Optional, default 3. |
+
+---
+
+### Flip book (`flip-book`)
+
+A little memory book: a cover, your photo pages with captions, and a sealed last page with your message. Its pages can be leafed through again after it's finished.
+
+```yaml
+game:
+  type: flip-book
+  cover:
+    title: "Our little book"
+    subtitle: "Volume one"
+  pages:
+    - file: "book-1.jpg"
+      alt: "Us at the market"
+      caption: "Our first Christmas market."
+      date: "December 2024"
+    - file: "book-2.jpg"
+      alt: "The view from the hill"
+      caption: "Worth the climb."
+  seal:
+    title: "Sealed until now"
+    message: "Every page after this one, we write together."
+```
+
+| Setting | Rules |
+|---|---|
+| `cover` | **Required.** `title`, and an optional `subtitle`. |
+| `pages` | **Required.** 2 to 16 photos, each with `file` and `alt`, and an optional `caption` and `date`. Put the photos in `media/`. |
+| `seal` | **Required.** `message`, and an optional `title` (default "Sealed until now"). |
+
+---
+
+### Find it in the bedroom (`find-it`)
+
+A busy, love-themed bedroom full of things. Your partner finds the ones on the list; nothing is highlighted, and Hint gives a clue. Tapping a look-alike costs a heart.
+
+```yaml
+game:
+  type: find-it
+  lives: 5
+  items:
+    - item: love-letter
+      line: "You found it. Yes, I rewrote it four times."
+    - item: ring-box
+    - item: heart-mug
+    - item: polaroid
+```
+
+| Setting | Rules |
+|---|---|
+| `items` | **Required.** 4 to 8, each an `item` with an optional `line` shown when it's found. |
+| `item` | `love-letter`, `ring-box`, `heart-mug`, `teddy`, `rose`, `perfume`, `polaroid`, `heart-sock`, `lipstick`, `chocolates`, `key`, `earring`, `headphones` or `cat`. |
+| `lives` | Optional, default 5. |
 
 ---
 

@@ -1,0 +1,174 @@
+/* Word search: a square letter grid on ivory paper, with gold highlighter for found words. */
+
+.search {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--size), 1fr);
+  width: min(100%, 400px);
+  aspect-ratio: 1;
+  padding: 6px;
+  border: 1px solid var(--trim);
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 calc(100% / var(--size) - 1px), rgb(122 90 30 / 0.06) 0 calc(100% / var(--size))),
+    rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--trim) 18%, transparent);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.grid:focus-visible {
+  outline: 3px solid var(--content-accent);
+  outline-offset: 2px;
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.95rem, calc(min(92vw, 400px) / var(--size) * 0.52), 1.35rem);
+  color: var(--content-text);
+  border-radius: 999px;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.cell[data-found] {
+  background: color-mix(in srgb, var(--trim-highlight) 55%, transparent);
+  color: #2a1c06;
+}
+
+.cell[data-live] {
+  background: color-mix(in srgb, var(--content-accent) 35%, transparent);
+}
+
+.cell[data-anchor] {
+  background: var(--content-accent);
+  color: var(--content-surface);
+}
+
+.grid:focus-visible .cell[data-cursor] {
+  box-shadow: inset 0 0 0 2px var(--content-accent);
+}
+
+.cell[data-flash] {
+  animation: flash 1.8s ease-in-out;
+}
+
+@keyframes flash {
+  0%, 50%, 100% { background: transparent; }
+  25%, 75% { background: #c4566a; color: #fff; }
+}
+
+/* At the end, every found word fades and the secret letters light up in reading order. */
+.grid[data-finished] .cell {
+  opacity: 0.35;
+}
+
+.grid[data-finished] .cell[data-secret] {
+  opacity: 1;
+  background: #c4566a;
+  color: #fff;
+  animation: secret 420ms ease-out both;
+  animation-delay: calc(var(--k) * 70ms);
+}
+
+@keyframes secret {
+  from { scale: 0.5; opacity: 0; }
+}
+
+.say {
+  min-height: 1.5em;
+  max-width: 40ch;
+  margin: 0;
+  font-style: italic;
+  color: var(--content-accent);
+}
+
+.say span {
+  display: inline-block;
+  animation: in 320ms ease-out both;
+}
+
+@keyframes in {
+  from { opacity: 0; translate: 0 6px; }
+}
+
+.words {
+  width: min(100%, 400px);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 0.9375rem;
+}
+
+.word[data-found] {
+  color: var(--content-accent);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  opacity: 0.7;
+}
+
+.secret {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  text-align: center;
+}
+
+.secretLabel {
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--content-accent);
+}
+
+.secretText {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.4rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-reduced] .cell,
+[data-reduced] .say span {
+  animation: none !important;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .say span {
+    animation: none !important;
+    transition: none;
+  }
+}

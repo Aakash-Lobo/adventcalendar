@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { layoutCrossword } from "@/lib/games/extra-logic-more";
+import { livesField } from "./extra-games-new";
 import { photoFileSchema } from "./media-files";
 
 /**
@@ -27,23 +28,39 @@ export const MORE_TEXT = {
   newsCloseInsert: "Fold the note away",
   newsPhoto: "Photo",
 
-  escapeRoomIntro: "Search the room. Each thing you solve gives you part of the door code.",
+  escapeRoomIntro: "A room full of us. Solve what you can, pocket what you find, and use it. Wrong answers cost a heart.",
   escapeAnswer: "Your answer",
   escapeCheck: "Check",
   escapeClue: "Clue",
-  escapeNotQuite: "Not quite. Try again.",
-  escapeSolved: "Solved! You found: {reward}",
-  escapeFound: "{found} of {total} found",
+  escapeNotQuite: "Not quite.",
+  escapeSolved: "Solved!",
+  escapeReward: "A number glows: {reward}",
+  escapeFound: "{found} of {total} solved",
   escapeBack: "Back to the room",
   escapeDoor: "The door",
   escapeDoorPrompt: "The door is locked. It wants a code.",
+  escapeDoorNeeds: "The door won't budge. It needs something first.",
   escapeCode: "Door code",
   escapeOpen: "Open the door",
+  escapePocket: "Your pocket",
+  escapeHold: "Hold {item}",
+  escapeHolding: "Holding {item}. Tap where it goes.",
+  escapeLocked: "It's locked. Something must open this.",
+  escapeUsed: "You used {item}.",
+  escapeWrongItem: "That doesn't go there.",
+  escapeGot: "You found {item}!",
+  escapeDigit: "Digit {n}",
+  escapeDigitUp: "Digit {n} up",
+  escapeDigitDown: "Digit {n} down",
+  escapeTry: "Try it",
+  escapeOrderReset: "Start again",
+  escapeOrderSoFar: "So far",
 
   tarotIntro: "Draw the cards. The cards are never wrong.",
   tarotDeck: "The deck",
   tarotDraw: "Draw card {n}",
   tarotDrawn: "{drawn} of {total} cards drawn",
+  tarotVerdict: "The cards have spoken",
 
   bouquetIntro: "Every flower here means something. Tap one.",
   bouquetRead: "{read} of {total} flowers read",
@@ -65,12 +82,19 @@ export const MORE_TEXT = {
   fortuneLeft: "{left} cookies left",
   fortuneLucky: "Lucky numbers: {numbers}",
 
-  whackIntro: "Bop every face that pops up. Gently.",
+  whackIntro: "Bop every face that pops up before it ducks away. Don't bop the coal. It gets faster.",
   whackStart: "Start",
+  whackNextRound: "Start round {n}",
+  whackRound: "Round {n} of {total}",
   whackProgress: "{hit} of {total} found",
+  whackScore: "{score} points",
+  whackStreak: "Streak ×{n}",
   whackHole: "Hole {n}",
   whackPhoto: "Bop {alt}",
+  whackGolden: "Bop the golden heart",
+  whackDecoy: "A lump of coal",
   whackFound: "Messages found",
+  whackFinal: "Final score: {score}",
 
   vaultIntro: "Answer every question to open the vault.",
   vaultLayer: "Lock {n} of {total}",
@@ -78,7 +102,9 @@ export const MORE_TEXT = {
   vaultAnswer: "Your answer",
   vaultUnlock: "Unlock",
   vaultClue: "Clue",
-  vaultNotQuite: "Not quite. Try again.",
+  vaultNotQuite: "Wrong. That costs a heart.",
+  vaultPenalty: "Penalty lock",
+  vaultAdded: "Wrong! The vault added another lock.",
 } as const;
 
 const line = z.string().trim().min(1);
@@ -167,58 +193,174 @@ export const newspaperFields = {
 
 // ───────── Escape room ─────────
 
-export const ROOM_OBJECTS = ["tree", "fireplace", "gift", "clock", "stocking", "window", "bookshelf"] as const;
+/** The love room's furniture. Each holds a puzzle only if the config puts one there. */
+export const ROOM_OBJECTS = [
+  "record-player",
+  "music-box",
+  "photo-frame",
+  "ring-box",
+  "perfume",
+  "diary",
+  "roses",
+  "letters",
+  "teddy",
+] as const;
 export type RoomObject = (typeof ROOM_OBJECTS)[number];
 
-/** How each room object is named to screen readers and in its riddle panel. */
+/** How each room object is named to screen readers and in its puzzle panel. */
 export const ROOM_OBJECT_NAMES: Record<RoomObject, string> = {
-  tree: "The Christmas tree",
-  fireplace: "The fireplace",
-  gift: "The gift",
-  clock: "The clock",
-  stocking: "The stocking",
-  window: "The window",
-  bookshelf: "The bookshelf",
+  "record-player": "The record player",
+  "music-box": "The music box",
+  "photo-frame": "The photo frame",
+  "ring-box": "The ring box",
+  perfume: "The perfume bottle",
+  diary: "The diary",
+  roses: "The roses",
+  letters: "The bundle of letters",
+  teddy: "The teddy bear",
 };
+
+/** Things a solved puzzle can give, to be used on another object or the door. */
+export const ESCAPE_ITEMS = ["key", "tiny-key", "record", "love-note", "gem"] as const;
+export type EscapeItem = (typeof ESCAPE_ITEMS)[number];
+export const ESCAPE_ITEM_NAMES: Record<EscapeItem, string> = {
+  key: "a brass key",
+  "tiny-key": "a tiny heart key",
+  record: "a love-song record",
+  "love-note": "a folded love note",
+  gem: "a heart-shaped gem",
+};
+
+const lockCommon = {
+  object: z.enum(ROOM_OBJECTS),
+  prompt: line.max(400),
+  clue: line.max(200),
+  /** One character of the door code, revealed when solved. */
+  reward: z
+    .string()
+    .regex(/^[A-Za-z0-9]$/, "The reward is one letter or digit")
+    .optional(),
+  /** Something this puzzle gives when solved. */
+  gives: z.enum(ESCAPE_ITEMS).optional(),
+  /** Something that must be used on this object before its puzzle opens. */
+  needs: z.enum(ESCAPE_ITEMS).optional(),
+};
+
+export const ESCAPE_LOCK_KINDS = ["answer", "dial", "order", "choice"] as const;
+
+const answerLock = z.strictObject({ kind: z.literal("answer"), ...lockCommon, answers });
+const dialLock = z.strictObject({
+  kind: z.literal("dial"),
+  ...lockCommon,
+  code: z.string().regex(/^\d{3,4}$/, "The dial code is 3 or 4 digits"),
+});
+const orderLock = z.strictObject({
+  kind: z.literal("order"),
+  ...lockCommon,
+  /** The right order; shown shuffled. */
+  steps: z
+    .array(line.max(40))
+    .min(3, "Use at least 3 steps")
+    .max(6, "Use at most 6 steps")
+    .refine((steps) => new Set(steps).size === steps.length, "Each step must be different"),
+});
+const choiceLock = z
+  .strictObject({
+    kind: z.literal("choice"),
+    ...lockCommon,
+    options: z.array(line.max(80)).min(2, "Give at least 2 options").max(4, "Give at most 4 options"),
+    correct: z.int().min(0),
+  })
+  .refine((l) => l.correct < l.options.length, {
+    message: "`correct` must be the number of an option, counting from 0",
+    path: ["correct"],
+  });
 
 export const escapeRoomFields = {
   locks: z
-    .array(
-      z.strictObject({
-        object: z.enum(ROOM_OBJECTS),
-        prompt: line.max(400),
-        answers,
-        clue: line.max(200),
-        reward: z.string().regex(/^[A-Za-z0-9]$/, "The reward is one letter or digit"),
-      }),
-    )
-    .min(2, "Use at least 2 locks")
-    .max(6, "Use at most 6 locks")
+    .array(z.discriminatedUnion("kind", [answerLock, dialLock, orderLock, choiceLock]))
+    .min(2, "Use at least 2 puzzles")
+    .max(9, "Use at most 9 puzzles")
     .refine((locks) => new Set(locks.map((l) => l.object)).size === locks.length, "Each object may be used only once"),
   door: z.strictObject({
+    needs: z.enum(ESCAPE_ITEMS).optional(),
     title: line.max(60).optional(),
     message: line.max(2000),
   }),
+  lives: livesField(5),
 };
+
+type EscapeShape = {
+  locks: { gives?: EscapeItem; needs?: EscapeItem }[];
+  door: { needs?: EscapeItem };
+};
+
+/** Every item is given once, and the room can be finished: nothing needs an item it can never get. */
+export function checkEscapeRoom(c: EscapeShape, ctx: z.core.$RefinementCtx) {
+  const givers = new Map<EscapeItem, number>();
+  c.locks.forEach((l, i) => {
+    if (!l.gives) return;
+    if (givers.has(l.gives)) {
+      ctx.addIssue({ code: "custom", path: ["locks", i, "gives"], message: `Only one puzzle may give ${l.gives}` });
+    }
+    givers.set(l.gives, i);
+  });
+  // Solve whatever can be solved until nothing changes.
+  const pocket = new Set<EscapeItem>();
+  const solved = new Set<number>();
+  for (let changed = true; changed; ) {
+    changed = false;
+    c.locks.forEach((l, i) => {
+      if (solved.has(i) || (l.needs && !pocket.has(l.needs))) return;
+      solved.add(i);
+      if (l.gives) pocket.add(l.gives);
+      changed = true;
+    });
+  }
+  c.locks.forEach((l, i) => {
+    if (!solved.has(i) && l.needs) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["locks", i, "needs"],
+        message: `Nothing reachable gives ${l.needs}: let another puzzle give it with \`gives: ${l.needs}\``,
+      });
+    }
+  });
+  if (c.door.needs && !pocket.has(c.door.needs)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["door", "needs"],
+      message: `Nothing reachable gives ${c.door.needs}: let a puzzle give it with \`gives: ${c.door.needs}\``,
+    });
+  }
+}
 
 // ───────── Tarot ─────────
 
 export const TAROT_SYMBOLS = ["heart", "moon", "sun", "star", "key", "dove", "candle", "rose", "ring", "snowflake"] as const;
+export const TAROT_THEMES = ["passion", "comfort", "mischief", "destiny"] as const;
+export type TarotTheme = (typeof TAROT_THEMES)[number];
 
 export const tarotFields = {
   reader: line.max(30).default("Madame Mistletoe"),
   greeting: line.max(300).default("Sit, sit. The candle is lit and the cards are restless. Draw when you are ready."),
-  cards: z
+  /** One card is drawn for each position, at random, from the deck. */
+  positions: z.array(line.max(16)).min(1, "Use at least 1 position").max(5, "Use at most 5 positions").default(["Past", "Present", "Future"]),
+  /** Your own deck instead of the built-in one. Each card's readings follow the positions; the last is reused. */
+  deck: z
     .array(
       z.strictObject({
-        position: line.max(16),
         name: line.max(28),
         symbol: z.enum(TAROT_SYMBOLS),
-        reading: line.max(600),
+        theme: z.enum(TAROT_THEMES),
+        readings: z.array(line.max(600)).min(1).max(5),
       }),
     )
-    .min(1, "Draw at least 1 card")
-    .max(5, "Draw at most 5 cards"),
+    .min(6, "A deck has at least 6 cards")
+    .max(30, "A deck has at most 30 cards")
+    .optional(),
+  /** Your own ending for a reading led by each theme. */
+  endings: z.partialRecord(z.enum(TAROT_THEMES), line.max(600)).optional(),
   closing: line.max(600).optional(),
 };
 
@@ -328,6 +470,7 @@ export const fortuneCookiesFields = {
 
 // ───────── Whack-a-mole ─────────
 
+/** How long a photo stays up in the first round, in ms; each round is faster. */
 export const WHACK_SPEEDS = {
   gentle: 1700,
   normal: 1250,
@@ -347,9 +490,24 @@ export const whackAMoleFields = {
     .max(9, "Use at most 9 photos")
     .refine((photos) => new Set(photos.map((p) => p.file)).size === photos.length, "Each photo may appear only once"),
   speed: z.enum(["gentle", "normal", "lively"]).default("gentle"),
+  rounds: z.int().min(1).max(5).default(3),
+  /** Lumps of coal that pop up too, and cost a heart when bopped. */
+  decoys: z.boolean().default(true),
+  lives: livesField(5),
 };
 
 // ───────── Password vault ─────────
+
+const penalty = z.strictObject({ question: line.max(300), answers, clue: line.max(200).optional() });
+
+/** Extra locks the vault adds after a wrong answer, used in order, each once. */
+export const DEFAULT_PENALTIES: z.input<typeof penalty>[] = [
+  { question: "Penalty: type “I love you” three times. No spaces needed. I'm not checking. (I am checking.)", answers: ["iloveyouiloveyouiloveyou"] },
+  { question: "Penalty: spell “gorgeous” backwards. It's about you, so it's only fair.", answers: ["suoegrog"] },
+  { question: "Penalty: how many of me are there? Choose wisely.", answers: ["1", "one", "just one", "only one"] },
+  { question: "Penalty: type the word “sorry”. Then mean it.", answers: ["sorry"] },
+  { question: "Penalty: what do you get when you cross a kiss with a hug? Answer in one word, starting with K.", answers: ["kug", "kiss", "kissy", "kugs"], clue: "It's “kug”. I made it up. It's still a penalty." },
+];
 
 export const passwordVaultFields = {
   layers: z
@@ -357,8 +515,11 @@ export const passwordVaultFields = {
     .min(1, "Use at least 1 question")
     .max(6, "Use at most 6 questions"),
   password: z.strictObject({ clue: line.max(200), answers }),
+  /** Locks added after wrong answers, each once. An empty list adds none. */
+  penalties: z.array(penalty).max(8, "Use at most 8 penalty questions").default(DEFAULT_PENALTIES),
   message: z.strictObject({
     title: line.max(60).default("Unlocked"),
     body: line.max(2000),
   }),
+  lives: livesField(3),
 };

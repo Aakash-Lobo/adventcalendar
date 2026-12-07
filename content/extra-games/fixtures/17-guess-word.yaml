@@ -1,0 +1,7 @@
+# Neutral sample — replace in content/private/extra-games/.
+# 4–7 letters. Every wrong guess costs a heart; there is one row per heart.
+type: guess-word
+title: "Guess my word"
+word: "CANDLE"
+clue: "It glows on the table."
+reveal: "A neutral line shown once the word is guessed."

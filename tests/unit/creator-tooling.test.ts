@@ -110,10 +110,12 @@ describe("activity templates", () => {
   it("cover every game type and the message variants", () => {
     expect(templates.sort()).toEqual(
       [
-        "bouquet-game", "cassette-game", "crossword-game", "escape-room-game", "fortune-cookies-game", "hidden",
-        "jigsaw-game", "letter-game", "letter", "love-calculator-game", "love-quiz-game", "loves-me-game", "memory",
-        "message-audio", "message-photo", "message", "newspaper-game", "password-vault-game", "photo-memory-game",
-        "picture", "spin-wheel-game", "tarot-game", "tree", "trivia", "whack-a-mole-game", "word",
+        "bouquet-game", "cassette-game", "constellations-game", "crossword-game", "decode-thoughts-game",
+        "escape-room-game", "find-it-game", "flip-book-game", "fortune-cookies-game", "guess-word-game", "hidden",
+        "jigsaw-game", "letter-game", "letter", "love-calculator-game", "love-quiz-game", "loves-me-game", "maze-game",
+        "memory", "message-audio", "message-photo", "message", "newspaper-game", "password-vault-game",
+        "photo-memory-game", "picture", "spin-wheel-game", "tarot-game", "tree", "trivia", "whack-a-mole-game",
+        "wish-stars-game", "word-search-game", "word",
       ]
         .map((n) => `${n}.md`)
         .sort(),

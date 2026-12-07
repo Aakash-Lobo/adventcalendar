@@ -1,0 +1,12 @@
+# Neutral sample — replace in content/private/extra-games/.
+# Objects: cat, snowman, laundry, puppy, reindeer, mistletoe, cake, gift. Effects: shuffle, flip, fog.
+type: maze
+title: "Find your way to me"
+size: small
+traps: 1
+gates:
+  - object: cat
+  - object: snowman
+    line: "A sample line for the snowman."
+    effect: flip
+ending: "A neutral ending line."

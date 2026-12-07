@@ -1,8 +1,9 @@
 # Neutral sample — replace in content/private/extra-games/.
-# Each photo keeps popping up until it is bopped once. speed: gentle, normal or lively.
+# Bop every photo once a round; each round is faster. speed: gentle, normal or lively.
 type: whack-a-mole
 title: "Whack-a-mole"
 speed: gentle
+rounds: 2
 photos:
   - file: fixture-memory-a.png
     alt: "Gold heart"

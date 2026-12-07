@@ -1,0 +1,246 @@
+/* Make a wish: a night sky in the cabinet's deep colour, with gold stars that shoot away. */
+
+.wish {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.sky {
+  display: block;
+  width: min(100%, 440px);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgb(10 6 20 / 0.35);
+  overflow: hidden;
+}
+
+.night {
+  fill: color-mix(in srgb, var(--cabinet-deep) 55%, #0b0d24);
+  stroke: var(--trim);
+  stroke-width: 2;
+}
+
+.dust {
+  fill: #fff;
+  opacity: 0.55;
+}
+
+.hills {
+  fill: color-mix(in srgb, var(--cabinet-deep) 70%, #000);
+}
+
+.spot {
+  cursor: pointer;
+  outline: none;
+}
+
+.spot:focus-visible .hit {
+  stroke: var(--trim-highlight);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.spot[data-gone] {
+  pointer-events: none;
+}
+
+.halo {
+  fill: var(--glow);
+  opacity: 0.4;
+}
+
+.starShape {
+  fill: #fff2c2;
+  stroke: var(--trim-highlight);
+  stroke-width: 0.8;
+}
+
+.star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.6s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+@keyframes twinkle {
+  0%, 100% { scale: 1; opacity: 1; }
+  50% { scale: 0.75; opacity: 0.75; }
+}
+
+.trail {
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+/* A wished star streaks away down to the left, trailing light, and is gone. */
+.spot[data-shooting] .star {
+  animation: shoot 1.1s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+
+.spot[data-shooting] .trail {
+  opacity: 1;
+}
+
+@keyframes shoot {
+  0% { translate: 0 0; opacity: 1; }
+  100% { translate: 200px 90px; opacity: 0; }
+}
+
+.spot[data-gone]:not([data-shooting]) {
+  animation: vanish 700ms ease-in forwards;
+}
+
+@keyframes vanish {
+  to { opacity: 0; }
+}
+
+.white {
+  fill: #fff;
+}
+
+.red {
+  fill: #ff5a5a;
+  animation: blink 1s steps(1) infinite;
+}
+
+.green {
+  fill: #5aff8a;
+  animation: blink 1s steps(1) infinite 0.5s;
+}
+
+@keyframes blink {
+  50% { opacity: 0.15; }
+}
+
+.planeBody {
+  fill: none;
+  stroke: #cfd6e6;
+  stroke-width: 1.2;
+}
+
+.plane {
+  animation: drift 9s ease-in-out infinite alternate;
+}
+
+.satellite {
+  animation: drift 12s linear infinite alternate;
+}
+
+@keyframes drift {
+  to { translate: 10px -4px; }
+}
+
+.panel {
+  fill: #6f8fd6;
+}
+
+.fireGlow {
+  fill: #d7ff7a;
+  opacity: 0.35;
+}
+
+.fireBody {
+  fill: #eaff9a;
+}
+
+.firefly {
+  animation: buzz 3s ease-in-out infinite;
+}
+
+@keyframes buzz {
+  25% { translate: 3px -2px; }
+  50% { translate: -2px 2px; }
+  75% { translate: 2px 3px; }
+}
+
+.sky[data-finished] .dust {
+  animation: twinkle 1.4s ease-in-out infinite;
+  opacity: 1;
+}
+
+.wishArea {
+  width: min(100%, 420px);
+  min-height: 3.5rem;
+}
+
+.wishText {
+  margin: 0;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  text-align: center;
+  border: 1px solid var(--trim);
+  border-radius: 10px;
+  background: var(--content-surface);
+  animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+.made {
+  width: min(100%, 420px);
+}
+
+.madeTitle {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--content-accent);
+}
+
+.madeList {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.4em;
+  text-align: left;
+  font-size: 0.9375rem;
+}
+
+[data-reduced] .star,
+[data-reduced] .red,
+[data-reduced] .green,
+[data-reduced] .plane,
+[data-reduced] .satellite,
+[data-reduced] .firefly,
+[data-reduced] .dust,
+[data-reduced] .wishText {
+  animation: none !important;
+}
+
+[data-reduced] .spot[data-shooting] .star,
+[data-reduced] .spot[data-gone]:not([data-shooting]) {
+  animation: none !important;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .red,
+  .green,
+  .plane,
+  .satellite,
+  .firefly,
+  .dust,
+  .wishText {
+    animation: none !important;
+  }
+
+  .spot[data-shooting] .star,
+  .spot[data-gone]:not([data-shooting]) {
+    animation: none !important;
+    opacity: 0;
+  }
+}

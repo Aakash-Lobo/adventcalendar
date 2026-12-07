@@ -1,24 +1,37 @@
 # Neutral sample — replace in content/private/extra-games/.
-# Objects: tree, fireplace, gift, clock, stocking, window, bookshelf (each once).
-# The door code is the rewards in order: here 2, 1, 4.
+# Objects: record-player, music-box, photo-frame, ring-box, perfume, diary, roses, letters, teddy (each once).
+# Kinds: answer, dial, order, choice. The door code is the rewards in order: here 2, 1, 4.
 type: escape-room
 title: "Escape room"
 locks:
-  - object: clock
+  - object: photo-frame
+    kind: answer
     prompt: "What has hands but cannot clap?"
     answers: ["clock", "a clock"]
     clue: "Look at the wall."
     reward: "2"
-  - object: tree
-    prompt: "What colour is fresh snow?"
-    answers: ["white"]
-    clue: "It is not green."
+    gives: tiny-key
+  - object: ring-box
+    kind: dial
+    needs: tiny-key
+    prompt: "Three digits: one, two, three."
+    code: "123"
+    clue: "Count up."
     reward: "1"
-  - object: gift
-    prompt: "How many sides does a square have?"
-    answers: ["4", "four"]
-    clue: "More than three."
+  - object: record-player
+    kind: order
+    prompt: "Put the numbers in order."
+    steps: ["One", "Two", "Three"]
+    clue: "Smallest first."
     reward: "4"
+  - object: roses
+    kind: choice
+    prompt: "Which colour is the sample answer?"
+    options: ["Red", "Blue"]
+    correct: 0
+    clue: "Like the roses."
+    gives: key
 door:
+  needs: key
   title: "You escaped!"
   message: "The romantic message behind the door."

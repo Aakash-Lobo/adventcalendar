@@ -1,0 +1,167 @@
+/* Connect our stars: a square night sky; drawn lines glow gold, wrong ones flash rose and fade. */
+
+.stars {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.sky {
+  display: block;
+  width: min(100%, 420px);
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgb(10 6 20 / 0.35);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.night {
+  fill: color-mix(in srgb, var(--cabinet-deep) 50%, #0a0c22);
+  stroke: var(--trim);
+  stroke-width: 2;
+}
+
+.dust {
+  fill: #fff;
+  opacity: 0.5;
+}
+
+.star {
+  cursor: pointer;
+  outline: none;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.star:focus-visible .hit {
+  stroke: var(--trim-highlight);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.halo {
+  fill: var(--glow);
+  opacity: 0.35;
+}
+
+.dot {
+  fill: #fff6d6;
+}
+
+.star[data-selected] .halo {
+  fill: var(--trim-highlight);
+  opacity: 0.9;
+  animation: pulse 900ms ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to { opacity: 0.4; }
+}
+
+.line {
+  stroke: var(--trim-highlight);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px var(--glow));
+  stroke-dasharray: 400;
+  animation: draw 420ms ease-out both;
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 400; }
+}
+
+.wrong {
+  stroke: #e07a8a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  animation: fade 700ms ease-in forwards;
+}
+
+@keyframes fade {
+  to { opacity: 0; }
+}
+
+.rubber {
+  stroke: #fff6d6;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  opacity: 0.7;
+}
+
+.peek {
+  stroke: #fff6d6;
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  opacity: 0.45;
+}
+
+.sky[data-complete] .line {
+  stroke-width: 3;
+  animation: shine 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes shine {
+  to { filter: drop-shadow(0 0 8px var(--glow)); }
+}
+
+.sky[data-complete] .dot {
+  fill: var(--trim-highlight);
+}
+
+.tip {
+  margin: 0;
+  font-weight: 600;
+  color: var(--content-accent);
+}
+
+.reveal {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  max-width: 40ch;
+  animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+.name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--content-accent);
+}
+
+.message {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
+[data-reduced] .line,
+[data-reduced] .wrong,
+[data-reduced] .star[data-selected] .halo,
+[data-reduced] .sky[data-complete] .line,
+[data-reduced] .reveal {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .wrong,
+  .star[data-selected] .halo,
+  .sky[data-complete] .line,
+  .reveal {
+    animation: none !important;
+  }
+}

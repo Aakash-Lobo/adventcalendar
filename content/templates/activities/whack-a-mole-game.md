@@ -4,20 +4,24 @@ id: day-01
 status: draft
 title: "[[Optional title]]"
 game:
-  # Whack-a-mole — your photos pop up; bop each one once to reveal its message.
-  # 3 to 9 photos in media/. speed: gentle (default), normal or lively.
+  # Whack-a-mole — 3 to 9 photos. Bop every photo once a round; each round is faster.
+  # Letting a photo escape or bopping a lump of coal costs a heart. Streaks multiply the points.
+  # speed: gentle, normal or lively. rounds: 1 to 5. decoys: true or false.
   type: whack-a-mole
-  title: "Bop!"
+  title: "Bop the faces"
   speed: gentle
+  rounds: 3
+  decoys: true
+  lives: 5
   photos:
     - file: "[[photo-1.jpg]]"
-      alt: "[[Describe the photo]]"
-      message: "[[Sweet or funny message]]"
+      alt: "[[What the photo shows]]"
+      message: "[[Message when bopped]]"
     - file: "[[photo-2.jpg]]"
-      alt: "[[Describe the photo]]"
-      message: "[[Message]]"
+      alt: "[[What the photo shows]]"
+      message: "[[Message when bopped]]"
     - file: "[[photo-3.jpg]]"
-      alt: "[[Describe the photo]]"
-      message: "[[Message]]"
+      alt: "[[What the photo shows]]"
+      message: "[[Message when bopped]]"
 ---
 [[The message shown after the game.]]

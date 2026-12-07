@@ -81,6 +81,7 @@ describe("later extra-game schemas", () => {
     ).toEqual(["questions.0.correct", "questions.1.no", "questions.2.kind"]);
     const lock = (object: string, reward = "1") => ({
       object,
+      kind: "answer",
       prompt: "p",
       answers: ["a"],
       clue: "c",
@@ -89,30 +90,30 @@ describe("later extra-game schemas", () => {
     expect(
       fieldsOf({
         type: "escape-room",
-        locks: [lock("tree"), lock("sofa")],
+        locks: [lock("diary"), lock("sofa")],
         door: { message: "m" },
       }),
     ).toEqual(["locks.1.object"]);
     expect(
       fieldsOf({
         type: "escape-room",
-        locks: [lock("tree"), lock("tree")],
+        locks: [lock("diary"), lock("diary")],
         door: { message: "m" },
       }),
     ).toEqual(["locks"]);
     expect(
       fieldsOf({
         type: "escape-room",
-        locks: [lock("tree", "12"), lock("gift")],
+        locks: [lock("diary", "12"), lock("roses")],
         door: { message: "m" },
       }),
     ).toEqual(["locks.0.reward"]);
     expect(
       fieldsOf({
         type: "tarot",
-        cards: [{ position: "Past", name: "n", symbol: "skull", reading: "r" }],
+        deck: Array.from({ length: 6 }, (_, i) => ({ name: "n", symbol: i ? "heart" : "skull", theme: "passion", readings: ["r"] })),
       }),
-    ).toEqual(["cards.0.symbol"]);
+    ).toEqual(["deck.0.symbol"]);
     expect(
       fieldsOf({
         type: "bouquet",

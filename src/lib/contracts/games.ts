@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   bouquetFields,
   checkCrossword,
+  checkEscapeRoom,
   crosswordFields,
   escapeRoomFields,
   fortuneCookiesFields,
@@ -12,6 +13,17 @@ import {
   tarotFields,
   whackAMoleFields,
 } from "./extra-games-more";
+import {
+  checkWordSearch,
+  constellationsFields,
+  decodeThoughtsFields,
+  findItFields,
+  flipBookFields,
+  guessWordFields,
+  mazeFields,
+  wishStarsFields,
+  wordSearchFields,
+} from "./extra-games-new";
 import { audioFileSchema, photoFileSchema, photoRefSchema } from "./media-files";
 
 /** The six reusable activity types. A day without `game` is message-only. */
@@ -212,15 +224,23 @@ const dayGame = <T extends string, F extends z.core.$ZodLooseShape>(type: T, fie
 export const spinWheelDayGameSchema = dayGame("spin-wheel", spinWheelFields);
 export const loveQuizDayGameSchema = dayGame("love-quiz", loveQuizFields);
 export const newspaperDayGameSchema = dayGame("newspaper", newspaperFields);
-export const escapeRoomDayGameSchema = dayGame("escape-room", escapeRoomFields);
+export const escapeRoomDayGameSchema = dayGame("escape-room", escapeRoomFields).superRefine(checkEscapeRoom);
 export const tarotDayGameSchema = dayGame("tarot", tarotFields);
 export const bouquetDayGameSchema = dayGame("bouquet", bouquetFields);
 export const crosswordDayGameSchema = dayGame("crossword", crosswordFields).superRefine(checkCrossword);
 export const fortuneCookiesDayGameSchema = dayGame("fortune-cookies", fortuneCookiesFields);
 export const whackAMoleDayGameSchema = dayGame("whack-a-mole", whackAMoleFields);
 export const passwordVaultDayGameSchema = dayGame("password-vault", passwordVaultFields);
+export const guessWordDayGameSchema = dayGame("guess-word", guessWordFields);
+export const wordSearchDayGameSchema = dayGame("word-search", wordSearchFields).superRefine(checkWordSearch);
+export const decodeThoughtsDayGameSchema = dayGame("decode-thoughts", decodeThoughtsFields);
+export const wishStarsDayGameSchema = dayGame("wish-stars", wishStarsFields);
+export const constellationsDayGameSchema = dayGame("constellations", constellationsFields);
+export const mazeDayGameSchema = dayGame("maze", mazeFields);
+export const flipBookDayGameSchema = dayGame("flip-book", flipBookFields);
+export const findItDayGameSchema = dayGame("find-it", findItFields);
 
-/** What a day's `game` may be: one of the six games, or any of the sixteen extra games. */
+/** What a day's `game` may be: one of the six games, or any of the twenty-four extra games. */
 export const dayGameSchema = z.discriminatedUnion("type", [
   ...gameConfigSchema.options,
   letterDayGameSchema,
@@ -239,6 +259,14 @@ export const dayGameSchema = z.discriminatedUnion("type", [
   fortuneCookiesDayGameSchema,
   whackAMoleDayGameSchema,
   passwordVaultDayGameSchema,
+  guessWordDayGameSchema,
+  wordSearchDayGameSchema,
+  decodeThoughtsDayGameSchema,
+  wishStarsDayGameSchema,
+  constellationsDayGameSchema,
+  mazeDayGameSchema,
+  flipBookDayGameSchema,
+  findItDayGameSchema,
 ]);
 export type DayGame = z.infer<typeof dayGameSchema>;
 

@@ -1,0 +1,14 @@
+# Neutral sample — replace in content/private/extra-games/.
+# 4–10 words of 3–10 letters; words run in any direction. Leftover letters spell the secret.
+type: word-search
+title: "Word search"
+words:
+  - word: "SNOW"
+    line: "A line for snow."
+  - word: "CANDLE"
+  - word: "GIFT"
+  - word: "STAR"
+  - word: "BELL"
+  - word: "HEART"
+    line: "A line for heart."
+secret: "Sample secret"

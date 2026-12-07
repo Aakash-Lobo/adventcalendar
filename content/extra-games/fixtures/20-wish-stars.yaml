@@ -1,0 +1,11 @@
+# Neutral sample — replace in content/private/extra-games/.
+# 3–12 wishes; `fakes` (0–4) are planes, satellites and fireflies that cost a heart.
+type: wish-stars
+title: "Make a wish"
+fakes: 2
+wishes:
+  - "A sample wish, number one."
+  - "A sample wish, number two."
+  - "A sample wish, number three."
+  - "A sample wish, number four."
+ending: "A neutral ending line."

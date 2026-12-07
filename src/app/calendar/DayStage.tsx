@@ -16,7 +16,7 @@ const ExtraGameHost = dynamic(() => import("./extra-games/ExtraGameHost").then((
 
 /**
  * The extra games' media (the cassette's recording; the jigsaw's, photo memory's,
- * newspaper's and whack-a-mole's photos), downloaded whole: a signed link lasts
+ * newspaper's, whack-a-mole's and flip book's photos), downloaded whole: a signed link lasts
  * only two minutes, which a paused song or a long game would outlive.
  */
 function useWholeFileUrls(day: number, files: readonly string[]): (file: string) => string | null {
@@ -185,7 +185,9 @@ export function DayStage({
             ? [game.photo.file]
             : game?.type === "whack-a-mole"
               ? game.photos.map((photo) => photo.file)
-              : [];
+              : game?.type === "flip-book"
+                ? game.pages.map((page) => page.file)
+                : [];
   const wholeUrl = useWholeFileUrls(day, wholeFiles);
 
   return (

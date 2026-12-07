@@ -3,6 +3,7 @@ import {
   MORE_TEXT,
   bouquetFields,
   checkCrossword,
+  checkEscapeRoom,
   crosswordFields,
   escapeRoomFields,
   fortuneCookiesFields,
@@ -13,11 +14,23 @@ import {
   tarotFields,
   whackAMoleFields,
 } from "./extra-games-more";
+import {
+  NEW_TEXT,
+  checkWordSearch,
+  constellationsFields,
+  decodeThoughtsFields,
+  findItFields,
+  flipBookFields,
+  guessWordFields,
+  mazeFields,
+  wishStarsFields,
+  wordSearchFields,
+} from "./extra-games-new";
 import { letterDrawingSchema, photoFileSchema, photoRefSchema } from "./games";
 import { DEFAULT_UI_TEXT } from "./ui-text";
 
 /**
- * Sixteen extra activities, built apart from the six original games. These are
+ * Twenty-four extra activities, built apart from the six original games. These are
  * the preview configs (content/extra-games/); a day file uses the matching day
  * schemas in games.ts, which share these field rules without `text:` overrides.
  */
@@ -38,6 +51,14 @@ export const EXTRA_GAME_TYPES = [
   "fortune-cookies",
   "whack-a-mole",
   "password-vault",
+  "guess-word",
+  "word-search",
+  "decode-thoughts",
+  "wish-stars",
+  "constellations",
+  "maze",
+  "flip-book",
+  "find-it",
 ] as const;
 export type ExtraGameType = (typeof EXTRA_GAME_TYPES)[number];
 
@@ -93,6 +114,8 @@ export const EXTRA_TEXT = {
 
   // The ten later games (wording in extra-games-more.ts).
   ...MORE_TEXT,
+  // The eight newest games and the shared hearts (wording in extra-games-new.ts).
+  ...NEW_TEXT,
 } as const;
 
 export type ExtraTextKey = keyof typeof EXTRA_TEXT;
@@ -213,13 +236,21 @@ const game = <T extends string, F extends z.core.$ZodLooseShape>(type: T, fields
 export const spinWheelSchema = game("spin-wheel", spinWheelFields);
 export const loveQuizSchema = game("love-quiz", loveQuizFields);
 export const newspaperSchema = game("newspaper", newspaperFields);
-export const escapeRoomSchema = game("escape-room", escapeRoomFields);
+export const escapeRoomSchema = game("escape-room", escapeRoomFields).superRefine(checkEscapeRoom);
 export const tarotSchema = game("tarot", tarotFields);
 export const bouquetSchema = game("bouquet", bouquetFields);
 export const crosswordSchema = game("crossword", crosswordFields).superRefine(checkCrossword);
 export const fortuneCookiesSchema = game("fortune-cookies", fortuneCookiesFields);
 export const whackAMoleSchema = game("whack-a-mole", whackAMoleFields);
 export const passwordVaultSchema = game("password-vault", passwordVaultFields);
+export const guessWordSchema = game("guess-word", guessWordFields);
+export const wordSearchSchema = game("word-search", wordSearchFields).superRefine(checkWordSearch);
+export const decodeThoughtsSchema = game("decode-thoughts", decodeThoughtsFields);
+export const wishStarsSchema = game("wish-stars", wishStarsFields);
+export const constellationsSchema = game("constellations", constellationsFields);
+export const mazeSchema = game("maze", mazeFields);
+export const flipBookSchema = game("flip-book", flipBookFields);
+export const findItSchema = game("find-it", findItFields);
 
 export const extraGameConfigSchema = z.discriminatedUnion("type", [
   lovesMeSchema,
@@ -238,6 +269,14 @@ export const extraGameConfigSchema = z.discriminatedUnion("type", [
   fortuneCookiesSchema,
   whackAMoleSchema,
   passwordVaultSchema,
+  guessWordSchema,
+  wordSearchSchema,
+  decodeThoughtsSchema,
+  wishStarsSchema,
+  constellationsSchema,
+  mazeSchema,
+  flipBookSchema,
+  findItSchema,
 ]);
 
 export type ExtraGameConfig = z.infer<typeof extraGameConfigSchema>;
@@ -250,5 +289,6 @@ export function extraMediaFiles(config: ExtraGameConfig): { file: string; field:
   if (config.type === "cassette") return [{ file: config.audio.file, field: "audio.file" }];
   if (config.type === "newspaper" && config.photo) return [{ file: config.photo.file, field: "photo.file" }];
   if (config.type === "whack-a-mole") return config.photos.map((p, i) => ({ file: p.file, field: `photos.${i}.file` }));
+  if (config.type === "flip-book") return config.pages.map((p, i) => ({ file: p.file, field: `pages.${i}.file` }));
   return [];
 }

@@ -163,6 +163,20 @@
   color: var(--content-accent);
 }
 
+.speech .verdictTitle {
+  margin-top: 10px;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--content-accent);
+}
+
+/* A reversed card shows its picture upside down. */
+.card[data-reversed] svg {
+  rotate: 180deg;
+}
+
 .count {
   margin: 0;
   font-weight: 700;

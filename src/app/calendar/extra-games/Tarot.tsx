@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fillText } from "@/lib/calendar-view";
 import type { TAROT_SYMBOLS } from "@/lib/contracts/extra-games-more";
+import { REVERSED_LINES, TAROT_DECK, THEME_ENDINGS, drawSpread, readingFor, spreadEnding } from "@/lib/games/tarot-deck";
 import { heartPath } from "../../scene/heart";
 import type { ExtraGameProps } from "./ExtraGameHost";
 import styles from "./tarot.module.css";
@@ -82,9 +83,24 @@ function CardSymbol({ symbol }: { symbol: Symbol }) {
   }
 }
 
-/** Tarot: tap any card in the fan; the scripted cards come out in order, each with its reading. */
+/**
+ * Tarot: tap any card in the fan. One card is drawn at random for each
+ * position, sometimes reversed, each with its reading; the spread's leading
+ * theme (or a special pair) decides the ending. Replay draws a new spread.
+ */
 export function Tarot({ config, text, setHint, onComplete }: ExtraGameProps<"tarot">) {
-  const total = config.cards.length;
+  const [spread] = useState(() =>
+    drawSpread(config.deck ?? TAROT_DECK, config.positions.length).map(({ card, reversed }, i) => ({
+      position: config.positions[i]!,
+      name: card.name,
+      symbol: card.symbol,
+      theme: card.theme,
+      reversed,
+      reading: `${readingFor(card, i)}${reversed ? ` ${REVERSED_LINES[i % REVERSED_LINES.length]}` : ""}`,
+    })),
+  );
+  const [ending] = useState(() => spreadEnding(spread, { ...THEME_ENDINGS, ...config.endings }, config.deck ? [] : undefined));
+  const total = spread.length;
   const [drawn, setDrawn] = useState(0);
   const [fan, setFan] = useState(() => Array.from({ length: Math.max(FAN, total + 2) }, (_, i) => i));
   const fanRef = useRef<HTMLDivElement>(null);
@@ -105,7 +121,7 @@ export function Tarot({ config, text, setHint, onComplete }: ExtraGameProps<"tar
     requestAnimationFrame(() => fanRef.current?.querySelector<HTMLButtonElement>("button")?.focus());
   }
 
-  const latest = drawn > 0 ? config.cards[drawn - 1] : undefined;
+  const latest = drawn > 0 ? spread[drawn - 1] : undefined;
   const speech = latest ? latest.reading : config.greeting;
 
   return (
@@ -142,17 +158,25 @@ export function Tarot({ config, text, setHint, onComplete }: ExtraGameProps<"tar
       <div className={styles.speech} aria-live="polite" data-testid="tarot-speech">
         <p className={styles.reader}>{config.reader}</p>
         <p>{speech}</p>
-        {finished && config.closing && <p className={styles.closing}>{config.closing}</p>}
+        {finished && (
+          <>
+            <p className={styles.verdictTitle}>{text.tarotVerdict}</p>
+            <p className={styles.closing} data-testid="tarot-ending" data-theme={ending.theme ?? "pair"}>
+              {ending.ending}
+            </p>
+            {config.closing && <p className={styles.closing}>{config.closing}</p>}
+          </>
+        )}
       </div>
 
       <p className={styles.count}>{fillText(text.tarotDrawn, { drawn, total })}</p>
 
       <ol className={styles.spread} style={{ ["--n" as string]: total }}>
-        {config.cards.map((card, i) => (
+        {spread.map((card, i) => (
           <li key={i} className={styles.slot}>
             <span className={styles.position}>{card.position}</span>
             {i < drawn ? (
-              <div className={styles.card} data-testid="tarot-card" data-symbol={card.symbol}>
+              <div className={styles.card} data-testid="tarot-card" data-symbol={card.symbol} data-reversed={card.reversed || undefined}>
                 <svg viewBox="-20 -20 40 40" className={styles.symbol} aria-hidden="true">
                   <CardSymbol symbol={card.symbol} />
                 </svg>

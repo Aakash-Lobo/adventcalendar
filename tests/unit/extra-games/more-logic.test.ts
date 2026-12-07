@@ -6,7 +6,6 @@ import {
   DODGE_SPOTS,
   entryCells,
   layoutCrossword,
-  nextPop,
   normalizeAnswer,
   pleaState,
   sentenceParts,
@@ -149,20 +148,3 @@ describe("crossword layout", () => {
   });
 });
 
-describe("whack-a-mole", () => {
-  it("only pops photos not yet found, never twice in the same hole, and always finishes", () => {
-    const rand = seeded(9);
-    const hit = [false, false, false, false, false];
-    let lastHole: number | null = null;
-    for (let turn = 0; turn < 200; turn++) {
-      const pop = nextPop({ hit, lastHole }, 9, rand);
-      if (!pop) break;
-      expect(hit[pop.photo]).toBe(false);
-      expect(pop.hole).not.toBe(lastHole);
-      lastHole = pop.hole;
-      if (turn % 3 === 0) hit[pop.photo] = true; // some pops are missed
-    }
-    expect(hit.every(Boolean)).toBe(true);
-    expect(nextPop({ hit, lastHole }, 9, rand)).toBeNull();
-  });
-});
