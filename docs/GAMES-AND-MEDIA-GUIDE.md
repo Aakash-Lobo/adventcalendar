@@ -272,7 +272,7 @@ Old files stay in storage after you stop using them, but your partner can't see 
 **Built-in pictures** (no files needed), for memory and picture puzzle:
 `heart-ornament`, `candle`, `gift`, `snowflake`, `dove`, `heart-tree`, `bell`, `mistletoe`, `winter-village`.
 
-**Built-in drawings** (no files needed), for letter and cassette: `cow`, `sweater`. They're drawn by the app itself, so there's no image file. You can't swap them for your own picture; to show your own photo, add it under `media:` so it appears with the message.
+**Built-in drawings** (no files needed), for letter and cassette: `cow`, `sweater`, `capybara`. They're drawn by the app itself, so there's no image file. You can't swap them for your own picture; to show your own photo, add it under `media:` so it appears with the message.
 
 ---
 
@@ -437,7 +437,7 @@ game:
 | `body` | **Required.** The letter. Start it with `body: |`, then write the text on the following lines, indented by 4 spaces. A blank line starts a new paragraph. Up to 6000 characters. |
 | `greeting` | Optional, e.g. `"Dear Sam,"`. |
 | `signature` | Optional, e.g. `"Alex"`. |
-| `drawing` | Optional: `cow` or `sweater`, a small line drawing under the letter. Leave it out for none. |
+| `drawing` | Optional: `cow`, `sweater` or `capybara`, a small drawing under the letter. Leave it out for none. |
 
 Not to be confused with `letter.md`, which is a long letter written as the day's **message** (with headings and lists), with no envelope. That's a good choice for Christmas Eve.
 
@@ -466,7 +466,7 @@ game:
 | `tapeLabel` | Optional. Written on the tape, up to 40 characters. Default "Mixtape". `""` leaves it blank. |
 | `side` | Optional, up to 12 characters, e.g. `"Side A"`. |
 | `note` | Optional line under the tape. |
-| `drawing` | Optional: `sweater` or `cow`. |
+| `drawing` | Optional: `sweater`, `cow` or `capybara`. |
 | `seconds` | Optional. Plays only the first that many seconds, then fades out. At least 5. |
 | `intro` | Optional instructions above the tape. `""` shows none. |
 

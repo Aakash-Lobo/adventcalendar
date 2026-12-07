@@ -11,6 +11,6 @@ game:
 
     [[Second paragraph]]
   signature: "[[Your name]]"     # optional
-  # drawing: cow                 # optional line drawing under the text
+  # drawing: cow                 # optional drawing under the text: cow, sweater or capybara
 ---
 [[The message shown after the letter.]]

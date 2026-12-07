@@ -128,7 +128,7 @@ export const gameConfigSchema = z.discriminatedUnion("type", [
 export type GameConfig = z.infer<typeof gameConfigSchema>;
 
 /** Built-in line drawings a letter or cassette can carry. */
-export const LETTER_DRAWINGS = ["cow", "sweater"] as const;
+export const LETTER_DRAWINGS = ["cow", "sweater", "capybara"] as const;
 export const letterDrawingSchema = z.enum(LETTER_DRAWINGS);
 export type LetterDrawing = (typeof LETTER_DRAWINGS)[number];
 

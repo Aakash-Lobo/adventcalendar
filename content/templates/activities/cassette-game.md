@@ -11,7 +11,7 @@ game:
   tapeLabel: "[[Mixtape]]"        # optional, up to 40 characters
   # side: "Side A"                # optional, up to 12 characters
   # note: "A line under the tape" # optional
-  # drawing: sweater              # optional: sweater or cow
+  # drawing: sweater              # optional: sweater, cow or capybara
   # seconds: 60                   # optional: play only the first 60 seconds
 ---
 [[The message shown after the tape.]]

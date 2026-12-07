@@ -337,7 +337,7 @@ A day can have a game **and** a photo or audio clip under `media:` at the same t
 Some games can use pictures that are built into the app, so you don't need files:
 
 - **Built-in pictures** for `memory` and `picture`: `heart-ornament`, `candle`, `gift`, `snowflake`, `dove`, `heart-tree`, `bell`, `mistletoe`, `winter-village`. Use them as `illustration: candle` instead of a photo.
-- **Drawings** for `letter` and `cassette`: `drawing: cow` or `drawing: sweater` adds a small line drawing. These are drawn by the app's code, so there is no image file to add or find. Just write the line, or leave it out for no drawing.
+- **Drawings** for `letter` and `cassette`: `drawing: cow`, `drawing: sweater` or `drawing: capybara` adds a small drawing. These are drawn by the app's code, so there is no image file to add or find. Just write the line, or leave it out for no drawing.
 
 ### Skipping
 
