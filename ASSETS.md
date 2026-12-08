@@ -25,7 +25,13 @@ The references' brand wordmark, screenshot controls, and duplicated numerals are
 | Decorating tree, heart ornaments, heart topper | `src/app/calendar/games/TreeDecorating.tsx` | Original SVG drawn in code. |
 | Memory card backs | `src/app/calendar/games/Memory.tsx`, `games.module.css` | Original; reuse the theme's drawer motif. |
 
+| Find-it Christmas living room: tree, fireplace, quilt, record player, sled and about 180 small things and look-alikes | `src/app/calendar/extra-games/christmas-room.tsx` | Original SVG drawn in code (added 2026-12-08). The dense, bold-outlined cartoon flat-lay style was guided by a user-supplied hidden-object picture (composition and density only); no part of it is reproduced. |
+| Maze finale blockers (pile of gifts, snowdrift, sleeping cat, brick wall) | `src/app/calendar/extra-games/Maze.tsx` | Original SVG drawn in code (added 2026-12-08). |
+| Rubber-duck constellation, flip-book record stickers and fasteners | `src/lib/games/extra-logic-new.ts`, `src/app/calendar/extra-games/FlipBook.tsx`, `flip-book.module.css` | Original SVG and CSS (added 2026-12-08). |
+
 Test photos in games are the existing synthetic gradients in `content/fixtures/media/`.
+
+Flip-book songs are YouTube links chosen by the creator. They are not bundled: they play in YouTube's own embedded player (`youtube-nocookie.com`), only after a tap.
 
 ## Audio (Phase 4, optional, off by default)
 

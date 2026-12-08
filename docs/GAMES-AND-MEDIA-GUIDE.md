@@ -267,7 +267,7 @@ Old files stay in storage after you stop using them, but your partner can't see 
 | Connect our stars | `constellations` | `constellations-game.md` | None |
 | Find your way to me | `maze` | `maze-game.md` | None |
 | Flip book | `flip-book` | `flip-book-game.md` | 2 to 16 photos |
-| Find it in the bedroom | `find-it` | `find-it-game.md` | None |
+| Find it (bedroom or Christmas room) | `find-it` | `find-it-game.md` | None |
 
 **Built-in pictures** (no files needed), for memory and picture puzzle:
 `heart-ornament`, `candle`, `gift`, `snowflake`, `dove`, `heart-tree`, `bell`, `mistletoe`, `winter-village`.
@@ -1119,9 +1119,14 @@ game:
 
 ---
 
-### Find it in the bedroom (`find-it`)
+### Find it (`find-it`)
 
-A busy, love-themed bedroom full of things. Your partner finds the ones on the list; nothing is highlighted, and Hint gives a clue. Tapping a look-alike gets a funny line.
+A busy, love-themed scene full of things. Your partner finds the ones on the list; nothing is highlighted, and Hint gives a clue. Tapping a look-alike gets a funny line.
+
+There are two scenes:
+
+- `bedroom` (the default): a cosy bedroom with about 50 things in it.
+- `christmas`: a living room on Christmas Eve, drawn as a dense cartoon picture with around 180 things. It's meant to be **hard**: the things on the list are small, some are half under other things, many sit on something the same colour (a red mitten on a red quilt), and each one has two or three look-alikes nearby (three envelopes, only one sealed with a heart). **Zoom in** has two steps here, then **Zoom out**.
 
 ```yaml
 game:
@@ -1136,8 +1141,29 @@ game:
 
 | Setting | Rules |
 |---|---|
-| `items` | **Required.** 4 to 8, each an `item` with an optional `line` shown when it's found. |
-| `item` | `love-letter`, `ring-box`, `heart-mug`, `teddy`, `rose`, `perfume`, `polaroid`, `heart-sock`, `lipstick`, `chocolates`, `key`, `earring`, `headphones` or `cat`. |
+| `scene` | Optional: `bedroom` (the default) or `christmas`. |
+| `items` | **Required.** Each an `item` with an optional `line` shown when it's found. 4 to 8 for the bedroom, 6 to 15 for the Christmas room. |
+| `item` (bedroom) | `love-letter`, `ring-box`, `heart-mug`, `teddy`, `rose`, `perfume`, `polaroid`, `heart-sock`, `lipstick`, `chocolates`, `key`, `earring`, `headphones` or `cat`. |
+| `item` (christmas) | `mistletoe`, `heart-wreath`, `perfume`, `heart-stocking`, `snow-globe-heart`, `lovebirds`, `gold-heart`, `heart-bell`, `ring-box`, `teddy`, `rose`, `candy-cane-heart`, `love-lock`, `heart-mug`, `heart-cookie`, `locket`, `kiss-card`, `love-letter`, `chocolates`, `gingerbread-couple`, `tickets`, `heart-sock`, `earring`, `polaroid-us`, `cat`, `lonely-mitten`, `our-record` or `key`. |
+
+A Christmas example:
+
+```yaml
+game:
+  type: find-it
+  title: "Find it under the tree"
+  scene: christmas
+  items:
+    - item: ring-box
+      line: "Don't open it. (Yet.)"
+    - item: gold-heart
+    - item: earring
+    - item: lonely-mitten
+    - item: our-record
+    - item: key
+    - item: kiss-card
+    - item: gingerbread-couple
+```
 
 ---
 

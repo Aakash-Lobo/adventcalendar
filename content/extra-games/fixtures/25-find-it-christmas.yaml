@@ -1,0 +1,17 @@
+# Neutral sample — replace in content/private/extra-games/.
+# The Christmas living room: a dense, cluttered scene. 6–15 things to find.
+# Things: mistletoe, heart-wreath, perfume, heart-stocking, snow-globe-heart, lovebirds,
+# gold-heart, heart-bell, ring-box, teddy, rose, candy-cane-heart, love-lock, heart-mug,
+# heart-cookie, locket, kiss-card, love-letter, chocolates, gingerbread-couple, tickets,
+# heart-sock, earring, polaroid-us, cat, lonely-mitten, our-record, key.
+type: find-it
+title: "Find it under the tree"
+scene: christmas
+items:
+  - item: ring-box
+  - item: gold-heart
+  - item: earring
+    line: "A sample line for the earring."
+  - item: key
+  - item: heart-cookie
+  - item: lonely-mitten

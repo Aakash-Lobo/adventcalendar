@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { FindItem } from "@/lib/contracts/extra-games-new";
+import type { AnyFindItem, FindItem } from "@/lib/contracts/extra-games-new";
 import { heartPath } from "../../scene/heart";
 
 /**
@@ -23,7 +23,7 @@ export type Thing = {
   x: number;
   y: number;
   art: ReactNode;
-  find?: FindItem;
+  find?: AnyFindItem;
   /** Furniture: tapping it costs nothing. */
   free?: boolean;
   /** What a tap on a decoy or furniture says. */

@@ -16,6 +16,7 @@ import {
 } from "./extra-games-more";
 import {
   NEW_TEXT,
+  checkFindIt,
   checkMaze,
   checkWordSearch,
   constellationsFields,
@@ -251,7 +252,7 @@ export const wishStarsSchema = game("wish-stars", wishStarsFields);
 export const constellationsSchema = game("constellations", constellationsFields);
 export const mazeSchema = game("maze", mazeFields).superRefine(checkMaze);
 export const flipBookSchema = game("flip-book", flipBookFields);
-export const findItSchema = game("find-it", findItFields);
+export const findItSchema = game("find-it", findItFields).superRefine(checkFindIt);
 
 export const extraGameConfigSchema = z.discriminatedUnion("type", [
   lovesMeSchema,

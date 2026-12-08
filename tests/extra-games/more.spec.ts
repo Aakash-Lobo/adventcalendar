@@ -622,6 +622,38 @@ test.describe("details", () => {
     await onlyALine(page);
   });
 
+  test("find-it at Christmas: a dense portrait room, look-alikes get a line, zoom has three steps, and everything can be found", async ({ page }) => {
+    await page.goto("/dev/extra-games?game=fixtures/25-find-it-christmas&reduced=1");
+    await expect(page.getByTestId("extra-game")).toHaveAttribute("data-game", "find-it");
+    await expect(page.getByTestId("game-loading")).toHaveCount(0, { timeout: 15_000 });
+    const room = page.getByTestId("find-room");
+    await expect(room).toHaveAttribute("viewBox", "0 0 400 600");
+    expect(await room.locator("[data-thing]").count()).toBeGreaterThanOrEqual(150);
+    await expect(page.getByTestId("find-item")).toHaveCount(6);
+    /** Taps the middle of a thing, whatever is drawn on top of it. */
+    const tap = async (id: string) => {
+      const thing = room.locator(`[data-thing="${id}"]`);
+      await thing.scrollIntoViewIfNeeded();
+      const box = (await thing.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    await tap("gift-mini");
+    await expect(page.getByTestId("ouch")).toContainText("ring box");
+    // Zoom: in, in more, and back out.
+    const zoom = page.getByTestId("find-zoom");
+    await expect(zoom).toHaveText("Zoom in");
+    await zoom.click();
+    await expect(zoom).toHaveText("Zoom in more");
+    await zoom.click();
+    await expect(zoom).toHaveText("Zoom out");
+    await zoom.click();
+    await expect(zoom).toHaveText("Zoom in");
+    for (const id of ["ring-box", "gold-heart", "earring", "key", "heart-cookie", "lonely-mitten"]) await tap(id);
+    await expect(page.getByTestId("find-ring")).toHaveCount(6);
+    await expect(page.getByTestId("find-line")).not.toBeEmpty();
+    await expect(page.getByTestId("extra-game-done")).toBeVisible({ timeout: 10_000 });
+  });
+
   test("find-it: a look-alike gets a funny line, furniture answers back, and Hint gives a clue without highlighting", async ({ page }) => {
     await open(page, "find-it", "&reduced=1");
     await tapRoom(page, 75, 161); // the plain mug

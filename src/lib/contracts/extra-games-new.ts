@@ -81,6 +81,8 @@ export const NEW_TEXT = {
   findZoomIn: "Zoom in",
   findZoomOut: "Zoom out",
   findScene: "The bedroom. Arrow keys move the pointer, Enter looks there.",
+  findSceneChristmas: "The living room on Christmas Eve. Arrow keys move the pointer, Enter looks there.",
+  findZoomMore: "Zoom in more",
   findPointer: "Pointer",
 } as const;
 
@@ -325,10 +327,67 @@ export const FIND_ITEMS = [
 ] as const;
 export type FindItem = (typeof FIND_ITEMS)[number];
 
+/** The things in the Christmas living room that can be put on the list. */
+export const CHRISTMAS_FIND_ITEMS = [
+  "mistletoe",
+  "heart-wreath",
+  "perfume",
+  "heart-stocking",
+  "snow-globe-heart",
+  "lovebirds",
+  "gold-heart",
+  "heart-bell",
+  "ring-box",
+  "teddy",
+  "rose",
+  "candy-cane-heart",
+  "love-lock",
+  "heart-mug",
+  "heart-cookie",
+  "locket",
+  "kiss-card",
+  "love-letter",
+  "chocolates",
+  "gingerbread-couple",
+  "tickets",
+  "heart-sock",
+  "earring",
+  "polaroid-us",
+  "cat",
+  "lonely-mitten",
+  "our-record",
+  "key",
+] as const;
+export type ChristmasFindItem = (typeof CHRISTMAS_FIND_ITEMS)[number];
+export type AnyFindItem = FindItem | ChristmasFindItem;
+
+export const FIND_SCENES = ["bedroom", "christmas"] as const;
+export type FindSceneName = (typeof FIND_SCENES)[number];
+const SCENE_ITEMS: Record<FindSceneName, readonly AnyFindItem[]> = { bedroom: FIND_ITEMS, christmas: CHRISTMAS_FIND_ITEMS };
+/** How many things each scene's list may hold. */
+export const FIND_LIST_SIZE: Record<FindSceneName, [number, number]> = { bedroom: [4, 8], christmas: [6, 15] };
+const ALL_FIND_ITEMS = [...new Set<AnyFindItem>([...FIND_ITEMS, ...CHRISTMAS_FIND_ITEMS])] as [AnyFindItem, ...AnyFindItem[]];
+
 export const findItFields = {
+  /** `bedroom` (the default), or `christmas`: a dense, cluttered living room on Christmas Eve. */
+  scene: z.enum(FIND_SCENES).default("bedroom"),
   items: z
-    .array(z.strictObject({ item: z.enum(FIND_ITEMS), line: line.max(160).optional() }))
+    .array(z.strictObject({ item: z.enum(ALL_FIND_ITEMS), line: line.max(160).optional() }))
     .min(4, "Find at least 4 things")
-    .max(8, "Find at most 8 things")
+    .max(15, "Find at most 15 things")
     .refine((items) => new Set(items.map((i) => i.item)).size === items.length, "Each thing may be listed only once"),
 };
+
+/** Every listed thing must be in the chosen scene, and the list must suit the scene's size. */
+export function checkFindIt(c: { scene: FindSceneName; items: { item: AnyFindItem }[] }, ctx: z.core.$RefinementCtx) {
+  const allowed = SCENE_ITEMS[c.scene];
+  c.items.forEach((i, k) => {
+    if (!allowed.includes(i.item)) {
+      ctx.addIssue({ code: "custom", path: ["items", k, "item"], message: `“${i.item}” isn't in the ${c.scene} scene` });
+    }
+  });
+  const [min, max] = FIND_LIST_SIZE[c.scene];
+  if (c.items.length < min || c.items.length > max) {
+    ctx.addIssue({ code: "custom", path: ["items"], message: `The ${c.scene} scene needs ${min} to ${max} things to find` });
+  }
+}

@@ -24,10 +24,10 @@ function tempDir(files: Record<string, string>, media: string[] = []) {
 }
 
 describe("extra-game fixtures", () => {
-  it("are valid and cover all six types exactly once", () => {
+  it("are valid and cover every type", () => {
     const result = validateExtraGamesDir(FIXTURES);
     expect(result.issues).toEqual([]);
-    expect(result.games.map((g) => g.config.type).sort()).toEqual([...EXTRA_GAME_TYPES].sort());
+    expect([...new Set(result.games.map((g) => g.config.type))].sort()).toEqual([...EXTRA_GAME_TYPES].sort());
   });
 
   it("have a template for every type", () => {

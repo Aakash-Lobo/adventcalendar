@@ -55,12 +55,21 @@
 }
 
 .frame[data-zoom] .room {
-  width: 220%;
+  width: var(--zoom);
   max-width: none;
 }
 
 .frame[data-zoom] {
   max-height: min(70vh, 520px);
+}
+
+/* The Christmas room is tall: a narrower frame, and a taller window when zoomed. */
+.frame[data-scene="christmas"] {
+  width: min(100%, 440px);
+}
+
+.frame[data-scene="christmas"][data-zoom] {
+  max-height: min(78vh, 660px);
 }
 
 .room:focus-visible {

@@ -14,6 +14,7 @@ import {
   whackAMoleFields,
 } from "./extra-games-more";
 import {
+  checkFindIt,
   checkMaze,
   checkWordSearch,
   constellationsFields,
@@ -239,7 +240,7 @@ export const wishStarsDayGameSchema = dayGame("wish-stars", wishStarsFields);
 export const constellationsDayGameSchema = dayGame("constellations", constellationsFields);
 export const mazeDayGameSchema = dayGame("maze", mazeFields).superRefine(checkMaze);
 export const flipBookDayGameSchema = dayGame("flip-book", flipBookFields);
-export const findItDayGameSchema = dayGame("find-it", findItFields);
+export const findItDayGameSchema = dayGame("find-it", findItFields).superRefine(checkFindIt);
 
 /** What a day's `game` may be: one of the six games, or any of the twenty-four extra games. */
 export const dayGameSchema = z.discriminatedUnion("type", [
