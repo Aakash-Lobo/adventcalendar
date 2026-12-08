@@ -92,7 +92,11 @@ export function mediaReferences(day: Pick<DayFrontmatter, "media" | "game">): { 
     );
   }
   if (game?.type === "flip-book") {
-    game.pages.forEach((page, i) => refs.push({ field: `game.pages.${i}.file`, file: page.file }));
+    game.pages.forEach((page, i) =>
+      page.items.forEach(
+        (item, k) => "file" in item && refs.push({ field: "single" in page ? `game.pages.${i}.file` : `game.pages.${i}.items.${k}.file`, file: item.file }),
+      ),
+    );
   }
   return refs;
 }

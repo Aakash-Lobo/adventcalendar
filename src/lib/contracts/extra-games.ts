@@ -298,6 +298,10 @@ export function extraMediaFiles(config: ExtraGameConfig): { file: string; field:
       (t.picture ?? []).flatMap((p, k) => (typeof p === "string" ? [] : [{ file: p.file, field: `thoughts.${i}.picture.${k}.file` }])),
     );
   }
-  if (config.type === "flip-book") return config.pages.map((p, i) => ({ file: p.file, field: `pages.${i}.file` }));
+  if (config.type === "flip-book") {
+    return config.pages.flatMap((p, i) =>
+      p.items.flatMap((item, k) => ("file" in item ? [{ file: item.file, field: "single" in p ? `pages.${i}.file` : `pages.${i}.items.${k}.file` }] : [])),
+    );
+  }
   return [];
 }

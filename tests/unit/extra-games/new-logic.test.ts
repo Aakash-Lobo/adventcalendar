@@ -17,6 +17,8 @@ import {
   layoutSky,
   letterMarks,
   mazeRows,
+  scrapLayout,
+  youtubeId,
   matchWord,
   nextPopper,
   pathBetween,
@@ -361,5 +363,38 @@ describe("tarot", () => {
     expect(spreadEnding([card("The Kiss"), card("The Flame"), card("The Dove")])).toEqual({ ending: THEME_ENDINGS.passion, theme: "passion" });
     expect(spreadEnding([card("The Kiss"), card("The Dove"), card("The Key")]).theme).toBe("destiny");
     expect(spreadEnding([card("The Flame"), card("The Dove")], { ...THEME_ENDINGS, comfort: "Mine." }, []).ending).toBe(THEME_ENDINGS.passion);
+  });
+});
+
+describe("flip book", () => {
+  it("reads the video id from every kind of YouTube link, and nothing else", () => {
+    const id = "M7lc1UVf-VE";
+    for (const url of [
+      `https://www.youtube.com/watch?v=${id}`,
+      `https://youtube.com/watch?v=${id}&t=30s`,
+      `https://m.youtube.com/watch?v=${id}`,
+      `https://youtu.be/${id}?si=abc`,
+      `https://www.youtube.com/shorts/${id}`,
+      `https://music.youtube.com/watch?v=${id}&list=x`,
+    ])
+      expect(youtubeId(url), url).toBe(id);
+    for (const url of ["https://vimeo.com/123", "https://evil.com/watch?v=M7lc1UVf-VE", "javascript:alert(1)", "not a url", "https://youtu.be/short"])
+      expect(youtubeId(url), url).toBeNull();
+  });
+
+  it("scatters a page the same way every time, inside the page", () => {
+    for (let page = 0; page < 24; page++) {
+      for (let count = 1; count <= 4; count++) {
+        const spots = scrapLayout(page, count);
+        expect(spots).toEqual(scrapLayout(page, count));
+        expect(spots).toHaveLength(count);
+        expect(new Set(spots.map((s) => s.z)).size).toBe(count);
+        for (const s of spots) {
+          expect(s.x - s.w / 2).toBeGreaterThan(-2);
+          expect(s.x + s.w / 2).toBeLessThan(102);
+          expect(Math.abs(s.tilt)).toBeLessThanOrEqual(9);
+        }
+      }
+    }
   });
 });

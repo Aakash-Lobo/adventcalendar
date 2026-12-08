@@ -1,39 +1,59 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { fillText } from "@/lib/calendar-view";
+import type { FlipItem } from "@/lib/contracts/extra-games-new";
 import { paragraphs } from "@/lib/games/extra-logic";
+import { scrapLayout, youtubeId } from "@/lib/games/extra-logic-new";
 import { heartPath } from "../../scene/heart";
+import { sceneAudio } from "../../scene/audio";
 import shared from "../games/games.module.css";
 import type { ExtraGameProps } from "./ExtraGameHost";
 import styles from "./flip-book.module.css";
 
+/** What sits on one side of a spread. */
+type Slot = { kind: "cover" } | { kind: "empty" } | { kind: "blank" } | { kind: "page"; n: number } | { kind: "seal" };
+type Song = Extract<FlipItem, { song: string }>;
+type Photo = Extract<FlipItem, { file: string }>;
+
 /**
- * Flip book: a little memory book. The cover opens; each page holds a photo
- * with its caption and date; the last page is sealed with wax, and breaking
- * the seal reveals the message. Arrow keys, swipes or the buttons turn pages.
+ * Flip book: a scrapbook of us. The cover opens onto two-page spreads; each
+ * page holds 1–4 photos, notes and songs, scattered and taped like a real
+ * memory book. A song sticker plays its YouTube song in a little player.
+ * The last right-hand page is sealed with wax; breaking it reveals the
+ * message. Arrow keys, swipes or the buttons turn the pages.
  */
 export function FlipBook({ config, text, reduced, media, setHint, onComplete }: ExtraGameProps<"flip-book">) {
   const pages = config.pages;
-  const last = pages.length; // the sealed page
-  const [page, setPage] = useState(-1); // -1 is the closed cover
+  // Pages in reading order, padded so the seal lands on a right-hand page.
+  const slots: Slot[] = [{ kind: "empty" }, { kind: "cover" }, ...pages.map((_, n) => ({ kind: "page" as const, n }))];
+  if (slots.length % 2 === 0) slots.push({ kind: "blank" });
+  slots.push({ kind: "seal" });
+  const last = slots.length / 2 - 1; // the spread with the seal; spread 0 is the closed cover
+  const [spread, setSpread] = useState(0);
   const [turning, setTurning] = useState<{ from: number; dir: 1 | -1; n: number } | null>(null);
   const [broken, setBroken] = useState(false);
-  const bookRef = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState<Song | null>(null);
+  const [closer, setCloser] = useState<Photo | null>(null);
   const swipe = useRef<number | null>(null);
 
   useEffect(() => setHint(null), [setHint]);
   useEffect(() => {
     if (!turning) return;
-    const id = setTimeout(() => setTurning(null), reduced ? 0 : 650);
+    const id = setTimeout(() => setTurning(null), reduced ? 0 : 800);
     return () => clearTimeout(id);
   }, [turning, reduced]);
+  // The piano steps aside while a song plays.
+  useEffect(() => sceneAudio.setYielded(playing !== null), [playing]);
+  useEffect(() => () => sceneAudio.setYielded(false), []);
 
   function turn(dir: 1 | -1) {
-    const to = page + dir;
-    if (to < -1 || to > last) return;
-    setTurning((t) => ({ from: page, dir, n: (t?.n ?? 0) + 1 }));
-    setPage(to);
+    const to = spread + dir;
+    if (to < 0 || to > last) return;
+    setPlaying(null);
+    setCloser(null);
+    setTurning((t) => ({ from: spread, dir, n: (t?.n ?? 0) + 1 }));
+    setSpread(to);
   }
 
   function breakSeal() {
@@ -43,14 +63,72 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.key === "ArrowRight") turn(1);
+    if (e.key === "Escape" && (playing || closer)) {
+      setPlaying(null);
+      setCloser(null);
+    } else if (e.key === "ArrowRight") turn(1);
     else if (e.key === "ArrowLeft") turn(-1);
     else return;
     e.preventDefault();
   }
 
-  function face(p: number) {
-    if (p === -1) {
+  function item(it: FlipItem, k: number, spot: ReturnType<typeof scrapLayout>[number]): ReactNode {
+    const place = {
+      left: `${spot.x}%`,
+      top: `${spot.y}%`,
+      width: `${spot.w}%`,
+      zIndex: spot.z,
+      rotate: `${spot.tilt}deg`,
+    };
+    if ("song" in it) {
+      return (
+        <button
+          key={k}
+          type="button"
+          className={styles.song}
+          style={{ ...place, width: undefined }}
+          onClick={() => setPlaying(it)}
+          aria-label={fillText(text.flipPlay, { title: it.title })}
+          data-testid="flip-song"
+        >
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="19" className={styles.vinyl} />
+            <circle cx="20" cy="20" r="13" className={styles.groove} />
+            <circle cx="20" cy="20" r="7" className={styles.label} />
+            <path d="M18 16.5 L24 20 L18 23.5 Z" className={styles.playMark} />
+          </svg>
+          <span>{it.title}</span>
+        </button>
+      );
+    }
+    if ("text" in it) {
+      return (
+        <p key={k} className={styles.note} style={place} data-fastener={spot.fastener}>
+          {it.text}
+        </p>
+      );
+    }
+    const url = media(it.file);
+    return (
+      <figure key={k} className={styles.photo} style={place} data-fastener={spot.fastener} data-testid="flip-photo">
+        <button type="button" className={styles.photoButton} onClick={() => setCloser(it)} aria-label={fillText(text.flipEnlarge, { alt: it.alt })}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL */}
+          {url ? <img src={url} alt={it.alt} /> : <span className={styles.blank} />}
+        </button>
+        {(it.caption || it.date) && (
+          <figcaption className={styles.caption}>
+            {it.date && <span className={styles.date}>{it.date}</span>}
+            {it.caption && <span>{it.caption}</span>}
+          </figcaption>
+        )}
+        <span className={styles.fastener} aria-hidden="true" />
+      </figure>
+    );
+  }
+
+  function face(slot: Slot, side: "left" | "right"): ReactNode {
+    if (slot.kind === "empty") return null;
+    if (slot.kind === "cover") {
       return (
         <div className={styles.cover}>
           <svg viewBox="0 0 40 40" className={styles.coverHeart} aria-hidden="true">
@@ -61,9 +139,10 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
         </div>
       );
     }
-    if (p === last) {
+    if (slot.kind === "blank") return <div className={styles.paper} data-side={side} />;
+    if (slot.kind === "seal") {
       return (
-        <div className={styles.sealPage}>
+        <div className={`${styles.paper} ${styles.sealPage}`} data-side={side}>
           {broken ? (
             <div className={styles.letter} data-testid="flip-message">
               <p className={styles.sealTitle}>{config.seal.title}</p>
@@ -88,29 +167,36 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
         </div>
       );
     }
-    const photo = pages[p]!;
-    const url = media(photo.file);
+    const items = pages[slot.n]!.items;
+    const spots = scrapLayout(slot.n, items.length);
     return (
-      <figure className={styles.page} data-testid="flip-page">
-        <div className={styles.photo}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL */}
-          {url ? <img src={url} alt={photo.alt} /> : <span className={styles.blank} />}
-          <span className={styles.tape} aria-hidden="true" />
-        </div>
-        {(photo.caption || photo.date) && (
-          <figcaption className={styles.caption}>
-            {photo.date && <span className={styles.date}>{photo.date}</span>}
-            {photo.caption && <span>{photo.caption}</span>}
-          </figcaption>
-        )}
-      </figure>
+      <div className={styles.paper} data-side={side} data-testid="flip-page">
+        {items.map((it, k) => item(it, k, spots[k]!))}
+        <span className={styles.folio} aria-hidden="true">
+          {slot.n + 1}
+        </span>
+      </div>
     );
   }
+
+  const left = (s: number) => slots[2 * s]!;
+  const right = (s: number) => slots[2 * s + 1]!;
+  // While a page turns, the side it hasn't reached yet still shows the old spread.
+  const shownLeft = turning?.dir === 1 ? left(turning.from) : left(spread);
+  const shownRight = turning?.dir === -1 ? right(turning.from) : right(spread);
+
+  const numbers = [left(spread), right(spread)].flatMap((s) => (s.kind === "page" ? [s.n + 1] : []));
+  const pageNo =
+    numbers.length === 2
+      ? fillText(text.flipPages, { from: numbers[0]!, to: numbers[1]!, total: pages.length })
+      : numbers.length === 1
+        ? fillText(text.flipPage, { n: numbers[0]!, total: pages.length })
+        : " ";
+  const playId = playing ? youtubeId(playing.song) : null;
 
   return (
     <div className={styles.flip}>
       <div
-        ref={bookRef}
         className={styles.book}
         tabIndex={0}
         onKeyDown={onKey}
@@ -121,34 +207,66 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
           if (start === null || Math.abs(e.clientX - start) < 30) return;
           turn(e.clientX < start ? 1 : -1);
         }}
-        data-page={page}
-        data-closed={page === -1 || undefined}
+        data-spread={spread}
+        data-closed={(spread === 0 && !turning) || undefined}
         data-testid="flip-book"
       >
-        <div className={styles.spine} aria-hidden="true" />
-        <div key={`p${page}`} className={styles.sheet}>
-          {face(page)}
+        <div className={styles.spread}>
+          <div className={styles.side} data-side="left">
+            {face(shownLeft, "left")}
+          </div>
+          <div className={styles.side} data-side="right">
+            {face(shownRight, "right")}
+          </div>
+          {turning && (
+            <div key={`t${turning.n}`} className={styles.leaf} data-dir={turning.dir} aria-hidden="true">
+              <div className={styles.front}>{face(turning.dir === 1 ? right(turning.from) : left(turning.from), turning.dir === 1 ? "right" : "left")}</div>
+              <div className={styles.back}>{face(turning.dir === 1 ? left(spread) : right(spread), turning.dir === 1 ? "left" : "right")}</div>
+            </div>
+          )}
         </div>
-        {turning && (
-          <div key={`t${turning.n}`} className={styles.turning} data-dir={turning.dir} aria-hidden="true">
-            {face(turning.dir === 1 ? turning.from : page)}
+
+        {closer && (
+          <div className={styles.closer} role="dialog" aria-label={closer.alt}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL */}
+            {media(closer.file) ? <img src={media(closer.file)!} alt={closer.alt} /> : <span className={styles.blank} />}
+            {closer.caption && <p>{closer.caption}</p>}
+            <button type="button" className={shared.secondary} onClick={() => setCloser(null)} autoFocus>
+              {text.flipClose}
+            </button>
           </div>
         )}
       </div>
 
+      {playing && playId && (
+        <div className={styles.player} role="region" aria-label={fillText(text.flipPlayer, { title: playing.title })} data-testid="flip-player">
+          <p className={styles.playerTitle}>{fillText(text.flipPlayer, { title: playing.title })}</p>
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${playId}?autoplay=1&playsinline=1&rel=0${playing.start ? `&start=${playing.start}` : ""}`}
+            title={playing.title}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+          <button type="button" className={shared.secondary} onClick={() => setPlaying(null)} data-testid="flip-player-close">
+            {text.flipClose}
+          </button>
+        </div>
+      )}
+
       <p className={styles.pageNo} aria-live="polite" data-testid="flip-page-no">
-        {page >= 0 && page < last ? fillText(text.flipPage, { n: page + 1, total: pages.length }) : " "}
+        {pageNo}
       </p>
 
       <div className={shared.bar}>
-        {page > -1 && (
+        {spread > 0 && (
           <button type="button" className={shared.secondary} onClick={() => turn(-1)} data-testid="flip-prev">
             ◀ {text.flipPrev}
           </button>
         )}
-        {page < last && (
+        {spread < last && (
           <button type="button" className={shared.primary} onClick={() => turn(1)} data-testid="flip-next">
-            {page === -1 ? text.flipCover : `${text.flipNext} ▶`}
+            {spread === 0 ? text.flipCover : `${text.flipNext} ▶`}
           </button>
         )}
       </div>

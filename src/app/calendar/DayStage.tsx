@@ -184,10 +184,12 @@ export function DayStage({
           : game?.type === "newspaper" && game.photo
             ? [game.photo.file]
             : game?.type === "whack-a-mole"
-              ? game.photos.map((photo) => photo.file)
-              : game?.type === "flip-book"
-                ? game.pages.map((page) => page.file)
-                : [];
+              ? [...game.photos.map((photo) => photo.file), ...(game.decoy ? [game.decoy.file] : [])]
+              : game?.type === "decode-thoughts"
+                ? game.thoughts.flatMap((t) => (t.picture ?? []).flatMap((p) => (typeof p === "string" ? [] : [p.file])))
+                : game?.type === "flip-book"
+                  ? game.pages.flatMap((page) => page.items.flatMap((item) => ("file" in item ? [item.file] : [])))
+                  : [];
   const wholeUrl = useWholeFileUrls(day, wholeFiles);
 
   return (

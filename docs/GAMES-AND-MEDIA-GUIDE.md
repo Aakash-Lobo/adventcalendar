@@ -1074,7 +1074,9 @@ game:
 
 ### Flip book (`flip-book`)
 
-A little memory book: a cover, your photo pages with captions, and a sealed last page with your message. Its pages can be leafed through again after it's finished.
+A scrapbook of you two. The cover opens onto two facing pages at a time. Each page holds one photo, or up to four things mixed together (photos, handwritten notes and songs), scattered, tilted and taped down like a real memory book. A page always looks the same each time it's turned to. Tapping a photo shows it larger. The last right-hand page is sealed with wax; breaking the seal shows your message. The pages can be leafed through again afterwards.
+
+A **song** is a YouTube link. It shows as a little record sticker; tapping it opens a small YouTube player under the book and the piano music fades out until it's closed. Songs need an internet connection and play from YouTube (its privacy-enhanced `youtube-nocookie.com` player), so a video that's private, removed or blocked from embedding won't play.
 
 ```yaml
 game:
@@ -1087,9 +1089,20 @@ game:
       alt: "Us at the market"
       caption: "Our first Christmas market."
       date: "December 2024"
-    - file: "book-2.jpg"
-      alt: "The view from the hill"
-      caption: "Worth the climb."
+    - items:
+        - file: "book-2.jpg"
+          alt: "The view from the hill"
+          caption: "Worth the climb."
+        - file: "book-3.jpg"
+          alt: "Hot chocolate"
+        - text: "You stole my marshmallow. I let you."
+    - items:
+        - song: "https://youtu.be/XXXXXXXXXXX"
+          title: "Our song"
+          start: 12
+        - file: "book-4.jpg"
+          alt: "Dancing in the kitchen"
+          date: "March"
   seal:
     title: "Sealed until now"
     message: "Every page after this one, we write together."
@@ -1098,7 +1111,10 @@ game:
 | Setting | Rules |
 |---|---|
 | `cover` | **Required.** `title`, and an optional `subtitle`. |
-| `pages` | **Required.** 2 to 16 photos, each with `file` and `alt`, and an optional `caption` and `date`. Put the photos in `media/`. |
+| `pages` | **Required.** 2 to 24 pages. A page is either one photo (`file`, `alt`, optional `caption` and `date`), or `items:` with 1 to 4 things on it. Put the photos in `media/`; each photo may appear only once in the book. |
+| photo item | `file`, `alt`, optional `caption` (up to 200 characters) and `date`. |
+| note item | `text`: up to 300 characters, written on a little lined card. |
+| song item | `song`: a YouTube link (`youtube.com/watch?v=…`, `youtu.be/…`, `youtube.com/shorts/…` or `music.youtube.com/watch?v=…`), `title` (up to 80 characters), and optional `start` in seconds. |
 | `seal` | **Required.** `message`, and an optional `title` (default "Sealed until now"). |
 
 ---

@@ -248,7 +248,7 @@ const SOLVE: Record<Game, (page: Page) => Promise<void>> = {
       await page.locator(`[data-flower="${i}"]`).click();
       await expect(page.getByTestId("bouquet-tag")).toBeVisible();
     }
-    await page.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
     await expect(page.getByTestId("bouquet-note")).toBeVisible();
   },
   async crossword(page) {
@@ -670,16 +670,36 @@ test.describe("details", () => {
   test("the flip book turns back and forth and stays readable once the seal is broken", async ({ page }) => {
     await open(page, "flip-book", "&reduced=1");
     await page.getByTestId("flip-next").click();
-    await expect(page.getByTestId("flip-page-no")).toHaveText("Page 1 of 3");
+    await expect(page.getByTestId("flip-page-no")).toHaveText("Pages 1–2 of 4");
+    // Both sides show, and a page can hold several things.
+    await expect(page.getByTestId("flip-page")).toHaveCount(2);
+    await expect(page.getByTestId("flip-photo")).toHaveCount(3);
+    await expect(page.getByText("A sample handwritten note.")).toBeVisible();
     await page.getByTestId("flip-book").press("ArrowRight");
-    await expect(page.getByTestId("flip-page-no")).toHaveText("Page 2 of 3");
+    await expect(page.getByTestId("flip-page-no")).toHaveText("Pages 3–4 of 4");
     await page.getByTestId("flip-prev").click();
-    await expect(page.getByTestId("flip-page-no")).toHaveText("Page 1 of 3");
-    for (let i = 0; i < 3; i++) await page.getByTestId("flip-next").click();
+    await expect(page.getByTestId("flip-page-no")).toHaveText("Pages 1–2 of 4");
+    for (let i = 0; i < 2; i++) await page.getByTestId("flip-next").click();
+    await expect(page.getByTestId("flip-next")).toHaveCount(0);
     await page.getByTestId("flip-seal").click();
     await expect(done(page)).toBeVisible();
     await page.getByTestId("flip-prev").click();
-    await expect(page.getByTestId("flip-page-no")).toHaveText("Page 3 of 3");
+    await expect(page.getByTestId("flip-page-no")).toHaveText("Pages 3–4 of 4");
+  });
+
+  test("the flip book plays a song in a visible YouTube player, and a photo can be looked at closely", async ({ page }) => {
+    await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<html></html>" }));
+    await open(page, "flip-book", "&reduced=1");
+    for (let i = 0; i < 2; i++) await page.getByTestId("flip-next").click();
+    await page.getByTestId("flip-song").click();
+    const frame = page.getByTestId("flip-player").locator("iframe");
+    await expect(frame).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/M7lc1UVf-VE\?autoplay=1.*&start=5$/);
+    await page.getByTestId("flip-player-close").click();
+    await expect(page.getByTestId("flip-player")).toHaveCount(0);
+    await page.getByRole("button", { name: "Look closer: Sample photo" }).click();
+    await expect(page.getByRole("dialog", { name: "Sample photo" })).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Sample photo" })).toHaveCount(0);
   });
 
   test("tarot draws a full spread and an ending, and replay draws again", async ({ page }) => {

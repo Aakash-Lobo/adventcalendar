@@ -68,6 +68,20 @@ describe("newest extra-game schemas", () => {
     expect(extraGameConfigSchema.parse({ type: "maze", style: "classic", size: "large" })).toMatchObject({ gates: [], finale: true, finaleBlockers: 4 });
     expect(fieldsOf({ type: "flip-book", cover: { title: "t" }, pages: [page("a.png")], seal: { message: "m" } })).toEqual(["pages"]);
     expect(fieldsOf({ type: "flip-book", cover: { title: "t" }, pages: [page("a.png"), page("a.png")], seal: { message: "m" } })).toEqual(["pages"]);
+    expect(
+      fieldsOf({ type: "flip-book", cover: { title: "t" }, pages: [page("a.png"), { items: [page("b.png"), page("a.png")] }], seal: { message: "m" } }),
+    ).toEqual(["pages"]);
+    expect(
+      fieldsOf({ type: "flip-book", cover: { title: "t" }, pages: [page("a.png"), { items: [{ song: "https://vimeo.com/123", title: "x" }] }], seal: { message: "m" } }),
+    ).toEqual(["pages.1.items.0.song"]);
+    const mixed = extraGameConfigSchema.parse({
+      type: "flip-book",
+      cover: { title: "t" },
+      pages: [page("a.png"), { items: [page("b.png"), { text: "a note" }, { song: "https://youtu.be/M7lc1UVf-VE", title: "Song" }] }],
+      seal: { message: "m" },
+    });
+    expect(mixed).toMatchObject({ pages: [{ items: [{ file: "a.png" }] }, { items: [{ file: "b.png" }, { text: "a note" }, { title: "Song" }] }] });
+    expect(extraMediaFiles(mixed).map((m) => m.file)).toEqual(["a.png", "b.png"]);
     expect(fieldsOf({ type: "find-it", items: ["teddy", "teddy", "rose", "cat"].map((item) => ({ item })) })).toEqual(["items"]);
     expect(fieldsOf({ type: "find-it", items: ["teddy", "sofa", "rose", "cat"].map((item) => ({ item })) })).toEqual(["items.1.item"]);
   });

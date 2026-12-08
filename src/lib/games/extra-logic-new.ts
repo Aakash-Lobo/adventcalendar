@@ -752,6 +752,69 @@ export const MAZE_BLOCKERS = [
   { name: "A brick wall", blocked: "Bricks. Very solid, very rude.", pass: "A cracked brick gives way. You walk through the wall like it owes you money." },
 ] as const;
 
+// ───────── Flip book ─────────
+
+/** The 11-character video id in a YouTube link, or null for anything else. */
+export function youtubeId(url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  const host = u.hostname.replace(/^(www|m)\./, "");
+  let id: string | null | undefined = null;
+  if (host === "youtu.be") id = u.pathname.split("/")[1];
+  else if (host === "youtube.com" || host === "music.youtube.com") {
+    id = u.pathname === "/watch" ? u.searchParams.get("v") : u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/** Where each thing sits on a scrapbook page, as a share of the page: centre, width, tilt and stacking. */
+export type ScrapSpot = { x: number; y: number; w: number; tilt: number; z: number; fastener: number };
+
+/** Rough homes for 1–4 things on a page (centre x, centre y, width, in %), shaken up per page. */
+const SCRAP_HOMES: [number, number, number][][] = [
+  [[50, 46, 70]],
+  [
+    [37, 31, 54],
+    [63, 68, 54],
+  ],
+  [
+    [32, 27, 48],
+    [70, 41, 46],
+    [40, 73, 48],
+  ],
+  [
+    [30, 25, 44],
+    [72, 27, 42],
+    [29, 71, 42],
+    [70, 73, 44],
+  ],
+];
+
+/**
+ * A messy but stable scrapbook layout for page `page` with `count` things:
+ * each nudged off its home, tilted up to 9°, overlapping a little, in a
+ * shuffled stacking order, with one of four fasteners. Seeded by the page, so
+ * a page looks the same every time it is turned to.
+ */
+export function scrapLayout(page: number, count: number): ScrapSpot[] {
+  const rand = seededRand(page * 7919 + count * 104729 + 17);
+  const homes = SCRAP_HOMES[Math.max(0, Math.min(3, count - 1))]!;
+  const order = shuffle([...homes.keys()], rand);
+  return homes.map(([x, y, w], i) => ({
+    x: x + (rand() - 0.5) * 10,
+    y: y + (rand() - 0.5) * 8,
+    w: w + (rand() - 0.5) * 8,
+    tilt: (rand() - 0.5) * 18,
+    z: order[i]! + 1,
+    fastener: Math.floor(rand() * 4),
+  }));
+}
+
 // ───────── Whack-a-mole ─────────
 
 /** How long a photo stays up in a round, as a share of the first round's time. */

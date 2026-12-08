@@ -18,8 +18,14 @@ function referencedFiles(day: AvailableDay): Set<string> {
   if (game?.type === "jigsaw") files.add(game.photo.file);
   if (game?.type === "photo-memory") for (const pair of game.pairs) files.add(pair.file);
   if (game?.type === "newspaper" && game.photo) files.add(game.photo.file);
-  if (game?.type === "whack-a-mole") for (const photo of game.photos) files.add(photo.file);
-  if (game?.type === "flip-book") for (const page of game.pages) files.add(page.file);
+  if (game?.type === "whack-a-mole") {
+    for (const photo of game.photos) files.add(photo.file);
+    if (game.decoy) files.add(game.decoy.file);
+  }
+  if (game?.type === "decode-thoughts") {
+    for (const t of game.thoughts) for (const p of t.picture ?? []) if (typeof p !== "string") files.add(p.file);
+  }
+  if (game?.type === "flip-book") for (const page of game.pages) for (const item of page.items) if ("file" in item) files.add(item.file);
   return files;
 }
 

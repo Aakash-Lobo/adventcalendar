@@ -241,7 +241,7 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Make a wish | `wish-stars-game.md` | `wishes` (3–12), `ending`. Optional `fakes` (0–4, default 3). |
 | Connect our stars | `constellations-game.md` | `constellations`: 1–4 of `{ shape, name?, message }`; `shape` is `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house`, `arrow` or `duck`. Optional `fillers` (0–6). |
 | Find your way to me | `maze-game.md` | `gates`: 1–4 of `{ object, line?, effect? }`; `effect` is `shuffle`, `flip` or `fog`. `ending`. Optional `style` (`gated`, or `classic`: a big traditional maze with no gates), `size` (`small`, `medium`, `large`, `xl`), `traps` (0–4), `finale` (true: a walled chamber with one passable door), `finaleBlockers` (2–4). |
-| Flip book | `flip-book-game.md` | `cover: { title, subtitle? }`, `pages`: 2–16 of `{ file, alt, caption?, date? }` (in `media/`), `seal: { title?, message }`. |
+| Flip book | `flip-book-game.md` | `cover: { title, subtitle? }`, `pages`: 2–24, each one photo `{ file, alt, caption?, date? }` (in `media/`) or `items:` 1–4 photos, notes `{ text }` and YouTube songs `{ song, title, start? }`, shown as two-page spreads; `seal: { title?, message }`. |
 | Find it in the bedroom | `find-it-game.md` | `items`: 4–8 of `{ item, line? }`. |
 
 Example:

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { buildWordSearch, seededRand } from "@/lib/games/extra-logic-new";
+import { buildWordSearch, seededRand, youtubeId } from "@/lib/games/extra-logic-new";
 import { photoFileSchema } from "./media-files";
 
 /**
@@ -67,6 +67,11 @@ export const NEW_TEXT = {
   flipNext: "Next page",
   flipPrev: "Previous page",
   flipPage: "Page {n} of {total}",
+  flipPages: "Pages {from}–{to} of {total}",
+  flipPlay: "Play {title}",
+  flipPlayer: "Now playing: {title}",
+  flipClose: "Close",
+  flipEnlarge: "Look closer: {alt}",
   flipOpenSeal: "Break the seal",
   flipCover: "Open the book",
 
@@ -258,20 +263,41 @@ export function checkMaze(c: { style: "gated" | "classic"; gates: unknown[] }, c
 
 // ───────── Flip book ─────────
 
+const flipPhoto = z.strictObject({
+  file: photoFileSchema,
+  alt: z.string().trim().min(1, "Describe the photo for screen readers"),
+  caption: line.max(200).optional(),
+  date: line.max(40).optional(),
+});
+const flipSong = z.strictObject({
+  song: z
+    .string()
+    .trim()
+    .refine((url) => youtubeId(url) !== null, "Use a YouTube link: youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/… or music.youtube.com"),
+  title: line.max(80),
+  /** Where to start playing, in seconds. */
+  start: z.int().min(0).max(36000).optional(),
+});
+const flipNote = z.strictObject({ text: line.max(300) });
+export type FlipItem = z.infer<typeof flipPhoto> | z.infer<typeof flipSong> | z.infer<typeof flipNote>;
+
 export const flipBookFields = {
   cover: z.strictObject({ title: line.max(60), subtitle: line.max(80).optional() }),
+  /** Each page is 1–4 photos, songs and notes, scattered like a scrapbook; a single photo on its own still works. */
   pages: z
     .array(
-      z.strictObject({
-        file: photoFileSchema,
-        alt: z.string().trim().min(1, "Describe the photo for screen readers"),
-        caption: line.max(200).optional(),
-        date: line.max(40).optional(),
-      }),
+      z.union([
+        z.strictObject({ items: z.array(z.union([flipPhoto, flipSong, flipNote])).min(1, "Put at least 1 thing on a page").max(4, "Put at most 4 things on a page") }),
+        // A page written as just one photo: `single` keeps validation messages pointing at `pages.N.file`.
+        flipPhoto.transform((photo) => ({ items: [photo] as FlipItem[], single: true as const })),
+      ]),
     )
     .min(2, "Use at least 2 pages")
-    .max(16, "Use at most 16 pages")
-    .refine((pages) => new Set(pages.map((p) => p.file)).size === pages.length, "Each photo may appear only once"),
+    .max(24, "Use at most 24 pages")
+    .refine((pages) => {
+      const files = pages.flatMap((p) => p.items.flatMap((i) => ("file" in i ? [i.file] : [])));
+      return new Set(files).size === files.length;
+    }, "Each photo may appear only once"),
   seal: z.strictObject({
     title: line.max(60).default("Sealed until now"),
     message: line.max(2000),
