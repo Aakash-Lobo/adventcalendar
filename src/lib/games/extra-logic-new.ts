@@ -360,6 +360,30 @@ export const SHAPES: Record<ConstellationShape, Shape> = {
       [0, 2],
     ],
   },
+  /** A rubber duck, side on, facing right: beak, head, back, tail, tummy, and a wing. */
+  duck: {
+    points: [
+      [0.97, 0.3],
+      [0.72, 0.06],
+      [0.52, 0.24],
+      [0.03, 0.36],
+      [0.15, 0.86],
+      [0.75, 0.88],
+      [0.92, 0.6],
+      [0.45, 0.58],
+    ],
+    edges: [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [4, 5],
+      [5, 6],
+      [6, 0],
+      [3, 7],
+      [7, 6],
+    ],
+  },
 };
 
 export const SKY = 300;

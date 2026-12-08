@@ -191,7 +191,7 @@ export const wishStarsFields = {
 
 // ───────── Connect our stars ─────────
 
-export const CONSTELLATION_SHAPES = ["heart", "ring", "key", "dove", "crown", "cup", "house", "arrow"] as const;
+export const CONSTELLATION_SHAPES = ["heart", "ring", "key", "dove", "crown", "cup", "house", "arrow", "duck"] as const;
 export type ConstellationShape = (typeof CONSTELLATION_SHAPES)[number];
 
 export const constellationsFields = {

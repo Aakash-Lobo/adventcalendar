@@ -239,7 +239,7 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Word search | `word-search-game.md` | `words`: 4–10 of `{ word, line? }` (3–10 letters), `secret` (spelled by the leftover letters). Optional `size` (8–12). |
 | Decode my thoughts | `decode-thoughts-game.md` | `thoughts`: 3–14, each a `word` that is plain, `scramble: true`, or `picture:` 1–3 sound-alike pictures; optional `also`, `wrong`. `reveal`. |
 | Make a wish | `wish-stars-game.md` | `wishes` (3–12), `ending`. Optional `fakes` (0–4, default 3). |
-| Connect our stars | `constellations-game.md` | `constellations`: 1–4 of `{ shape, name?, message }`; `shape` is `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house` or `arrow`. Optional `fillers` (0–6). |
+| Connect our stars | `constellations-game.md` | `constellations`: 1–4 of `{ shape, name?, message }`; `shape` is `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house`, `arrow` or `duck`. Optional `fillers` (0–6). |
 | Find your way to me | `maze-game.md` | `gates`: 1–4 of `{ object, line?, effect? }`; `effect` is `shuffle`, `flip` or `fog`. `ending`. Optional `size` (`small`, `medium`, `large`), `traps` (0–4). |
 | Flip book | `flip-book-game.md` | `cover: { title, subtitle? }`, `pages`: 2–16 of `{ file, alt, caption?, date? }` (in `media/`), `seal: { title?, message }`. |
 | Find it in the bedroom | `find-it-game.md` | `items`: 4–8 of `{ item, line? }`. |

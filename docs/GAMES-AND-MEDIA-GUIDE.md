@@ -1026,7 +1026,7 @@ game:
 | Setting | Rules |
 |---|---|
 | `constellations` | **Required.** 1 to 4, one after another, each a `shape` and a `message`, with an optional `name`. |
-| `shape` | `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house` or `arrow`. |
+| `shape` | `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house`, `arrow` or `duck` (a rubber duck, "Ducky Major"). |
 | `fillers` | Optional, 0 to 6 loose stars (default 4). |
 
 ---

@@ -18,6 +18,7 @@ const NAMES: Record<ConstellationShape, string> = {
   cup: "The Two-Sugar Mug",
   house: "Our House",
   arrow: "Cupid's Arrow",
+  duck: "Ducky Major",
 };
 
 const WRONG = [
