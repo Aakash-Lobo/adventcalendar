@@ -24,7 +24,7 @@ const MISREAD = [
  * is tapped back into order; each picture clue is read aloud and typed.
  * Decoded words drop into the sentence below. Wrong decodes get a funny line.
  */
-export function DecodeThoughts({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"decode-thoughts">) {
+export function DecodeThoughts({ config, text, reduced, media, setHint, mistake, onComplete }: ExtraGameProps<"decode-thoughts">) {
   const thoughts = config.thoughts;
   const puzzles = thoughts.flatMap((t, i) => (t.scramble || t.picture ? [i] : []));
   const [solved, setSolved] = useState<boolean[]>(() => thoughts.map((t) => !t.scramble && !t.picture));
@@ -116,15 +116,26 @@ export function DecodeThoughts({ config, text, reduced, setHint, mistake, onComp
             <div key={current} className={styles.puzzle}>
               <p className={styles.ask}>{text.decodePicture}</p>
               <p className={styles.pictures} aria-hidden="true">
-                {thought.picture.map((icon, k) => (
-                  <Fragment key={k}>
-                    {k > 0 && <span className={styles.plus}>+</span>}
-                    <svg viewBox="-20 -20 40 40" className={styles.icon} data-icon={icon}>
-                      <PictureIcon icon={icon} fill={styles.iconFill!} line={styles.iconLine!} />
-                    </svg>
-                  </Fragment>
-                ))}
+                {thought.picture.map((pic, k) => {
+                  const url = typeof pic === "string" ? null : media(pic.file);
+                  return (
+                    <Fragment key={k}>
+                      {k > 0 && <span className={styles.plus}>+</span>}
+                      {typeof pic === "string" ? (
+                        <svg viewBox="-20 -20 40 40" className={styles.icon} data-icon={pic}>
+                          <PictureIcon icon={pic} fill={styles.iconFill!} line={styles.iconLine!} />
+                        </svg>
+                      ) : url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL
+                        <img src={url} alt="" className={`${styles.icon} ${styles.photo}`} data-testid="decode-photo" />
+                      ) : (
+                        <span className={`${styles.icon} ${styles.photo}`} />
+                      )}
+                    </Fragment>
+                  );
+                })}
               </p>
+              <p className={styles.srOnly}>{thought.picture.map((pic) => (typeof pic === "string" ? pic : pic.alt)).join(" + ")}</p>
               <AnswerForm
                 prompt=""
                 label={text.decodeAnswer}

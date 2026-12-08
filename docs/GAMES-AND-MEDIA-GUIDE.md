@@ -188,7 +188,7 @@ media:
 
 `media:` is always shown **with the message**, under the text. If the day also has a game, your partner sees the game first, then the message with the photo and audio.
 
-Some games have their **own** photo or audio inside the `game:` block (memory, photo memory, picture, jigsaw, cassette, newspaper, whack-a-mole). That media is part of the game itself. See each game in Part 4.
+Some games have their **own** photo or audio inside the `game:` block (memory, photo memory, picture, jigsaw, cassette, newspaper, whack-a-mole, decode my thoughts, flip book). That media is part of the game itself. See each game in Part 4.
 
 ### Changing or removing media
 
@@ -984,7 +984,7 @@ game:
 |---|---|
 | `thoughts` | **Required.** 3 to 14, in sentence order. |
 | `scramble` | `true` to shuffle the word's letters (3 to 10 letters). |
-| `picture` | 1 to 3 of `eye`, `ewe`, `bee`, `tea`, `sea`, `pear`, `knot`, `deer`, `heart`, `leaf`, `can`, `log`, `moon`, `ring`, `sun`, `rose`. |
+| `picture` | 1 to 3 pictures. Each is a built-in one (`eye`, `ewe`, `bee`, `tea`, `sea`, `pear`, `knot`, `deer`, `heart`, `leaf`, `can`, `log`, `moon`, `ring`, `sun`, `rose`) or your own image, `{ file: "us.jpg", alt: "Us" }` (in `media/`). Mix them freely: `[eye, { file: "lamb.jpg", alt: "A lamb" }]`. |
 | `also` | Optional other answers you'd accept. |
 | `wrong` | Optional funny line for a wrong decode. |
 | `reveal` | **Required.** What you say once it's decoded. |

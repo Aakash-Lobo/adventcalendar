@@ -284,6 +284,7 @@ const SOLVE: Record<Game, (page: Page) => Promise<void>> = {
     await page.getByTestId("decode-answer-input").fill("I");
     await page.getByTestId("decode-answer-submit").click();
     for (const letter of "SNOW") await page.locator(`[data-testid=decode-tile][data-letter="${letter}"]:enabled`).first().click();
+    await expect(page.getByTestId("decode-photo")).toHaveAttribute("src", /fixture-memory-a\.png/);
     await page.getByTestId("decode-answer-input").fill("tea");
     await page.getByTestId("decode-answer-submit").click();
     await expect(page.getByTestId("decode-sentence")).toHaveText(/I\s*like\s*snow\s*and\s*tea/);

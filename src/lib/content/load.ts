@@ -86,6 +86,11 @@ export function mediaReferences(day: Pick<DayFrontmatter, "media" | "game">): { 
     game.photos.forEach((photo, i) => refs.push({ field: `game.photos.${i}.file`, file: photo.file }));
     if (game.decoy) refs.push({ field: "game.decoy.file", file: game.decoy.file });
   }
+  if (game?.type === "decode-thoughts") {
+    game.thoughts.forEach((t, i) =>
+      t.picture?.forEach((p, k) => typeof p !== "string" && refs.push({ field: `game.thoughts.${i}.picture.${k}.file`, file: p.file })),
+    );
+  }
   if (game?.type === "flip-book") {
     game.pages.forEach((page, i) => refs.push({ field: `game.pages.${i}.file`, file: page.file }));
   }

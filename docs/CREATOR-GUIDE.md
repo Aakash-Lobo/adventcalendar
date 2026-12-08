@@ -237,7 +237,7 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Password vault | `password-vault-game.md` | `layers`: 1–6, each `{ question, answers, clue }`; `password: { clue, answers }`; `message: { title?, body }`. Answers ignore case, spaces and punctuation; list every answer you'd accept (up to 8). A wrong answer costs a heart and adds a `penalties` question (five built in; `[]` for none). Optional `lives` (3). |
 | Guess my word | `guess-word-game.md` | `word` (4–7 letters), `clue`, `reveal`. Guesses are unlimited. |
 | Word search | `word-search-game.md` | `words`: 4–10 of `{ word, line? }` (3–10 letters), `secret` (spelled by the leftover letters). Optional `size` (8–12). |
-| Decode my thoughts | `decode-thoughts-game.md` | `thoughts`: 3–14, each a `word` that is plain, `scramble: true`, or `picture:` 1–3 sound-alike pictures; optional `also`, `wrong`. `reveal`. |
+| Decode my thoughts | `decode-thoughts-game.md` | `thoughts`: 3–14, each a `word` that is plain, `scramble: true`, or `picture:` 1–3 sound-alike pictures (built-in names or your own `{ file, alt }`); optional `also`, `wrong`. `reveal`. |
 | Make a wish | `wish-stars-game.md` | `wishes` (3–12), `ending`. Optional `fakes` (0–4, default 3). |
 | Connect our stars | `constellations-game.md` | `constellations`: 1–4 of `{ shape, name?, message }`; `shape` is `heart`, `ring`, `key`, `dove`, `crown`, `cup`, `house`, `arrow` or `duck`. Optional `fillers` (0–6). |
 | Find your way to me | `maze-game.md` | `gates`: 1–4 of `{ object, line?, effect? }`; `effect` is `shuffle`, `flip` or `fog`. `ending`. Optional `size` (`small`, `medium`, `large`), `traps` (0–4). |

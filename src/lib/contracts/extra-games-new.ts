@@ -158,6 +158,13 @@ export const PICTURE_ICONS = [
 ] as const;
 export type PictureIcon = (typeof PICTURE_ICONS)[number];
 
+/** A picture clue: a built-in icon, or your own image (in `media/`). */
+const pictureClue = z.union([
+  z.enum(PICTURE_ICONS),
+  z.strictObject({ file: photoFileSchema, alt: z.string().trim().min(1, "Describe the picture for screen readers") }),
+]);
+export type PictureClue = z.infer<typeof pictureClue>;
+
 export const decodeThoughtsFields = {
   thoughts: z
     .array(
@@ -165,7 +172,7 @@ export const decodeThoughtsFields = {
         .strictObject({
           word: line.max(16),
           scramble: z.boolean().default(false),
-          picture: z.array(z.enum(PICTURE_ICONS)).min(1).max(3).optional(),
+          picture: z.array(pictureClue).min(1).max(3).optional(),
           also: z.array(line).max(6).default([]),
           wrong: line.max(160).optional(),
         })

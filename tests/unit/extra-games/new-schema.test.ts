@@ -48,6 +48,17 @@ describe("newest extra-game schemas", () => {
     ).toEqual(["thoughts.0.picture.0"]);
     expect(fieldsOf({ type: "decode-thoughts", thoughts: [{ word: "a" }, { word: "b" }, { word: "c" }] })).toEqual(["thoughts"]);
     expect(
+      fieldsOf({ type: "decode-thoughts", thoughts: [{ word: "I", picture: [{ file: "me.png" }] }, { word: "a" }, { word: "b" }] }),
+    ).toEqual(["thoughts.0.picture.0"]);
+    expect(
+      extraMediaFiles(
+        extraGameConfigSchema.parse({
+          type: "decode-thoughts",
+          thoughts: [{ word: "you", picture: ["eye", { file: "lamb.png", alt: "A lamb" }] }, { word: "a" }, { word: "b" }],
+        }),
+      ),
+    ).toEqual([{ file: "lamb.png", field: "thoughts.0.picture.1.file" }]);
+    expect(
       fieldsOf({ type: "decode-thoughts", thoughts: [{ word: "it's", scramble: true }, { word: "b" }, { word: "c" }] }),
     ).toEqual(["thoughts.0.word"]);
     expect(fieldsOf({ type: "constellations", constellations: [{ shape: "pizza", message: "m" }] })).toEqual(["constellations.0.shape"]);

@@ -292,6 +292,11 @@ export function extraMediaFiles(config: ExtraGameConfig): { file: string; field:
     const photos = config.photos.map((p, i) => ({ file: p.file, field: `photos.${i}.file` }));
     return config.decoy ? [...photos, { file: config.decoy.file, field: "decoy.file" }] : photos;
   }
+  if (config.type === "decode-thoughts") {
+    return config.thoughts.flatMap((t, i) =>
+      (t.picture ?? []).flatMap((p, k) => (typeof p === "string" ? [] : [{ file: p.file, field: `thoughts.${i}.picture.${k}.file` }])),
+    );
+  }
   if (config.type === "flip-book") return config.pages.map((p, i) => ({ file: p.file, field: `pages.${i}.file` }));
   return [];
 }

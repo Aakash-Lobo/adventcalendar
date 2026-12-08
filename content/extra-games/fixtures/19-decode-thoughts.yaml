@@ -1,6 +1,6 @@
 # Neutral sample — replace in content/private/extra-games/.
 # Each thought is a plain word, a scrambled word, or 1–3 pictures that sound like it.
-# Pictures: eye, ewe, bee, tea, sea, pear, knot, deer, heart, leaf, can, log, moon, ring, sun, rose.
+# A picture is your own image ({ file, alt }) or one of: eye, ewe, bee, tea, sea, pear, knot, deer, heart, leaf, can, log, moon, ring, sun, rose.
 type: decode-thoughts
 title: "Decode my thoughts"
 thoughts:
@@ -11,6 +11,6 @@ thoughts:
     scramble: true
   - word: "and"
   - word: "tea"
-    picture: [tea]
+    picture: [{ file: fixture-memory-a.png, alt: "A sample picture" }]
     also: ["t"]
 reveal: "A neutral reveal line."

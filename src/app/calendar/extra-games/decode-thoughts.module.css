@@ -191,6 +191,22 @@
   height: 64px;
 }
 
+.photo {
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid var(--trim);
+  background: color-mix(in srgb, var(--trim) 20%, transparent);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .iconFill {
   fill: var(--trim-highlight);
   stroke: var(--trim);
