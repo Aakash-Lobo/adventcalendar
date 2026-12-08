@@ -450,6 +450,7 @@ export type Maze = {
   zones: [number, number][];
   /** For each gate, the cell just inside the next zone; its object stands there. */
   gates: number[];
+  finale?: Finale;
 };
 
 /** Rows split into `zones` bands, as evenly as possible, each at least two rows. */
@@ -464,13 +465,37 @@ export function zoneRows(rows: number, zones: number): [number, number][] {
   return out;
 }
 
-/** Carves one zone as a perfect maze (one path between any two cells) by random depth-first search. */
-function carveZone(maze: Maze, zone: number, rand: Rand) {
+/**
+ * The finale: a 3 × 3 chamber walled round the goal. Each door into it is
+ * blocked by something; only `pass` can actually be walked through.
+ */
+export type Finale = {
+  room: number[];
+  /** A door cell (just inside the chamber), the side it opens on, and which blocker stands in it. */
+  doors: { cell: number; dir: number; blocker: number }[];
+  pass: number;
+};
+
+/** How winding each zone's way through must be: a share of its cells, rising zone by zone. */
+const minShare = (zone: number, zones: number) => (zones > 1 ? 0.3 + (0.18 * zone) / (zones - 1) : 0.4);
+/** How often the carve turns a corner when it can, rather than going straight on. */
+const TWIST = 0.7;
+
+function link(maze: Maze, cell: number, dir: number) {
+  const [dr, dc] = STEP[dir]!;
+  maze.open[cell]! |= dir;
+  maze.open[cell + dr * maze.cols + dc]! |= OPPOSITE[dir]!;
+}
+
+/** Carves one zone as a perfect maze (one path between any two cells) by random depth-first search that prefers turning. */
+function carveZoneOnce(maze: Maze, zone: number, rand: Rand) {
   const [r0, r1] = maze.zones[zone]!;
   const { cols } = maze;
-  for (let r = r0; r <= r1; r++) for (let c = 0; c < cols; c++) maze.open[r * cols + c] = 0;
-  const seen = new Set<number>();
+  const room = new Set(maze.finale?.room ?? []);
+  for (let r = r0; r <= r1; r++) for (let c = 0; c < cols; c++) if (!room.has(r * cols + c)) maze.open[r * cols + c] = 0;
+  const seen = new Set<number>(room);
   const stack = [r0 * cols + Math.floor(rand() * cols)];
+  const came = new Map<number, number>();
   seen.add(stack[0]!);
   while (stack.length) {
     const cell = stack[stack.length - 1]!;
@@ -484,42 +509,108 @@ function carveZone(maze: Maze, zone: number, rand: Rand) {
       stack.pop();
       continue;
     }
-    const d = pick(options, rand);
+    const last = came.get(cell);
+    const turns = options.filter((d) => last !== undefined && d !== last);
+    const d = turns.length && rand() < TWIST ? pick(turns, rand) : pick(options, rand);
     const [dr, dc] = STEP[d]!;
     const next = (r + dr) * cols + (c + dc);
-    maze.open[cell]! |= d;
-    maze.open[next]! |= OPPOSITE[d]!;
+    link(maze, cell, d);
+    came.set(next, d);
     seen.add(next);
     stack.push(next);
   }
+  for (const door of maze.finale?.doors ?? []) {
+    const row = Math.floor(door.cell / cols);
+    if (row >= r0 && row <= r1) link(maze, door.cell, door.dir);
+  }
 }
 
-/** Opens the one passage from zone `z` into zone `z + 1`, at a random column. */
-function openGate(maze: Maze, z: number, rand: Rand, col = Math.floor(rand() * maze.cols)) {
+/** Carves a zone, a few times if need be, until the way from `entry` to `exit` winds through enough of it. */
+function carveZone(maze: Maze, zone: number, rand: Rand, entry: number, exit: number) {
+  const [r0, r1] = maze.zones[zone]!;
+  const cells = (r1 - r0 + 1) * maze.cols;
+  const want = minShare(zone, maze.zones.length) * cells;
+  let best: { open: number[]; length: number } | null = null;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    carveZoneOnce(maze, zone, rand);
+    const length = pathBetween(maze, entry, exit)?.length ?? 0;
+    if (length >= want) return;
+    if (!best || length > best.length) best = { open: [...maze.open], length };
+  }
+  maze.open = best!.open;
+}
+
+/** Opens the one passage from zone `z` into zone `z + 1`, at column `col`. */
+function openGate(maze: Maze, z: number, col: number) {
+  const above = maze.zones[z]![1] * maze.cols + col;
+  link(maze, above, S);
+  maze.gates[z] = above + maze.cols;
+}
+
+/** Carves zones `from` onwards, joined through gates at `cols[z]` (gate `from - 1` is already in place). */
+function carveFrom(maze: Maze, from: number, gateCols: number[], rand: Rand) {
   const { cols } = maze;
-  const above = maze.zones[z]![1] * cols + col;
-  const below = above + cols;
-  maze.open[above]! |= S;
-  maze.open[below]! |= N;
-  maze.gates[z] = below;
+  const goal = maze.cols * maze.rows - 1;
+  for (let z = from; z < maze.zones.length; z++) {
+    const entry = z === 0 ? 0 : maze.zones[z]![0] * cols + gateCols[z - 1]!;
+    const exit = z === maze.zones.length - 1 ? (maze.finale ? maze.finale.room[0]! - cols : goal) : maze.zones[z]![1] * cols + gateCols[z]!;
+    carveZone(maze, z, rand, entry, exit);
+  }
+  for (let z = Math.max(0, from - 1); z < maze.zones.length - 1; z++) openGate(maze, z, gateCols[z]!);
 }
 
-export function buildMaze(cols: number, rows: number, gates: number, rand: Rand = Math.random): Maze {
-  const maze: Maze = { cols, rows, open: Array.from({ length: cols * rows }, () => 0), zones: zoneRows(rows, gates + 1), gates: [] };
-  maze.zones.forEach((_, z) => carveZone(maze, z, rand));
-  for (let z = 0; z < gates; z++) openGate(maze, z, rand);
+/** Rows for a maze `cols` wide with `gates` gates: zones of at least two rows, the last at least four with a finale. */
+export function mazeRows(cols: number, gates: number, finale: boolean): number {
+  return Math.max(cols, (gates + 1) * 2 + (finale ? 2 : 0));
+}
+
+/** The finale chamber in the bottom-right corner: open inside, walled outside, `blockers` doors of which one is passable. */
+function buildFinale(maze: Maze, blockers: number, rand: Rand): Finale {
+  const { cols, rows } = maze;
+  const at = (r: number, c: number) => r * cols + c;
+  const room: number[] = [];
+  for (let r = rows - 3; r < rows; r++) for (let c = cols - 3; c < cols; c++) room.push(at(r, c));
+  // The doors avoid the chamber's corner cell, so the way from any door to the goal never crosses another door.
+  const spots = [
+    { cell: at(rows - 3, cols - 2), dir: N },
+    { cell: at(rows - 3, cols - 1), dir: N },
+    { cell: at(rows - 2, cols - 3), dir: W },
+    { cell: at(rows - 1, cols - 3), dir: W },
+  ];
+  const kinds = shuffle([...MAZE_BLOCKERS.keys()], rand);
+  const doors = shuffle(spots, rand)
+    .slice(0, blockers)
+    .map((d, i) => ({ ...d, blocker: kinds[i]! }));
+  return { room, doors, pass: pick(doors, rand).cell };
+}
+
+export function buildMaze(
+  cols: number,
+  rows: number,
+  gates: number,
+  rand: Rand = Math.random,
+  options: { finale?: number } = {},
+): Maze {
+  const zones = options.finale ? zoneRows(rows - 2, gates + 1) : zoneRows(rows, gates + 1);
+  if (options.finale) zones[zones.length - 1]![1] = rows - 1;
+  const maze: Maze = { cols, rows, open: Array.from({ length: cols * rows }, () => 0), zones, gates: [] };
+  if (options.finale) {
+    maze.finale = buildFinale(maze, options.finale, rand);
+    const room = new Set(maze.finale.room);
+    for (const cell of room) {
+      if (room.has(cell + 1) && (cell + 1) % cols) link(maze, cell, E);
+      if (room.has(cell + cols)) link(maze, cell, S);
+    }
+  }
+  carveFrom(maze, 0, Array.from({ length: gates }, () => Math.floor(rand() * cols)), rand);
   return maze;
 }
 
 /** Re-carves every zone from `from` on. The gate into `from` stays where it is (you are standing in it). */
 export function reshuffleFrom(maze: Maze, from: number, rand: Rand = Math.random): Maze {
   const next: Maze = { ...maze, open: [...maze.open], gates: [...maze.gates] };
-  for (let z = from; z < next.zones.length; z++) carveZone(next, z, rand);
-  for (let z = from - 1; z < next.gates.length; z++) {
-    if (z < 0) continue;
-    const col = z === from - 1 ? maze.gates[z]! % maze.cols : undefined;
-    openGate(next, z, rand, col);
-  }
+  const gateCols = maze.gates.map((g, z) => (z < from ? g % maze.cols : Math.floor(rand() * maze.cols)));
+  carveFrom(next, from, gateCols, rand);
   return next;
 }
 
@@ -538,6 +629,14 @@ export function flipFrom(maze: Maze, from: number): { maze: Maze; move: (cell: n
   // The gate into `from` must still connect: it stays a straight N–S link, so re-open it above the mirrored cell.
   const gates = maze.gates.map((g, z) => (z >= from - 1 ? mirror(g) : g));
   const next: Maze = { ...maze, open, gates };
+  if (maze.finale) {
+    const f = maze.finale;
+    next.finale = {
+      room: f.room.map(mirror),
+      doors: f.doors.map((d) => ({ ...d, cell: mirror(d.cell), dir: d.dir === N ? N : d.dir === W ? E : W })),
+      pass: mirror(f.pass),
+    };
+  }
   if (from > 0) {
     const old = maze.gates[from - 1]!;
     next.open[old - cols]! &= ~S; // the old opening above the zone
@@ -643,6 +742,14 @@ export const MAZE_TRAPS = [
   { name: "A wet sock", line: "A wet sock. Squelch. There goes your dignity." },
   { name: "An alarm clock", line: "An alarm clock goes off. It's 6 am. You lose the will to live." },
   { name: "A puddle", line: "A puddle, right where the floor should be. Soggy, but still coming." },
+] as const;
+
+/** What blocks each door into the finale chamber, what it says when bumped, and what the passable one says. */
+export const MAZE_BLOCKERS = [
+  { name: "A pile of gifts", blocked: "A wall of presents. You can't climb it, and you're not allowed to open them.", pass: "One gift was just an empty box. You squeeze through." },
+  { name: "A snowdrift", blocked: "Solid snow. You punch it. Your hand is cold now. Well done.", pass: "This drift was only fluff. You burst through it like a snowplough." },
+  { name: "A sleeping cat", blocked: "A sleeping cat. Nobody moves a sleeping cat. Those are the rules.", pass: "This cat stretches, yawns, and lets you step over. Rare." },
+  { name: "A brick wall", blocked: "Bricks. Very solid, very rude.", pass: "A cracked brick gives way. You walk through the wall like it owes you money." },
 ] as const;
 
 // ───────── Whack-a-mole ─────────

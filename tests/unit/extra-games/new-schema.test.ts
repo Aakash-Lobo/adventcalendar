@@ -63,6 +63,9 @@ describe("newest extra-game schemas", () => {
     ).toEqual(["thoughts.0.word"]);
     expect(fieldsOf({ type: "constellations", constellations: [{ shape: "pizza", message: "m" }] })).toEqual(["constellations.0.shape"]);
     expect(fieldsOf({ type: "maze", gates: [{ object: "cat", effect: "explode" }] })).toEqual(["gates.0.effect"]);
+    expect(fieldsOf({ type: "maze" })).toEqual(["gates"]);
+    expect(fieldsOf({ type: "maze", style: "classic", gates: [{ object: "cat" }] })).toEqual(["gates"]);
+    expect(extraGameConfigSchema.parse({ type: "maze", style: "classic", size: "large" })).toMatchObject({ gates: [], finale: true, finaleBlockers: 4 });
     expect(fieldsOf({ type: "flip-book", cover: { title: "t" }, pages: [page("a.png")], seal: { message: "m" } })).toEqual(["pages"]);
     expect(fieldsOf({ type: "flip-book", cover: { title: "t" }, pages: [page("a.png"), page("a.png")], seal: { message: "m" } })).toEqual(["pages"]);
     expect(fieldsOf({ type: "find-it", items: ["teddy", "teddy", "rose", "cat"].map((item) => ({ item })) })).toEqual(["items"]);

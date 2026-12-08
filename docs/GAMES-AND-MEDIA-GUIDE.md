@@ -1040,7 +1040,11 @@ game:
 
 ### Find your way to me (`maze`)
 
-A maze to walk through to you. Objects stand in its gates and can't be avoided; each one says something funny and changes the maze: `shuffle` rearranges the rest, `flip` mirrors it, `fog` puts the lights out. Hidden traps in dead ends have funny lines of their own.
+A maze to walk through to you. Objects stand in its gates and can't be avoided; each one says something funny and changes the maze: `shuffle` rearranges the rest, `flip` mirrors it, `fog` puts the lights out. Hidden traps in dead ends have funny lines of their own. The way through twists and turns, and gets more winding the further in you go.
+
+At the end you are walled in a little chamber. Every door into it is blocked: a pile of gifts, a snowdrift, a sleeping cat, a brick wall. It looks impossible, but one of them gives way. They all have a tiny mark in the same corner; the passable one's mark is a heart. Bumping the others gets a funny line.
+
+`style: classic` makes a traditional maze instead: big, dense and very winding, with no objects (leave `gates` out), and the same chamber at the end. On a phone a window follows you round it; **See the whole maze** shows all of it.
 
 ```yaml
 game:
@@ -1058,9 +1062,12 @@ game:
 
 | Setting | Rules |
 |---|---|
-| `gates` | **Required.** 1 to 4 objects: `cat`, `snowman`, `laundry`, `puppy`, `reindeer`, `mistletoe`, `cake` or `gift`. Each has a built-in `line` and `effect`; give your own to replace them. |
-| `size` | Optional: `small`, `medium` (default) or `large`. |
+| `style` | Optional: `gated` (the default, with objects) or `classic` (a traditional maze, no objects). |
+| `gates` | **Required** for `gated`, left out for `classic`. 1 to 4 objects: `cat`, `snowman`, `laundry`, `puppy`, `reindeer`, `mistletoe`, `cake` or `gift`. Each has a built-in `line` and `effect`; give your own to replace them. |
+| `size` | Optional: `small`, `medium` (default), `large` or `xl`. Gated mazes are 7, 9, 11 or 13 squares across; classic mazes 15, 21, 27 or 31. |
 | `traps` | Optional, 0 to 4 per section (default 2). |
+| `finale` | Optional, default `true`: the walled chamber at the end. `false` leaves it out. |
+| `finaleBlockers` | Optional, 2 to 4 doors into the chamber (default 4), one of them passable. |
 | `ending` | **Required.** What you say when they reach you. |
 
 ---

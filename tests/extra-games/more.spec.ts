@@ -118,7 +118,22 @@ async function findInGrid(page: Page, word: string): Promise<[number, number][]>
 }
 
 /** Walks the maze from where you stand to the goal, one key press at a time; gates may change it on the way. */
-async function walkMaze(page: Page) {
+type MazeState = { open: number[]; cols: number; pos: number; goal: number; blocked: number[]; room: number[] };
+
+/** The cell just outside the first blocked finale door, and the key that steps from it into the door. */
+function outsideBlockedDoor(s: MazeState): [number, string] {
+  const door = s.blocked[0]!;
+  const ways: [number, number, string][] = [
+    [1, door - s.cols, "ArrowDown"],
+    [8, door - 1, "ArrowRight"],
+    [2, door + 1, "ArrowLeft"],
+  ];
+  const [, cell, key] = ways.find(([bit, cell]) => s.open[door]! & bit && !s.room.includes(cell))!;
+  return [cell, key];
+}
+
+/** Walks the maze to `target` (the goal by default), re-planning each step since gates may change it on the way. */
+async function walkMaze(page: Page, target?: (s: MazeState) => number) {
   const board = page.getByTestId("maze-board");
   await board.focus();
   for (let steps = 0; steps < 400; steps++) {
@@ -127,8 +142,11 @@ async function walkMaze(page: Page) {
       cols: Number(el.dataset.cols),
       pos: Number(el.dataset.pos),
       goal: Number(el.dataset.goal),
+      blocked: (el.dataset.blocked ?? "").split(",").filter(Boolean).map(Number),
+      room: (el.dataset.room ?? "").split(",").filter(Boolean).map(Number),
     }));
-    if (state.pos === state.goal) return;
+    const goal = target ? target(state) : state.goal;
+    if (state.pos === goal) return;
     // Breadth-first search to the goal, then take its first step.
     const moves: [number, number, string][] = [
       [1, -state.cols, "ArrowUp"],
@@ -141,12 +159,12 @@ async function walkMaze(page: Page) {
     while (queue.length) {
       const cell = queue.shift()!;
       for (const [bit, delta, key] of moves) {
-        if (!(state.open[cell]! & bit) || prev.has(cell + delta)) continue;
+        if (!(state.open[cell]! & bit) || prev.has(cell + delta) || state.blocked.includes(cell + delta)) continue;
         prev.set(cell + delta, [cell, key]);
         queue.push(cell + delta);
       }
     }
-    let at = state.goal;
+    let at = goal;
     while (prev.get(at)![0] !== state.pos) at = prev.get(at)![0];
     await page.keyboard.press(prev.get(at)![1]);
   }
@@ -616,6 +634,31 @@ test.describe("details", () => {
     await page.getByTestId("find-zoom").click();
     await tapRoom(page, 226, 160); // the teddy, zoomed in
     await expect(page.getByTestId("find-ring")).toHaveCount(1);
+  });
+
+  test("the maze's finale: blocked doors only get a line, the passable one lets you through", async ({ page }) => {
+    await open(page, "maze", "&reduced=1");
+    const board = page.getByTestId("maze-board");
+    await expect(page.getByTestId("maze-blocker")).toHaveCount(4);
+    const blocked = (await board.getAttribute("data-blocked"))!.split(",").map(Number);
+    expect(blocked).toHaveLength(3);
+    // Walk up to the outside of a blocked door and try to step in: a line, and no move.
+    await walkMaze(page, (s) => outsideBlockedDoor(s)[0]);
+    const at = await board.getAttribute("data-pos");
+    const state = await board.evaluate((el: SVGElement) => ({
+      open: el.dataset.open!.split(",").map(Number),
+      cols: Number(el.dataset.cols),
+      pos: Number(el.dataset.pos),
+      goal: Number(el.dataset.goal),
+      blocked: el.dataset.blocked!.split(",").map(Number),
+      room: el.dataset.room!.split(",").map(Number),
+    }));
+    await page.keyboard.press(outsideBlockedDoor(state)[1]);
+    await expect(page.getByTestId("ouch")).not.toBeEmpty();
+    await expect(board).toHaveAttribute("data-pos", at!);
+    // The passable door gives way.
+    await walkMaze(page);
+    await expect(page.locator("[data-testid=maze-blocker][data-open]")).toHaveCount(1);
   });
 
   test("the maze's gate objects can't be avoided", async ({ page }) => {

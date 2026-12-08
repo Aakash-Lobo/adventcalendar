@@ -8,7 +8,9 @@ game:
   # Objects: cat, snowman, laundry, puppy, reindeer, mistletoe, cake, gift.
   # effect: shuffle (the rest of the maze rearranges), flip (it mirrors), fog (the lights go out).
   # Leave out `line` and `effect` for the built-in ones. Hidden traps in dead ends have funny lines.
-  # size: small, medium or large. traps: 0–4 per section.
+  # size: small, medium, large or xl. traps: 0–4 per section.
+  # The end is a walled chamber: every door looks blocked, one gives way (finale: false to leave it out;
+  # finaleBlockers: 2–4 doors). style: classic makes a big traditional maze instead, with no gates.
   type: maze
   title: "Find your way to me"
   size: medium

@@ -14,6 +14,7 @@ import {
   whackAMoleFields,
 } from "./extra-games-more";
 import {
+  checkMaze,
   checkWordSearch,
   constellationsFields,
   decodeThoughtsFields,
@@ -236,7 +237,7 @@ export const wordSearchDayGameSchema = dayGame("word-search", wordSearchFields).
 export const decodeThoughtsDayGameSchema = dayGame("decode-thoughts", decodeThoughtsFields);
 export const wishStarsDayGameSchema = dayGame("wish-stars", wishStarsFields);
 export const constellationsDayGameSchema = dayGame("constellations", constellationsFields);
-export const mazeDayGameSchema = dayGame("maze", mazeFields);
+export const mazeDayGameSchema = dayGame("maze", mazeFields).superRefine(checkMaze);
 export const flipBookDayGameSchema = dayGame("flip-book", flipBookFields);
 export const findItDayGameSchema = dayGame("find-it", findItFields);
 

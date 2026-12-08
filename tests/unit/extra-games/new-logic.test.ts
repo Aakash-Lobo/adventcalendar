@@ -16,6 +16,7 @@ import {
   flipFrom,
   layoutSky,
   letterMarks,
+  mazeRows,
   matchWord,
   nextPopper,
   pathBetween,
@@ -212,6 +213,84 @@ describe("find your way to me", () => {
       expect(pathBetween(f, move(standing), move(80))).not.toBeNull();
       for (const [, last] of f.zones.slice(0, -1)) expect(linksBelow(f, last)).toBe(1);
     }
+  });
+
+  /** Cells reachable from `from` without stepping into a blocked finale door. */
+  const reachableAvoiding = (m: Maze, from: number) => {
+    const blocked = new Set(m.finale!.doors.map((d) => d.cell).filter((c) => c !== m.finale!.pass));
+    const seen = new Set([from]);
+    const queue = [from];
+    while (queue.length) {
+      const cell = queue.shift()!;
+      for (const d of [N, E, S, W]) {
+        const next = canMove(m, cell, d);
+        if (next !== null && !seen.has(next) && !blocked.has(next)) {
+          seen.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    return seen;
+  };
+  /** Passages between the chamber and the rest of the maze. */
+  const chamberLinks = (m: Maze) => {
+    const room = new Set(m.finale!.room);
+    return m.finale!.room.flatMap((cell) =>
+      [N, E, S, W].flatMap((d) => {
+        const next = canMove(m, cell, d);
+        return next !== null && !room.has(next) ? [cell] : [];
+      }),
+    );
+  };
+  const checkFinale = (m: Maze, blockers: number, goal = m.cols * m.rows - 1) => {
+    const f = m.finale!;
+    expect(consistent(m)).toBe(true);
+    expect(reachable(m, 0).size).toBe(m.cols * m.rows);
+    expect(f.doors).toHaveLength(blockers);
+    expect(f.doors.filter((d) => d.cell === f.pass)).toHaveLength(1);
+    expect(new Set(f.doors.map((d) => d.blocker)).size).toBe(blockers);
+    // The chamber opens only at its doors, and only the passable one gets you to the goal.
+    expect(chamberLinks(m).sort()).toEqual(f.doors.map((d) => d.cell).sort());
+    expect(reachableAvoiding(m, 0).has(goal)).toBe(true);
+    expect(reachableAvoiding({ ...m, finale: { ...f, pass: -1 } }, 0).has(goal)).toBe(false);
+  };
+
+  it("walls the goal in a chamber whose doors all look blocked, with exactly one way through", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      for (const [cols, gates] of [
+        [7, 1],
+        [9, 2],
+        [11, 4],
+        [13, 3],
+        [21, 0],
+      ] as const) {
+        const blockers = 2 + (seed % 3);
+        const m = buildMaze(cols, mazeRows(cols, gates, true), gates, seededRand(seed), { finale: blockers });
+        checkFinale(m, blockers);
+        for (const [, last] of m.zones.slice(0, -1)) expect(linksBelow(m, last)).toBe(1);
+        expect(m.zones.at(-1)![1] - m.zones.at(-1)![0]).toBeGreaterThanOrEqual(3);
+        if (gates) {
+          checkFinale(reshuffleFrom(m, 1, seededRand(seed + 100)), blockers);
+          const { maze: f, move } = flipFrom(m, gates);
+          expect(f.finale!.room).toContain(move(m.cols * m.rows - 1));
+          checkFinale(f, blockers, move(m.cols * m.rows - 1));
+        }
+      }
+    }
+  });
+
+  it("winds: the way through covers a good share of the maze", () => {
+    const share = (cols: number, gates: number) => {
+      let total = 0;
+      for (let seed = 1; seed <= 20; seed++) {
+        const rows = mazeRows(cols, gates, true);
+        const m = buildMaze(cols, rows, gates, seededRand(seed), { finale: 4 });
+        total += pathBetween(m, 0, m.finale!.room[0]! - cols)!.length / (cols * rows);
+      }
+      return total / 20;
+    };
+    expect(share(9, 2)).toBeGreaterThanOrEqual(0.3);
+    expect(share(21, 0)).toBeGreaterThanOrEqual(0.3);
   });
 
   it("hides traps only in dead ends off the way through", () => {

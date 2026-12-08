@@ -60,6 +60,8 @@ export const NEW_TEXT = {
   mazeBoard: "The maze. Use the arrow keys, swipe, or the buttons.",
   mazeYou: "You",
   mazeMe: "Me",
+  mazeWhole: "See the whole maze",
+  mazeFollow: "Follow me round",
 
   flipIntro: "A little book of us. Turn the pages.",
   flipNext: "Next page",
@@ -221,9 +223,13 @@ export const MAZE_OBJECTS = ["cat", "snowman", "laundry", "puppy", "reindeer", "
 export type MazeObject = (typeof MAZE_OBJECTS)[number];
 export const MAZE_EFFECTS = ["shuffle", "flip", "fog"] as const;
 export type MazeEffect = (typeof MAZE_EFFECTS)[number];
-export const MAZE_SIZES = { small: 7, medium: 9, large: 11 } as const;
+/** Columns for each size: the gated maze, and the classic one (dense, one long winding way through). */
+export const MAZE_SIZES = { small: 7, medium: 9, large: 11, xl: 13 } as const;
+export const CLASSIC_MAZE_SIZES = { small: 15, medium: 21, large: 27, xl: 31 } as const;
 
 export const mazeFields = {
+  /** `gated`: zones joined by objects that change the maze. `classic`: one big traditional maze, no objects. */
+  style: z.enum(["gated", "classic"]).default("gated"),
   gates: z
     .array(
       z.strictObject({
@@ -232,12 +238,23 @@ export const mazeFields = {
         effect: z.enum(MAZE_EFFECTS).optional(),
       }),
     )
-    .min(1, "Use at least 1 object")
-    .max(4, "Use at most 4 objects"),
-  size: z.enum(["small", "medium", "large"]).default("medium"),
+    .max(4, "Use at most 4 objects")
+    .default([]),
+  size: z.enum(["small", "medium", "large", "xl"]).default("medium"),
   traps: z.int().min(0).max(4).default(2),
+  /** A walled chamber round the goal: every door looks blocked, but one gives way. */
+  finale: z.boolean().default(true),
+  finaleBlockers: z.int().min(2).max(4).default(4),
   ending: line.max(400).optional(),
 };
+
+/** A gated maze needs at least one object; a classic maze has none. */
+export function checkMaze(c: { style: "gated" | "classic"; gates: unknown[] }, ctx: z.core.$RefinementCtx) {
+  if (c.style === "gated" && c.gates.length < 1) ctx.addIssue({ code: "custom", path: ["gates"], message: "Use at least 1 object" });
+  if (c.style === "classic" && c.gates.length) {
+    ctx.addIssue({ code: "custom", path: ["gates"], message: "A classic maze has no objects: leave `gates` out, or use `style: gated`" });
+  }
+}
 
 // ───────── Flip book ─────────
 
