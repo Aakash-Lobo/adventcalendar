@@ -7,6 +7,11 @@ game:
   # Whack-a-mole — 3 to 9 photos. Bop every photo once a round; each round is faster.
   # Letting a photo escape or bopping a lump of coal costs a heart. Streaks multiply the points.
   # speed: gentle, normal or lively. rounds: 1 to 5. decoys: true or false.
+  # Optional: your own picture instead of the coal, with its own lines when bopped:
+  # decoy:
+  #   file: "[[decoy.jpg]]"
+  #   alt: "[[What the decoy shows]]"
+  #   lines: ["[[Funny line when bopped]]"]
   type: whack-a-mole
   title: "Bop the faces"
   speed: gentle

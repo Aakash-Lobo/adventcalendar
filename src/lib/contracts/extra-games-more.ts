@@ -492,6 +492,14 @@ export const whackAMoleFields = {
   rounds: z.int().min(1).max(5).default(3),
   /** Lumps of coal that pop up too, and cost a heart when bopped. */
   decoys: z.boolean().default(true),
+  /** Your own picture in place of the coal (when `decoys` is on), with its own lines when bopped. */
+  decoy: z
+    .strictObject({
+      file: photoFileSchema,
+      alt: z.string().trim().min(1, "Describe the decoy for screen readers"),
+      lines: z.array(line.max(160)).min(1).max(6).optional(),
+    })
+    .optional(),
   lives: livesField(5),
 };
 

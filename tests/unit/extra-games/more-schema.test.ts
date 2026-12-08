@@ -47,6 +47,13 @@ describe("later extra-game schemas", () => {
     ).toMatchObject({
       speed: "gentle",
     });
+    const custom = extraGameConfigSchema.parse({
+      type: "whack-a-mole",
+      photos: ["a.png", "b.png", "c.png"].map(photo),
+      decoy: { file: "broccoli.png", alt: "Broccoli", lines: ["Not a face!"] },
+    });
+    expect(extraMediaFiles(custom)).toContainEqual({ file: "broccoli.png", field: "decoy.file" });
+    expect(fieldsOf({ type: "whack-a-mole", photos: ["a.png", "b.png", "c.png"].map(photo), decoy: { file: "x.png" } })).toEqual(["decoy.alt"]);
   });
 
   it("reject bad values with the field path", () => {

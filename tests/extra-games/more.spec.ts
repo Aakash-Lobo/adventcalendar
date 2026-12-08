@@ -525,6 +525,17 @@ test.describe("details", () => {
     await expect(page.getByTestId("whack-toast")).toContainText("message");
   });
 
+  test("whack-a-mole: a custom decoy pops up as its picture, and bopping it says its own line", async ({ page }) => {
+    await open(page, "whack-a-mole");
+    await page.getByTestId("whack-start").click();
+    const decoy = page.locator('[data-up][data-kind="coal"]');
+    await decoy.first().waitFor({ timeout: 30_000 });
+    await expect(decoy.first()).toHaveAttribute("aria-label", "A sample decoy");
+    await expect(decoy.first().locator("[data-custom] img")).toHaveCount(1);
+    await decoy.first().dispatchEvent("pointerdown", { pointerType: "touch" });
+    await expect(page.getByTestId("ouch")).toContainText("sample decoy");
+  });
+
   test("the newspaper's stop-press note opens and folds away, and the paper stays readable", async ({ page }) => {
     await open(page, "newspaper", "&reduced=1");
     await page.getByTestId("news-insert").click();

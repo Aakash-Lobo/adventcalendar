@@ -288,7 +288,10 @@ export function extraMediaFiles(config: ExtraGameConfig): { file: string; field:
   if (config.type === "jigsaw") return [{ file: config.photo.file, field: "photo.file" }];
   if (config.type === "cassette") return [{ file: config.audio.file, field: "audio.file" }];
   if (config.type === "newspaper" && config.photo) return [{ file: config.photo.file, field: "photo.file" }];
-  if (config.type === "whack-a-mole") return config.photos.map((p, i) => ({ file: p.file, field: `photos.${i}.file` }));
+  if (config.type === "whack-a-mole") {
+    const photos = config.photos.map((p, i) => ({ file: p.file, field: `photos.${i}.file` }));
+    return config.decoy ? [...photos, { file: config.decoy.file, field: "decoy.file" }] : photos;
+  }
   if (config.type === "flip-book") return config.pages.map((p, i) => ({ file: p.file, field: `pages.${i}.file` }));
   return [];
 }

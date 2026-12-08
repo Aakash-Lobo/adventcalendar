@@ -17,3 +17,8 @@ photos:
   - file: fixture-memory-d.png
     alt: "Brown star"
     message: "One more message."
+decoy:
+  file: fixture-memory-e.png
+  alt: "A sample decoy"
+  lines:
+    - "That was the sample decoy. Not a face!"

@@ -860,6 +860,12 @@ game:
     - file: "whack-3.jpg"
       alt: "Us on the ferry"
       message: "My favourite photo of us."
+  decoy:
+    file: "whack-broccoli.jpg"
+    alt: "A head of broccoli"
+    lines:
+      - "You bopped the broccoli. It's still healthier than you."
+      - "That was broccoli! Not a face!"
 ```
 
 | Setting | Rules |
@@ -868,6 +874,7 @@ game:
 | `speed` | Optional: `gentle` (the default), `normal` or `lively`. Each round is quicker than the last. |
 | `rounds` | Optional, 1 to 5 (default 3). |
 | `decoys` | Optional, default `true`: lumps of coal pop up too. `false` leaves them out. |
+| `decoy` | Optional. Your own picture in place of the coal (only when `decoys` is on): `file` (in `media/`), `alt`, and optional `lines`, 1 to 6 funny lines shown when it's bopped (otherwise the coal lines). It gets a sooty frame so it still reads as "don't bop". |
 | `lives` | Optional, default 5. |
 
 ---

@@ -160,6 +160,18 @@
   background: #8d9aa6;
 }
 
+/* A custom decoy: a sooty frame so it still reads as "don't bop". */
+.frame[data-custom] {
+  border-color: #1f1c1a;
+  box-shadow:
+    0 0 0 2px #46403a,
+    0 4px 10px rgb(0 0 0 / 0.45);
+}
+
+.frame[data-custom] img {
+  filter: saturate(0.75) contrast(1.05);
+}
+
 .frame[data-kind="golden"] {
   background: radial-gradient(circle, #fff6d6, var(--trim-highlight));
   box-shadow:

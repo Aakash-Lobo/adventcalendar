@@ -101,7 +101,7 @@ export function WhackAMole({ config, text, reduced, media, setHint, mistake, onC
     if (popper.kind === "coal") {
       setStreak(0);
       setScore((s) => Math.max(0, s + bopPoints(popper, 0)));
-      mistake(pickOne(COAL));
+      mistake(pickOne(config.decoy?.lines ?? COAL));
     } else {
       setScore((s) => s + bopPoints(popper, streak));
       setStreak((n) => n + 1);
@@ -162,10 +162,11 @@ export function WhackAMole({ config, text, reduced, media, setHint, mistake, onC
           const popper = here?.popper;
           const photo = popper?.kind === "photo" ? photos[popper.photo] : undefined;
           const url = photo ? media(photo.file) : null;
+          const decoyUrl = popper?.kind === "coal" && config.decoy ? media(config.decoy.file) : null;
           const label = !here || here.bopped
             ? fillText(text.whackHole, { n: hole + 1 })
             : popper?.kind === "coal"
-              ? text.whackDecoy
+              ? (config.decoy?.alt ?? text.whackDecoy)
               : popper?.kind === "golden"
                 ? text.whackGolden
                 : fillText(text.whackPhoto, { alt: photo!.alt });
@@ -192,8 +193,15 @@ export function WhackAMole({ config, text, reduced, media, setHint, mistake, onC
             >
               <span className={styles.burrow} aria-hidden="true" />
               <span className={styles.pop} aria-hidden="true">
-                <span className={styles.frame} data-kind={popper?.kind}>
-                  {popper?.kind === "coal" ? (
+                <span className={styles.frame} data-kind={popper?.kind} data-custom={(popper?.kind === "coal" && !!config.decoy) || undefined}>
+                  {popper?.kind === "coal" && config.decoy ? (
+                    decoyUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL
+                      <img src={decoyUrl} alt="" />
+                    ) : (
+                      <span className={styles.blank} />
+                    )
+                  ) : popper?.kind === "coal" ? (
                     <svg viewBox="0 0 40 40" className={styles.coal}>
                       <path d="M8 26 C 4 18 12 9 20 10 C 28 6 37 15 33 24 C 35 32 24 36 17 33 C 10 35 6 31 8 26 Z" />
                       <circle cx="15" cy="20" r="2" className={styles.coalEye} />
